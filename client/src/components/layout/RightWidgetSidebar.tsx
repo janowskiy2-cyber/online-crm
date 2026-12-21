@@ -1,21 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  CheckSquare, 
-  AlertCircle, 
-  ChevronLeft, 
-  ChevronRight, 
-  Activity, 
-  Flame, 
+import {
+  Activity,
+  Flame,
   Building2,
   Briefcase,
   Users,
-  UserPlus, 
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Plus,
-  Phone, 
-  MessageSquare, 
-  CheckCircle2
+  Bell,
+  ArrowUpRight,
+  UserPlus
 } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import { DEFAULT_ADMIN_AVATAR } from '../../constants/defaultAvatar';
 
@@ -30,18 +27,13 @@ interface RightWidgetSidebarProps {
 export const RightWidgetSidebar: React.FC<RightWidgetSidebarProps> = ({
   onOpenTasks,
   onOpenFeed,
-  onCallUser,
   onInviteColleagues,
   onOpenDeal
 }) => {
-  const { currentUser } = useAuth();
-  
-  // Important Announcements State
   const [announcementIndex, setAnnouncementIndex] = useState(0);
   const [hasAcknowledged, setHasAcknowledged] = useState(false);
   const [announcements, setAnnouncements] = useState<any[]>([]);
 
-  // Pulse Stats State (Live from DB)
   const [pulseStats, setPulseStats] = useState({
     activityPercentage: 0,
     dealsThisWeek: 0,
@@ -51,7 +43,6 @@ export const RightWidgetSidebar: React.FC<RightWidgetSidebarProps> = ({
     rank: 1
   });
 
-  // Tasks Summary State (Live from DB)
   const [taskCounts, setTaskCounts] = useState({
     doing: 0,
     doingNew: 0,
@@ -63,11 +54,9 @@ export const RightWidgetSidebar: React.FC<RightWidgetSidebarProps> = ({
     observingNew: 0
   });
 
-  // Hot Employer Orders & Requisitions State (Live from DB)
   const [hotOrders, setHotOrders] = useState<any[]>([]);
 
   useEffect(() => {
-    // 1. Fetch Real Announcements
     api.get('/feed/announcements')
       .then(res => {
         if (res.data && Array.isArray(res.data) && res.data.length > 0) {
@@ -76,25 +65,18 @@ export const RightWidgetSidebar: React.FC<RightWidgetSidebarProps> = ({
       })
       .catch(() => {});
 
-    // 2. Fetch Tasks Summary
     api.get('/tasks/summary')
       .then(res => {
-        if (res.data) {
-          setTaskCounts(res.data);
-        }
+        if (res.data) setTaskCounts(res.data);
       })
       .catch(() => {});
 
-    // 3. Fetch Pulse Stats
     api.get('/users/pulse/stats')
       .then(res => {
-        if (res.data) {
-          setPulseStats(res.data);
-        }
+        if (res.data) setPulseStats(res.data);
       })
       .catch(() => {});
 
-    // 4. Fetch Hot Employer Requisitions & Deals
     api.get('/deals')
       .then(res => {
         if (res.data && Array.isArray(res.data) && res.data.length > 0) {
@@ -106,235 +88,243 @@ export const RightWidgetSidebar: React.FC<RightWidgetSidebarProps> = ({
   }, []);
 
   const currentAnnounce = announcements[announcementIndex] || announcements[0];
+  const pct = Math.max(0, Math.min(100, pulseStats.activityPercentage || 0));
+  const ringRadius = 20;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference - (pct / 100) * ringCircumference;
 
   return (
-    <aside className="w-72 2xl:w-80 flex flex-col gap-3 p-3 overflow-y-auto flex-shrink-0 font-['Inter',sans-serif]">
-      
-      {/* 1. Quick Action: Invite Colleague Button (Bitrix Cyan Style) */}
-      <button
-        type="button"
-        onClick={() => onInviteColleagues ? onInviteColleagues() : onOpenFeed?.()}
-        className="w-full py-2.5 px-4 bg-[#29c2d1] hover:bg-[#22b2c1] text-white rounded-xl font-bold text-xs flex items-center justify-between shadow-md transition transform active:scale-95 uppercase tracking-wider"
-      >
-        <span>Пригласить сотрудников</span>
-        <span className="w-5 h-5 rounded-full bg-white/25 flex items-center justify-center text-sm font-black">+</span>
-      </button>
-
-      {/* 2. Company Pulse Card (Bitrix24 Pulse) */}
-      <div className="bitrix-widget-card">
-        <div className="bg-[#4bc3d8] px-3.5 py-1.5 flex items-center justify-between text-white">
-          <span className="text-[11px] font-bold uppercase tracking-wider">Пульс компании</span>
-          <div className="flex items-center gap-1.5 bg-white/20 px-2 py-0.5 rounded text-[11px] font-mono font-bold">
-            <span>{pulseStats.rank}</span>
-            <span className="opacity-60">|</span>
-            <span>{pulseStats.activityPercentage}%</span>
-          </div>
+    <aside className="w-72 2xl:w-[300px] flex flex-col gap-3 p-3 overflow-y-auto flex-shrink-0 font-sans">
+      {/* 1. Company Pulse Card — Specular Obsidian with SVG Ring Gauge */}
+      <div className="bitrix-widget-card p-3.5 space-y-3 specular-rim">
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-400 flex items-center gap-1.5">
+            <Activity className="w-3.5 h-3.5 text-cyan-400" />
+            <span>Пульс компанії</span>
+          </span>
+          <span className="text-[10px] font-mono font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/20 px-2 py-0.5 rounded-full">
+            TOP #{pulseStats.rank}
+          </span>
         </div>
-        <div className="p-3 bg-slate-900/90 text-xs space-y-2">
-          <div className="flex items-center justify-between text-[11px] text-slate-300">
-            <span>Активность компании за неделю</span>
-            <span className="text-cyan-400 font-bold">{pulseStats.activityPercentage}%</span>
+
+        <div className="flex items-center gap-3.5">
+          <div className="relative w-14 h-14 flex-shrink-0">
+            <svg className="w-full h-full -rotate-90" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r={ringRadius} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="4" />
+              <circle
+                cx="24"
+                cy="24"
+                r={ringRadius}
+                fill="none"
+                stroke="url(#pulse-grad)"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeDasharray={ringCircumference}
+                strokeDashoffset={ringOffset}
+                className="transition-all duration-700"
+              />
+              <defs>
+                <linearGradient id="pulse-grad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#38bdf8" />
+                  <stop offset="100%" stopColor="#34d399" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div className="absolute inset-0 flex items-center justify-center font-mono tabular-nums text-[11px] font-bold text-white">
+              {pct}%
+            </div>
           </div>
-          <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-            <div 
-              className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all duration-700" 
-              style={{ width: `${pulseStats.activityPercentage}%` }}
-            />
-          </div>
-          <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1">
-            <span>Угоди: {pulseStats.dealsThisWeek}</span>
-            <span>Завдання: {pulseStats.tasksThisWeek}</span>
-            <span>Команда: {pulseStats.activeEmployees}</span>
+
+          <div className="grid grid-cols-3 gap-1.5 flex-1 text-center">
+            <div className="rounded-xl bg-white/[0.04] border border-white/[0.06] py-1.5 px-1">
+              <div className="font-mono tabular-nums text-xs font-bold text-white">{pulseStats.dealsThisWeek}</div>
+              <div className="text-[9px] text-slate-400 mt-0.5">Угоди</div>
+            </div>
+            <div className="rounded-xl bg-white/[0.04] border border-white/[0.06] py-1.5 px-1">
+              <div className="font-mono tabular-nums text-xs font-bold text-white">{pulseStats.tasksThisWeek}</div>
+              <div className="text-[9px] text-slate-400 mt-0.5">Задачі</div>
+            </div>
+            <div className="rounded-xl bg-white/[0.04] border border-white/[0.06] py-1.5 px-1">
+              <div className="font-mono tabular-nums text-xs font-bold text-white">{pulseStats.activeEmployees}</div>
+              <div className="text-[9px] text-slate-400 mt-0.5">Штат</div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* 3. Important Announcement Card (Bitrix24 Pinned Widget) */}
+      {/* 2. Pinned Announcement Card — Refined Amber Glass */}
       {announcements.length > 0 && currentAnnounce && (
-        <div className="bitrix-widget-card border-amber-500/30">
-          <div className="bg-[#c27845] px-3.5 py-1.5 flex items-center justify-between text-white">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Важные сообщения</span>
-            <div className="flex items-center gap-1 text-[11px] font-mono">
+        <div className="bitrix-widget-card p-3.5 space-y-2.5 border-amber-500/25 bg-gradient-to-br from-amber-500/[0.08] via-[#0d1322]/90 to-[#0d1322]/95 specular-rim">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.09em] text-amber-300 flex items-center gap-1.5">
+              <Bell className="w-3.5 h-3.5 text-amber-400" />
+              <span>Важливі повідомлення</span>
+            </span>
+            <div className="flex items-center gap-1 text-[10px] font-mono text-slate-300">
               <button
+                type="button"
                 onClick={() => setAnnouncementIndex(prev => prev > 0 ? prev - 1 : announcements.length - 1)}
-                className="hover:text-amber-200"
+                className="p-0.5 rounded hover:bg-white/10 text-slate-400 hover:text-white transition"
+                title="Попереднє"
               >
-                &lt;
+                <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-              <span>{announcementIndex + 1} / {announcements.length}</span>
+              <span className="tabular-nums">{announcementIndex + 1}/{announcements.length}</span>
               <button
+                type="button"
                 onClick={() => setAnnouncementIndex(prev => prev < announcements.length - 1 ? prev + 1 : 0)}
-                className="hover:text-amber-200"
+                className="p-0.5 rounded hover:bg-white/10 text-slate-400 hover:text-white transition"
+                title="Наступне"
               >
-                &gt;
+                <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
-          <div className="p-3.5 bg-slate-900/90 space-y-3 text-xs">
-            <div className="flex items-center gap-2.5">
-              <img 
-                src={currentAnnounce.avatar || DEFAULT_ADMIN_AVATAR} 
-                alt={currentAnnounce.author}
-                className="w-10 h-10 rounded-full object-cover border border-amber-400/40 flex-shrink-0"
-              />
-              <div>
-                <div className="font-bold text-sky-400 text-xs">{currentAnnounce.author}</div>
-                <div className="text-white text-xs font-semibold mt-0.5">{currentAnnounce.title}</div>
-              </div>
+
+          <div className="flex items-center gap-2.5">
+            <img
+              src={currentAnnounce.avatar || DEFAULT_ADMIN_AVATAR}
+              alt={currentAnnounce.author}
+              className="w-8 h-8 rounded-lg object-cover ring-1 ring-amber-400/40 flex-shrink-0"
+            />
+            <div className="min-w-0">
+              <div className="font-semibold text-amber-200 text-[11px] truncate">{currentAnnounce.author}</div>
+              <div className="text-white text-xs font-semibold truncate">{currentAnnounce.title}</div>
             </div>
-            <p className="text-slate-300 text-xs leading-relaxed">
-              {currentAnnounce.text}
-            </p>
-            <button
-              onClick={() => setHasAcknowledged(!hasAcknowledged)}
-              className={`w-full py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                hasAcknowledged
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-[#f1cd53] hover:bg-[#e2bd44] text-slate-900 shadow-sm'
-              }`}
-            >
-              {hasAcknowledged && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
-              <span>{hasAcknowledged ? 'Я ознайомлена' : 'Я ознайомлена'}</span>
-            </button>
           </div>
+
+          <p className="text-slate-300 text-[11px] leading-relaxed line-clamp-3">
+            {currentAnnounce.text}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => setHasAcknowledged(!hasAcknowledged)}
+            className={`w-full py-1.5 rounded-xl text-[11px] font-semibold transition flex items-center justify-center gap-1.5 active:scale-[0.98] ${
+              hasAcknowledged
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                : 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm'
+            }`}
+          >
+            {hasAcknowledged && <CheckCircle2 className="w-3.5 h-3.5" />}
+            <span>Я ознайомлена</span>
+          </button>
         </div>
       )}
 
-      {/* 4. My Tasks Breakdown (Bitrix24 Tasks Widget with Pink Count Pills) */}
-      <div className="bitrix-widget-card">
-        <div className="bg-[#29a4d9] px-3.5 py-1.5 flex items-center justify-between text-white">
-          <span className="text-[11px] font-bold uppercase tracking-wider">Мои задачи</span>
+      {/* 3. Tasks Role Bento Grid */}
+      <div className="bitrix-widget-card p-3.5 space-y-2.5 specular-rim">
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-400">
+            Мої завдання
+          </span>
           <button
+            type="button"
             onClick={onOpenTasks}
-            className="w-4 h-4 rounded-full bg-white/25 flex items-center justify-center text-xs font-bold hover:bg-white/40 transition"
+            className="w-6 h-6 rounded-lg bg-white/[0.06] hover:bg-blue-500/25 text-slate-300 hover:text-blue-200 flex items-center justify-center transition"
             title="Додати завдання"
           >
-            +
+            <Plus className="w-3.5 h-3.5" />
           </button>
         </div>
-        <div className="divide-y divide-white/5 bg-slate-900/90 text-xs font-medium">
-          <div 
-            onClick={onOpenTasks}
-            className="flex items-center justify-between px-3.5 py-2 hover:bg-white/5 cursor-pointer text-slate-200 transition"
-          >
-            <span>Делаю</span>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-white">{taskCounts.doing}</span>
-              {taskCounts.doingNew > 0 && (
-                <span className="w-4 h-4 rounded-full bg-rose-500/25 text-rose-400 text-[10px] font-bold flex items-center justify-center">
-                  {taskCounts.doingNew}
-                </span>
-              )}
-            </div>
-          </div>
 
-          <div 
-            onClick={onOpenTasks}
-            className="flex items-center justify-between px-3.5 py-2 hover:bg-white/5 cursor-pointer text-slate-200 transition"
-          >
-            <span>Помогаю</span>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-white">{taskCounts.helping}</span>
-              {taskCounts.helpingNew > 0 && (
-                <span className="w-4 h-4 rounded-full bg-rose-500/25 text-rose-400 text-[10px] font-bold flex items-center justify-center">
-                  {taskCounts.helpingNew}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div 
-            onClick={onOpenTasks}
-            className="flex items-center justify-between px-3.5 py-2 hover:bg-white/5 cursor-pointer text-slate-200 transition"
-          >
-            <span>Поручил</span>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-white">{taskCounts.assigned}</span>
-              {taskCounts.assignedNew > 0 && (
-                <span className="w-4 h-4 rounded-full bg-rose-500/25 text-rose-400 text-[10px] font-bold flex items-center justify-center">
-                  {taskCounts.assignedNew}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div 
-            onClick={onOpenTasks}
-            className="flex items-center justify-between px-3.5 py-2 hover:bg-white/5 cursor-pointer text-slate-200 transition"
-          >
-            <span>Наблюдаю</span>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-white">{taskCounts.observing}</span>
-              {taskCounts.observingNew > 0 && (
-                <span className="w-4 h-4 rounded-full bg-rose-500/25 text-rose-400 text-[10px] font-bold flex items-center justify-center">
-                  {taskCounts.observingNew}
-                </span>
-              )}
-            </div>
-          </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          {[
+            { label: 'Делаю', value: taskCounts.doing, badge: taskCounts.doingNew, dot: 'bg-blue-400' },
+            { label: 'Помогаю', value: taskCounts.helping, badge: taskCounts.helpingNew, dot: 'bg-emerald-400' },
+            { label: 'Поручил', value: taskCounts.assigned, badge: taskCounts.assignedNew, dot: 'bg-purple-400' },
+            { label: 'Наблюдаю', value: taskCounts.observing, badge: taskCounts.observingNew, dot: 'bg-amber-400' },
+          ].map((tile) => (
+            <button
+              key={tile.label}
+              type="button"
+              onClick={onOpenTasks}
+              className="text-left rounded-xl p-2.5 bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] hover:border-white/[0.14] transition group active:scale-[0.98]"
+            >
+              <div className="flex items-center justify-between">
+                <span className={`w-1.5 h-1.5 rounded-full ${tile.dot}`} />
+                {tile.badge > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-rose-500/20 text-rose-300 text-[9px] font-mono font-bold border border-rose-500/25">
+                    +{tile.badge}
+                  </span>
+                )}
+              </div>
+              <div className="mt-1.5 font-mono tabular-nums text-base font-bold text-white group-hover:text-blue-300 transition leading-none">
+                {tile.value}
+              </div>
+              <div className="text-[10px] text-slate-400 mt-1">{tile.label}</div>
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* 5. Hot Employer Orders & Requisitions Widget (B2B Recruiting Priority) */}
-      <div className="bitrix-widget-card">
-        <div className="bg-gradient-to-r from-amber-500 to-orange-600 px-3.5 py-1.5 text-white flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <Flame className="w-3.5 h-3.5 text-amber-200 fill-amber-200 animate-pulse" />
-            <span className="text-[11px] font-extrabold uppercase tracking-wider">Гарячі заявки</span>
-          </div>
-          <span className="text-[10px] font-mono bg-white/25 px-1.5 py-0.2 rounded font-bold">
+      {/* 4. Hot Employer Requisitions */}
+      <div className="bitrix-widget-card p-3.5 space-y-2.5 specular-rim">
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.09em] text-amber-300 flex items-center gap-1.5">
+            <Flame className="w-3.5 h-3.5 text-amber-400" />
+            <span>Гарячі заявки</span>
+          </span>
+          <span className="text-[10px] font-mono text-slate-400 bg-white/[0.05] px-1.5 py-0.5 rounded-md border border-white/[0.07]">
             {hotOrders.length}
           </span>
         </div>
-        <div className="divide-y divide-white/5 bg-slate-900/90">
+
+        <div className="space-y-1.5">
           {hotOrders.length > 0 ? (
             hotOrders.map((order) => {
               let cf: any = {};
               try {
                 cf = typeof order.customFields === 'string' ? JSON.parse(order.customFields) : (order.customFields || {});
-              } catch (e) { cf = {}; }
+              } catch { cf = {}; }
               const emp = cf.employerOrder || {};
               const compName = order.company?.name || emp.companyName || order.title;
               const needText = emp.headcount ? `${emp.headcount} чол.` : (emp.positions || 'Терміновий підбір');
 
               return (
-                <div 
+                <button
                   key={order.id}
-                  onClick={() => onOpenDeal ? onOpenDeal(order.id) : (typeof window !== 'undefined' && (window.location.href = `/deals/${order.id}`))}
-                  className="p-3 hover:bg-white/5 cursor-pointer transition space-y-1 group"
+                  type="button"
+                  onClick={() => onOpenDeal ? onOpenDeal(order.id) : (window.location.href = `/deals/${order.id}`)}
+                  className="w-full text-left p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.06] hover:border-blue-500/35 transition space-y-1 group"
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="font-bold text-xs text-white group-hover:text-amber-300 transition truncate flex items-center gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[11.5px] text-white group-hover:text-blue-300 transition truncate flex items-center gap-1.5">
                       <Building2 className="w-3 h-3 text-amber-400 flex-shrink-0" />
                       <span className="truncate">{compName}</span>
                     </span>
-                    <span className="text-emerald-400 font-mono font-bold text-[11px] flex-shrink-0">
-                      €{order.budget || 0}
-                    </span>
+                    <ArrowUpRight className="w-3 h-3 text-slate-500 group-hover:text-blue-400 flex-shrink-0 transition" />
                   </div>
-                  <div className="flex items-center justify-between text-[10px] text-slate-400">
-                    <span className="text-slate-300 flex items-center gap-1 truncate">
-                      <Users className="w-3 h-3 text-cyan-400 flex-shrink-0" />
+                  <div className="flex items-center justify-between gap-1.5 text-[10px]">
+                    <span className="text-slate-400 flex items-center gap-1 truncate">
+                      <Users className="w-3 h-3 text-slate-500 flex-shrink-0" />
                       <span className="truncate">{needText}</span>
                     </span>
-                    {order.stage?.name && (
-                      <span className="px-1.5 py-0.2 rounded bg-blue-500/15 text-blue-300 border border-blue-500/20 text-[9px] font-semibold flex-shrink-0">
-                        {order.stage.name}
-                      </span>
-                    )}
+                    <span className="text-emerald-400 font-mono tabular-nums font-bold flex-shrink-0">
+                      {new Intl.NumberFormat('uk-UA').format(order.budget || 0)} ₴
+                    </span>
                   </div>
-                </div>
+                </button>
               );
             })
           ) : (
-            <div className="p-4 text-center text-xs text-slate-400 space-y-1">
-              <Briefcase className="w-5 h-5 text-slate-500 mx-auto" />
+            <div className="py-5 text-center text-xs text-slate-500 space-y-1">
+              <Briefcase className="w-5 h-5 text-slate-600 mx-auto" />
               <p>Всі заявки в роботі</p>
             </div>
           )}
         </div>
       </div>
 
+      {/* 5. Team Invite Utility */}
+      <button
+        type="button"
+        onClick={() => onInviteColleagues ? onInviteColleagues() : onOpenFeed?.()}
+        className="w-full py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] hover:border-blue-400/35 text-slate-200 hover:text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+      >
+        <UserPlus className="w-3.5 h-3.5 text-blue-400" />
+        <span>Запросити в команду</span>
+      </button>
     </aside>
   );
 };

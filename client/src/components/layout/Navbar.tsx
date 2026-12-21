@@ -1,34 +1,30 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Building2, 
-  Users, 
-  Handshake, 
-  PlaneTakeoff, 
-  Search, 
-  Plus, 
-  ChevronDown, 
-  Menu, 
-  QrCode, 
-  Lock, 
-  Sun, 
+import {
+  Building2,
+  Users,
+  Search,
+  Plus,
+  ChevronDown,
+  Menu,
+  QrCode,
+  Lock,
+  Sun,
   Moon,
   Sparkles,
-  Clock,
   Play,
   Pause,
   Square,
   Bell,
-  HelpCircle,
   LogOut,
-  UserCheck,
   Camera,
   Loader2,
   ShieldAlert,
   Briefcase,
   CheckSquare,
   Smartphone,
-  Download,
-  X
+  X,
+  PanelRight,
+  Zap
 } from 'lucide-react';
 import { Pipeline, ProjectCategory, ProjectInfo } from '../../types';
 import { useNavigate } from 'react-router-dom';
@@ -62,7 +58,7 @@ export const PROJECTS_CONFIG: ProjectInfo[] = [
     shortName: 'Агенції-партнери',
     description: 'Партнерські агентства в країнах-донорах (Узбекистан, Індія, Туреччина)',
     iconName: 'Handshake',
-    color: '#8b5cf6'
+    color: '#a855f7'
   },
   {
     id: 'legal_logistics',
@@ -87,6 +83,10 @@ interface NavbarProps {
   openAdminPanel: () => void;
   openUserSwitcher?: () => void;
   openObjections?: () => void;
+  openCommandPalette?: () => void;
+  openFocusBriefing?: () => void;
+  isRightPanelOpen?: boolean;
+  onToggleRightPanel?: () => void;
   onToggleMobileSidebar?: () => void;
   onOpenDeal?: (dealId: string) => void;
 }
@@ -94,9 +94,6 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   currentWorkspace,
   setCurrentWorkspace,
-  pipelines,
-  activePipelineId,
-  setActivePipelineId,
   searchQuery,
   setSearchQuery,
   openCreateDeal,
@@ -104,14 +101,16 @@ export const Navbar: React.FC<NavbarProps> = ({
   openAdminPanel,
   openUserSwitcher,
   openObjections,
+  openCommandPalette,
+  openFocusBriefing,
+  isRightPanelOpen = false,
+  onToggleRightPanel,
   onToggleMobileSidebar,
   onOpenDeal
 }) => {
   const navigate = useNavigate();
-  const { currentUser, logout } = useAuth();
-  const { theme, toggleTheme, isDark } = useTheme();
-  const [lineBusy, setLineBusy] = useState(false);
-  const [lineDetails, setLineDetails] = useState<any>(null);
+  const { currentUser, logout, updateUserAvatar } = useAuth();
+  const { toggleTheme, isDark } = useTheme();
 
   const [currentTime, setCurrentTime] = useState<string>('09:51');
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -175,9 +174,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOmniOpen]);
-  
+
   // Database Avatar Upload State
-  const { updateUserAvatar } = useAuth();
   const avatarInputRef = React.useRef<HTMLInputElement>(null);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [avatarSuccessNotice, setAvatarSuccessNotice] = useState<string | null>(null);
@@ -195,31 +193,32 @@ export const Navbar: React.FC<NavbarProps> = ({
       } else {
         alert('Помилка збереження аватарки в базу даних');
       }
-    } catch (err: any) {
+    } catch {
       alert('Помилка обробки фотографії');
     } finally {
       setIsUploadingAvatar(false);
     }
   };
 
-  // Bitrix24 Workday Shift Tracker
+  // Workday Shift Tracker
   const [workStatus, setWorkStatus] = useState<'working' | 'break' | 'stopped'>(() => {
     return (localStorage.getItem('crm_work_status') as any) || 'working';
   });
   const [shiftSeconds, setShiftSeconds] = useState<number>(() => {
     const saved = localStorage.getItem('crm_shift_seconds');
-    return saved ? parseInt(saved, 10) : 28800; // 08:00:00 default
+    return saved ? parseInt(saved, 10) : 28800;
   });
   const [isShiftMenuOpen, setIsShiftMenuOpen] = useState(false);
+  const shiftMenuRef = React.useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
-      setCurrentTime(now.toLocaleTimeString('uk-UA', { 
-        timeZone: 'Europe/Kyiv', 
-        hour: '2-digit', 
+      setCurrentTime(now.toLocaleTimeString('uk-UA', {
+        timeZone: 'Europe/Kyiv',
+        hour: '2-digit',
         minute: '2-digit',
-        hour12: false 
+        hour12: false
       }));
     };
     updateClock();
@@ -232,6 +231,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     const handleClickOutside = (e: MouseEvent) => {
       if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
         setIsProfileMenuOpen(false);
+      }
+      if (shiftMenuRef.current && !shiftMenuRef.current.contains(e.target as Node)) {
+        setIsShiftMenuOpen(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -275,55 +277,37 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   useEffect(() => {
-    api.get('/chat/line-status')
-      .then(res => {
-        if (res.data?.whatsapp?.isBusy) {
-          setLineBusy(true);
-          setLineDetails(res.data.whatsapp);
-        }
-      })
-      .catch(() => {});
-
-    const handleLineUpdate = (data: any) => {
-      const wa = data.whatsapp || data;
-      setLineBusy(!!wa.isBusy);
-      setLineDetails(wa);
-    };
-
-    socket.on('line_status_update', handleLineUpdate);
+    socket.on('line_status_update', () => {});
     return () => {
-      socket.off('line_status_update', handleLineUpdate);
+      socket.off('line_status_update');
     };
   }, []);
 
   return (
-    <header className="bitrix-glass-nav flex flex-col justify-between flex-shrink-0 select-none font-['Inter',sans-serif] z-20">
-      {/* Authentic Bitrix24 Single Clean Top Row */}
-      <div className="h-14 px-3 sm:px-6 flex items-center justify-between gap-3">
-        {/* Left Side: Mobile Menu Trigger & Bitrix Logo / Workspace Pills */}
-        <div className="flex items-center gap-3 min-w-max">
+    <header className="bitrix-glass-nav flex flex-col justify-between flex-shrink-0 select-none font-sans z-20">
+      <div className="h-14 px-3 sm:px-5 flex items-center justify-between gap-2.5">
+        {/* Left Zone: Mobile Controls + Segmented Workspace Track */}
+        <div className="flex items-center gap-2 min-w-0">
           <button
+            type="button"
             onClick={onToggleMobileSidebar}
-            className="md:hidden p-1.5 text-white/80 hover:text-white bg-white/10 rounded-lg transition"
+            className="md:hidden p-2 text-slate-300 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] rounded-xl transition"
             title="Меню"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-4 h-4" />
           </button>
 
           <button
+            type="button"
             onClick={() => setIsMobileSearchOpen(prev => !prev)}
-            className="md:hidden p-1.5 text-white/80 hover:text-white bg-white/10 rounded-lg transition"
+            className="md:hidden p-2 text-slate-300 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] rounded-xl transition"
             title="ШІ-пошук"
           >
-            <Search className="w-5 h-5" />
+            <Search className="w-4 h-4" />
           </button>
 
-          <span className="hidden xl:inline text-xs font-black text-white tracking-tight mr-1 drop-shadow">
-            Recruiter I Club
-          </span>
-
-          {/* Project Category Pills */}
-          <div className="hidden sm:flex items-center p-0.5 bg-black/20 border border-white/10 rounded-xl">
+          {/* Segmented Workspace Switcher (Attio / Linear style) */}
+          <div className="hidden sm:flex items-center p-1 bg-white/[0.04] border border-white/[0.08] rounded-xl shadow-[inset_0_1px_2px_rgba(0,0,0,0.25)] overflow-x-auto scrollbar-none">
             {PROJECTS_CONFIG.map((proj) => {
               const isActive = currentWorkspace === proj.id;
               const handleWorkspaceSelect = () => {
@@ -341,14 +325,21 @@ export const Navbar: React.FC<NavbarProps> = ({
               return (
                 <button
                   key={proj.id}
+                  type="button"
                   onClick={handleWorkspaceSelect}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 transition-all whitespace-nowrap ${
                     isActive
-                      ? 'bg-white/20 text-white shadow-sm'
-                      : 'text-slate-300 hover:text-white'
+                      ? 'bg-white/[0.12] text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_4px_rgba(0,0,0,0.3)]'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
                   }`}
                 >
-                  <span style={{ color: proj.color }}>●</span>
+                  <span
+                    className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                    style={{
+                      backgroundColor: proj.color,
+                      boxShadow: isActive ? `0 0 8px ${proj.color}` : 'none'
+                    }}
+                  />
                   <span>{proj.shortName}</span>
                 </button>
               );
@@ -356,28 +347,28 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Center: Omnisearch & Bitrix24 Large Digital Clock + Shift Status */}
-        <div className="flex items-center gap-4 flex-1 justify-center max-w-2xl">
-          {/* Bitrix Search Capsule with Synaptic AI Omnisearch */}
-          <div ref={searchContainerRef} className="relative flex-1 max-w-md hidden md:block">
-            <Search className="w-4 h-4 text-white/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              placeholder="ШІ-пошук: синоніми, посада, угода, кандидат..."
-              value={searchQuery}
-              onFocus={() => {
-                if (searchQuery.trim().length >= 2) setIsOmniOpen(true);
-              }}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                if (e.target.value.trim().length >= 2) {
-                  setIsOmniOpen(true);
-                }
-              }}
-              className="w-full bg-white/15 hover:bg-white/20 focus:bg-white/25 border border-white/20 focus:border-white/40 rounded-full pl-10 pr-9 py-1.5 text-xs text-white placeholder-white/60 focus:outline-none transition shadow-inner"
-            />
+        {/* Center Zone: Unified Synaptic Omnisearch + ⌘K Command Trigger */}
+        <div ref={searchContainerRef} className="relative flex-1 max-w-md hidden md:block">
+          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            placeholder="ШІ-пошук або команда..."
+            value={searchQuery}
+            onFocus={() => {
+              if (searchQuery.trim().length >= 2) setIsOmniOpen(true);
+            }}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              if (e.target.value.trim().length >= 2) {
+                setIsOmniOpen(true);
+              }
+            }}
+            className="w-full h-9 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.10] border border-white/[0.09] focus:border-blue-400/50 rounded-xl pl-9 pr-16 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
+          />
+
+          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
             {isOmniLoading ? (
-              <Loader2 className="w-3.5 h-3.5 text-sky-400 animate-spin absolute right-3.5 top-1/2 -translate-y-1/2" />
+              <Loader2 className="w-3.5 h-3.5 text-blue-400 animate-spin" />
             ) : searchQuery ? (
               <button
                 type="button"
@@ -385,299 +376,354 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setSearchQuery('');
                   setIsOmniOpen(false);
                 }}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition"
+                className="p-1 text-slate-400 hover:text-white transition rounded-md hover:bg-white/10"
                 title="Очистити"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
-            ) : null}
+            ) : (
+              <button
+                type="button"
+                onClick={() => openCommandPalette && openCommandPalette()}
+                title="Відкрити палітру команд (Ctrl+K)"
+                className="crm-kbd hover:text-white hover:bg-white/[0.14] transition cursor-pointer"
+              >
+                ⌘K
+              </button>
+            )}
+          </div>
 
-            {/* Omnisearch Synaptic Dropdown Popover */}
-            {isOmniOpen && searchQuery.trim().length >= 2 && (
-              <div className="absolute left-0 right-0 sm:-left-8 sm:-right-8 mt-2 bg-slate-900/95 border border-white/20 rounded-2xl shadow-2xl backdrop-blur-2xl p-3.5 z-50 animate-in fade-in zoom-in-95 max-h-[75vh] overflow-y-auto">
-                {/* Popover Header with Synaptic expansion */}
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
-                  <div className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                    <span className="text-[11px] font-extrabold text-white uppercase tracking-wider">
-                      Синаптичний ШІ-пошук
-                    </span>
-                  </div>
-                  {isOmniLoading ? (
-                    <span className="text-[10px] text-sky-400 font-mono flex items-center gap-1">
-                      <Loader2 className="w-2.5 h-2.5 animate-spin" /> Аналіз синапсів...
-                    </span>
-                  ) : omniData ? (
-                    <span className="text-[10px] text-slate-400 font-mono">
-                      Знайдено: {omniData.totalFound}
-                    </span>
-                  ) : null}
+          {/* Omnisearch Synaptic Dropdown Popover */}
+          {isOmniOpen && searchQuery.trim().length >= 2 && (
+            <div className="absolute left-0 right-0 sm:-left-10 sm:-right-10 mt-2 bg-[#0b101d]/95 border border-white/[0.12] rounded-2xl shadow-[0_28px_70px_-14px_rgba(0,0,0,0.85)] backdrop-blur-2xl p-3.5 z-50 animate-in fade-in zoom-in-95 max-h-[75vh] overflow-y-auto">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/[0.08]">
+                <div className="flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="text-[10px] font-bold text-white uppercase tracking-widest">
+                    Синаптичний ШІ-пошук
+                  </span>
                 </div>
-
-                {/* Synapse Terms Tags */}
-                {omniData?.terms && omniData.terms.length > 0 && (
-                  <div className="mb-3 px-1">
-                    <div className="text-[10px] text-slate-400 mb-1 flex items-center gap-1">
-                      <span>🧠 Активовані синапси (синоніми):</span>
-                    </div>
-                    <div className="flex flex-wrap gap-1">
-                      {omniData.terms.slice(0, 7).map((term, idx) => (
-                        <span 
-                          key={idx} 
-                          className="px-2 py-0.5 rounded-md bg-blue-500/20 border border-blue-500/40 text-[10px] font-semibold text-blue-300"
-                        >
-                          {term}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Body Content */}
-                {isOmniLoading && !omniData ? (
-                  <div className="py-8 text-center text-slate-400 text-xs flex flex-col items-center gap-2">
-                    <Loader2 className="w-5 h-5 animate-spin text-blue-400" />
-                    <span>Пошук по всій CRM з синаптичним аналізом...</span>
-                  </div>
-                ) : omniData && omniData.totalFound === 0 ? (
-                  <div className="py-6 text-center text-slate-400 text-xs">
-                    Нічого не знайдено за запитом «<span className="text-white font-medium">{searchQuery}</span>»
-                  </div>
+                {isOmniLoading ? (
+                  <span className="text-[10px] text-blue-400 font-mono flex items-center gap-1">
+                    <Loader2 className="w-2.5 h-2.5 animate-spin" /> Аналіз...
+                  </span>
                 ) : omniData ? (
-                  <div className="space-y-3 text-left">
-                    {/* Deals Section */}
-                    {omniData.deals && omniData.deals.length > 0 && (
-                      <div>
-                        <div className="px-1 text-[10px] uppercase font-bold text-blue-400 tracking-wider flex items-center justify-between mb-1">
-                          <span className="flex items-center gap-1"><Briefcase className="w-3 h-3" /> Угоди / Сделки</span>
-                          <span className="text-slate-400 font-normal">{omniData.deals.length}</span>
-                        </div>
-                        <div className="space-y-1">
-                          {omniData.deals.map((deal: any) => (
-                            <div
-                              key={deal.id}
-                              onClick={() => {
-                                if (onOpenDeal) {
-                                  onOpenDeal(deal.id);
-                                } else {
-                                  navigate(`/deals/${deal.id}`);
-                                }
-                                setIsOmniOpen(false);
-                              }}
-                              className="p-2 rounded-xl bg-white/5 hover:bg-blue-600/20 border border-white/5 hover:border-blue-500/30 cursor-pointer transition flex items-center justify-between"
-                            >
-                              <div className="min-w-0 flex-1 mr-2">
-                                <div className="text-xs font-semibold text-white truncate">{deal.title}</div>
-                                <div className="text-[10px] text-slate-400 truncate">
-                                  {deal.contact?.name || deal.company?.name || 'Без контакту'}
-                                </div>
-                              </div>
-                              {deal.stage?.name && (
-                                <span className="px-2 py-0.5 rounded-md bg-blue-500/20 text-[10px] font-bold text-blue-300 shrink-0">
-                                  {deal.stage.name}
-                                </span>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Candidates Section */}
-                    {omniData.candidates && omniData.candidates.length > 0 && (
-                      <div>
-                        <div className="px-1 text-[10px] uppercase font-bold text-emerald-400 tracking-wider flex items-center justify-between mb-1">
-                          <span className="flex items-center gap-1"><Users className="w-3 h-3" /> Кандидати (Пул)</span>
-                          <span className="text-slate-400 font-normal">{omniData.candidates.length}</span>
-                        </div>
-                        <div className="space-y-1">
-                          {omniData.candidates.map((cand: any) => (
-                            <div
-                              key={cand.id}
-                              onClick={() => {
-                                navigate('/candidates');
-                                setIsOmniOpen(false);
-                              }}
-                              className="p-2 rounded-xl bg-white/5 hover:bg-emerald-600/20 border border-white/5 hover:border-emerald-500/30 cursor-pointer transition flex items-center justify-between"
-                            >
-                              <div className="min-w-0 flex-1 mr-2">
-                                <div className="text-xs font-semibold text-white truncate">{cand.name}</div>
-                                <div className="text-[10px] text-slate-400 truncate">
-                                  {cand.profession || 'Кандидат'} • {cand.country || 'Країна не вказана'}
-                                </div>
-                              </div>
-                              <span className="text-[10px] text-slate-400 font-mono shrink-0">
-                                {cand.phone || cand.whatsapp || ''}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Employers / Companies Section */}
-                    {omniData.employers && omniData.employers.length > 0 && (
-                      <div>
-                        <div className="px-1 text-[10px] uppercase font-bold text-indigo-400 tracking-wider flex items-center justify-between mb-1">
-                          <span className="flex items-center gap-1"><Building2 className="w-3 h-3" /> Роботодавці</span>
-                          <span className="text-slate-400 font-normal">{omniData.employers.length}</span>
-                        </div>
-                        <div className="space-y-1">
-                          {omniData.employers.map((emp: any) => (
-                            <div
-                              key={emp.id}
-                              onClick={() => {
-                                navigate('/contacts');
-                                setIsOmniOpen(false);
-                              }}
-                              className="p-2 rounded-xl bg-white/5 hover:bg-indigo-600/20 border border-white/5 hover:border-indigo-500/30 cursor-pointer transition flex items-center justify-between"
-                            >
-                              <div className="min-w-0 flex-1 mr-2">
-                                <div className="text-xs font-semibold text-white truncate">{emp.name}</div>
-                                <div className="text-[10px] text-slate-400 truncate">
-                                  {emp.address || emp.phone || 'Роботодавець B2B'}
-                                </div>
-                              </div>
-                              {emp._count && (
-                                <span className="px-2 py-0.5 rounded-md bg-indigo-500/20 text-[10px] font-medium text-indigo-300 shrink-0">
-                                  {emp._count.deals || 0} угод • {emp._count.contacts || 0} конт.
-                                </span>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Tasks Section */}
-                    {omniData.tasks && omniData.tasks.length > 0 && (
-                      <div>
-                        <div className="px-1 text-[10px] uppercase font-bold text-amber-400 tracking-wider flex items-center justify-between mb-1">
-                          <span className="flex items-center gap-1"><CheckSquare className="w-3 h-3" /> Завдання</span>
-                          <span className="text-slate-400 font-normal">{omniData.tasks.length}</span>
-                        </div>
-                        <div className="space-y-1">
-                          {omniData.tasks.map((task: any) => (
-                            <div
-                              key={task.id}
-                              onClick={() => {
-                                navigate('/tasks');
-                                setIsOmniOpen(false);
-                              }}
-                              className="p-2 rounded-xl bg-white/5 hover:bg-amber-600/20 border border-white/5 hover:border-amber-500/30 cursor-pointer transition flex items-center justify-between"
-                            >
-                              <div className="min-w-0 flex-1 mr-2">
-                                <div className="text-xs font-semibold text-white truncate">{task.text}</div>
-                                <div className="text-[10px] text-slate-400 truncate">
-                                  {task.deal?.title ? `Угода: ${task.deal.title}` : (task.responsible?.name || 'Завдання')}
-                                </div>
-                              </div>
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded shrink-0 ${task.isCompleted ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`}>
-                                {task.isCompleted ? 'Виконано' : 'В роботі'}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  <span className="text-[10px] text-slate-400 font-mono tabular-nums">
+                    Знайдено: {omniData.totalFound}
+                  </span>
                 ) : null}
+              </div>
 
-                {/* Popover Footer */}
-                {omniData && omniData.totalFound > 0 && (
-                  <div className="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400 px-1">
-                    <span>Всього результатів: {omniData.totalFound}</span>
-                    <span className="font-mono">Esc щоб закрити</span>
-                  </div>
-                )}
+              {omniData?.terms && omniData.terms.length > 0 && (
+                <div className="mb-3 flex flex-wrap gap-1">
+                  {omniData.terms.slice(0, 7).map((term, idx) => (
+                    <span
+                      key={idx}
+                      className="px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-[10px] font-medium text-blue-300"
+                    >
+                      {term}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {isOmniLoading && !omniData ? (
+                <div className="py-8 text-center text-slate-400 text-xs flex flex-col items-center gap-2">
+                  <Loader2 className="w-5 h-5 animate-spin text-blue-400" />
+                  <span>Пошук по всій CRM...</span>
+                </div>
+              ) : omniData && omniData.totalFound === 0 ? (
+                <div className="py-6 text-center text-slate-400 text-xs">
+                  Нічого не знайдено за запитом «<span className="text-white font-medium">{searchQuery}</span>»
+                </div>
+              ) : omniData ? (
+                <div className="space-y-3 text-left">
+                  {omniData.deals && omniData.deals.length > 0 && (
+                    <div>
+                      <div className="px-1 text-[10px] uppercase font-bold text-blue-400 tracking-wider flex items-center justify-between mb-1">
+                        <span className="flex items-center gap-1"><Briefcase className="w-3 h-3" /> Угоди</span>
+                        <span className="text-slate-500 font-mono">{omniData.deals.length}</span>
+                      </div>
+                      <div className="space-y-1">
+                        {omniData.deals.map((deal: any) => (
+                          <div
+                            key={deal.id}
+                            onClick={() => {
+                              if (onOpenDeal) onOpenDeal(deal.id);
+                              else navigate(`/deals/${deal.id}`);
+                              setIsOmniOpen(false);
+                            }}
+                            className="p-2 rounded-xl bg-white/[0.03] hover:bg-blue-500/15 border border-white/[0.05] hover:border-blue-500/30 cursor-pointer transition flex items-center justify-between"
+                          >
+                            <div className="min-w-0 flex-1 mr-2">
+                              <div className="text-xs font-semibold text-white truncate">{deal.title}</div>
+                              <div className="text-[10px] text-slate-400 truncate">
+                                {deal.contact?.name || deal.company?.name || 'Без контакту'}
+                              </div>
+                            </div>
+                            {deal.stage?.name && (
+                              <span className="px-2 py-0.5 rounded-full bg-blue-500/15 text-[10px] font-medium text-blue-300 border border-blue-500/25 shrink-0">
+                                {deal.stage.name}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {omniData.candidates && omniData.candidates.length > 0 && (
+                    <div>
+                      <div className="px-1 text-[10px] uppercase font-bold text-emerald-400 tracking-wider flex items-center justify-between mb-1">
+                        <span className="flex items-center gap-1"><Users className="w-3 h-3" /> Кандидати</span>
+                        <span className="text-slate-500 font-mono">{omniData.candidates.length}</span>
+                      </div>
+                      <div className="space-y-1">
+                        {omniData.candidates.map((cand: any) => (
+                          <div
+                            key={cand.id}
+                            onClick={() => {
+                              navigate('/candidates');
+                              setIsOmniOpen(false);
+                            }}
+                            className="p-2 rounded-xl bg-white/[0.03] hover:bg-emerald-500/15 border border-white/[0.05] hover:border-emerald-500/30 cursor-pointer transition flex items-center justify-between"
+                          >
+                            <div className="min-w-0 flex-1 mr-2">
+                              <div className="text-xs font-semibold text-white truncate">{cand.name}</div>
+                              <div className="text-[10px] text-slate-400 truncate">
+                                {cand.profession || 'Кандидат'} • {cand.country || 'Країна не вказана'}
+                              </div>
+                            </div>
+                            <span className="text-[10px] text-slate-400 font-mono shrink-0">
+                              {cand.phone || cand.whatsapp || ''}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {omniData.employers && omniData.employers.length > 0 && (
+                    <div>
+                      <div className="px-1 text-[10px] uppercase font-bold text-indigo-400 tracking-wider flex items-center justify-between mb-1">
+                        <span className="flex items-center gap-1"><Building2 className="w-3 h-3" /> Роботодавці</span>
+                        <span className="text-slate-500 font-mono">{omniData.employers.length}</span>
+                      </div>
+                      <div className="space-y-1">
+                        {omniData.employers.map((emp: any) => (
+                          <div
+                            key={emp.id}
+                            onClick={() => {
+                              navigate('/contacts');
+                              setIsOmniOpen(false);
+                            }}
+                            className="p-2 rounded-xl bg-white/[0.03] hover:bg-indigo-500/15 border border-white/[0.05] hover:border-indigo-500/30 cursor-pointer transition flex items-center justify-between"
+                          >
+                            <div className="min-w-0 flex-1 mr-2">
+                              <div className="text-xs font-semibold text-white truncate">{emp.name}</div>
+                              <div className="text-[10px] text-slate-400 truncate">
+                                {emp.address || emp.phone || 'Роботодавець B2B'}
+                              </div>
+                            </div>
+                            {emp._count && (
+                              <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-[10px] font-medium text-indigo-300 shrink-0">
+                                {emp._count.deals || 0} угод
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {omniData.tasks && omniData.tasks.length > 0 && (
+                    <div>
+                      <div className="px-1 text-[10px] uppercase font-bold text-amber-400 tracking-wider flex items-center justify-between mb-1">
+                        <span className="flex items-center gap-1"><CheckSquare className="w-3 h-3" /> Завдання</span>
+                        <span className="text-slate-500 font-mono">{omniData.tasks.length}</span>
+                      </div>
+                      <div className="space-y-1">
+                        {omniData.tasks.map((task: any) => (
+                          <div
+                            key={task.id}
+                            onClick={() => {
+                              navigate('/tasks');
+                              setIsOmniOpen(false);
+                            }}
+                            className="p-2 rounded-xl bg-white/[0.03] hover:bg-amber-500/15 border border-white/[0.05] hover:border-amber-500/30 cursor-pointer transition flex items-center justify-between"
+                          >
+                            <div className="min-w-0 flex-1 mr-2">
+                              <div className="text-xs font-semibold text-white truncate">{task.text}</div>
+                              <div className="text-[10px] text-slate-400 truncate">
+                                {task.deal?.title ? `Угода: ${task.deal.title}` : (task.responsible?.name || 'Завдання')}
+                              </div>
+                            </div>
+                            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${task.isCompleted ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>
+                              {task.isCompleted ? 'Виконано' : 'В роботі'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : null}
+
+              {omniData && omniData.totalFound > 0 && (
+                <div className="mt-3 pt-2 border-t border-white/[0.07] flex items-center justify-between text-[10px] text-slate-500 px-1">
+                  <span>Всього: {omniData.totalFound}</span>
+                  <span className="font-mono">Esc щоб закрити</span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Right Zone: Primary CTA, Focus Mode, Workday Capsule, Clock, Panel Toggle & Profile */}
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          {/* Quick Deal Create CTA */}
+          <button
+            type="button"
+            onClick={openCreateDeal}
+            className="hidden lg:inline-flex crm-btn-primary h-8 px-3 text-[11px]"
+            title="Створити нову угоду (Alt+N)"
+          >
+            <Plus className="w-3.5 h-3.5" strokeWidth={2.4} />
+            <span>Угода</span>
+          </button>
+
+          {/* Daily AI Focus Briefing Button */}
+          <button
+            type="button"
+            onClick={() => openFocusBriefing && openFocusBriefing()}
+            className="hidden xl:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-xl text-[11px] font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/25 transition active:scale-95"
+            title="Фокус дня — AI-брифінг пріоритетів (Alt+F)"
+          >
+            <Zap className="w-3.5 h-3.5 text-amber-400" />
+            <span>Фокус</span>
+          </button>
+
+          {/* Compact Workday Status Capsule + Live Kyiv Clock */}
+          <div className="relative flex items-center" ref={shiftMenuRef}>
+            <button
+              type="button"
+              onClick={() => setIsShiftMenuOpen(!isShiftMenuOpen)}
+              className={`h-8 px-2.5 rounded-xl text-[11px] font-semibold flex items-center gap-2 border transition active:scale-95 ${
+                workStatus === 'working'
+                  ? 'bg-emerald-500/[0.08] hover:bg-emerald-500/[0.15] text-white border-emerald-500/25'
+                  : workStatus === 'break'
+                  ? 'bg-amber-500/[0.12] hover:bg-amber-500/[0.2] text-amber-200 border-amber-500/30'
+                  : 'bg-white/[0.05] hover:bg-white/[0.10] text-slate-300 border-white/[0.08]'
+              }`}
+              title="Статус робочого дня та час (Київ)"
+            >
+              <span
+                className="w-2 h-2 rounded-full flex-shrink-0"
+                style={{
+                  backgroundColor: workStatus === 'working' ? '#34d399' : workStatus === 'break' ? '#fbbf24' : '#94a3b8',
+                  boxShadow: workStatus === 'working' ? '0 0 8px rgba(52,211,153,0.9)' : workStatus === 'break' ? '0 0 8px rgba(251,191,36,0.9)' : 'none'
+                }}
+              />
+              <span className="uppercase tracking-wider font-bold text-[10px] hidden sm:inline">
+                {workStatus === 'working' ? 'РАБОТАЮ' : workStatus === 'break' ? 'ПЕРЕРЫВ' : 'ЗАВЕРШЕН'}
+              </span>
+              <span className="font-mono tabular-nums text-[11px] text-white/90 pl-1 border-l border-white/15">
+                {currentTime}
+              </span>
+            </button>
+
+            {isShiftMenuOpen && (
+              <div className="absolute right-0 top-10 w-52 bg-[#0b101d]/95 border border-white/[0.12] rounded-2xl shadow-2xl backdrop-blur-2xl p-1.5 z-50 animate-in fade-in zoom-in-95">
+                <div className="px-2.5 py-1.5 flex items-center justify-between text-[10px] uppercase font-bold text-slate-400 border-b border-white/[0.06] mb-1">
+                  <span>Учет времени</span>
+                  <span className="font-mono tabular-nums text-emerald-400">{formatShiftTime(shiftSeconds)}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleStatusChange('working')}
+                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-medium text-emerald-400 hover:bg-emerald-500/10 transition"
+                >
+                  <Play className="w-3.5 h-3.5" />
+                  <span>Продолжить день</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleStatusChange('break')}
+                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-medium text-amber-400 hover:bg-amber-500/10 transition"
+                >
+                  <Pause className="w-3.5 h-3.5" />
+                  <span>Перерыв / Обед</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleStatusChange('stopped')}
+                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10 transition"
+                >
+                  <Square className="w-3.5 h-3.5" />
+                  <span>Завершить день</span>
+                </button>
               </div>
             )}
           </div>
 
-          {/* Direct Android APK Download Button in Main Header */}
-          <a
-            href="/OnlineCRM-Gateway.apk"
-            download="OnlineCRM-Gateway.apk"
-            className="hidden lg:flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-[0_0_15px_rgba(59,130,246,0.35)] border border-blue-400/40 transition-all hover:scale-105 active:scale-95 flex-shrink-0"
-            title="Завантажити додаток OnlineCRM-Gateway.apk для дзвінків та запису розмов"
-          >
-            <Smartphone className="w-4 h-4 text-sky-200 animate-pulse" />
-            <span>📱 Скачати додаток (.apk)</span>
-          </a>
+          <div className="hidden xl:block w-px h-5 bg-white/[0.08] mx-0.5" />
 
-          {/* Bitrix24 Large Digital Clock: Kyiv Ukraine */}
-          <div className="flex items-center gap-3">
-            <div className="flex flex-col items-end">
-              <div className="text-2xl sm:text-3xl font-light text-white font-mono tracking-wider drop-shadow leading-none">
-                {currentTime}
-              </div>
-              <div className="flex items-center gap-1 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                <span className="text-[10px] font-bold text-amber-300 tracking-wider uppercase font-mono">
-                  🇺🇦 Київ
-                </span>
-              </div>
-            </div>
+          {/* Toggle Right Insights Panel */}
+          {onToggleRightPanel && (
+            <button
+              type="button"
+              onClick={onToggleRightPanel}
+              className={`hidden xl:flex w-8 h-8 rounded-xl items-center justify-center transition border ${
+                isRightPanelOpen
+                  ? 'bg-blue-500/15 text-blue-300 border-blue-400/30'
+                  : 'bg-white/[0.04] hover:bg-white/[0.09] text-slate-400 hover:text-white border-white/[0.07]'
+              }`}
+              title={isRightPanelOpen ? 'Приховати панель інсайтів' : 'Показати панель інсайтів та віджетів'}
+            >
+              <PanelRight className="w-4 h-4" />
+            </button>
+          )}
 
-            {/* Bitrix24 Workday Status Capsule */}
-            <div className="relative">
-              <button
-                onClick={() => setIsShiftMenuOpen(!isShiftMenuOpen)}
-                className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-2 border transition shadow-sm active:scale-95 ${
-                  workStatus === 'working'
-                    ? 'bg-white/20 hover:bg-white/30 text-white border-white/30'
-                    : workStatus === 'break'
-                    ? 'bg-amber-500/30 hover:bg-amber-500/40 text-amber-300 border-amber-500/40'
-                    : 'bg-slate-700/50 hover:bg-slate-700/70 text-slate-300 border-slate-600'
-                }`}
-              >
-                <span 
-                  className="w-2.5 h-2.5 rounded-full" 
-                  style={{ backgroundColor: workStatus === 'working' ? '#34d399' : workStatus === 'break' ? '#fbbf24' : '#94a3b8' }} 
-                />
-                <span className="uppercase tracking-wider font-extrabold text-[11px]">
-                  {workStatus === 'working' ? 'РАБОТАЮ' : workStatus === 'break' ? 'ПЕРЕРЫВ' : 'ЗАВЕРШЕН'}
-                </span>
-                <span className="text-[10px] opacity-75 font-mono hidden sm:inline">
-                  {formatShiftTime(shiftSeconds)}
-                </span>
-              </button>
-
-              {isShiftMenuOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-slate-900/95 border border-white/15 rounded-2xl shadow-2xl backdrop-blur-2xl p-2 z-50 animate-in fade-in zoom-in-95">
-                  <div className="px-2 py-1 text-[10px] uppercase font-bold text-slate-400">
-                    Учет времени
-                  </div>
-                  <button
-                    onClick={() => handleStatusChange('working')}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-400 hover:bg-emerald-500/10 transition"
-                  >
-                    <Play className="w-3.5 h-3.5" />
-                    <span>Продолжить день</span>
-                  </button>
-                  <button
-                    onClick={() => handleStatusChange('break')}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-amber-400 hover:bg-amber-500/10 transition"
-                  >
-                    <Pause className="w-3.5 h-3.5" />
-                    <span>Перерыв / Обед</span>
-                  </button>
-                  <button
-                    onClick={() => handleStatusChange('stopped')}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition"
-                  >
-                    <Square className="w-3.5 h-3.5" />
-                    <span>Завершить день</span>
-                  </button>
-                </div>
-              )}
-            </div>
+          {/* Help Icon: ? */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => openObjections ? openObjections() : openQRModal()}
+              className="w-8 h-8 rounded-xl bg-white/[0.04] hover:bg-white/[0.10] border border-white/[0.08] text-slate-300 hover:text-white flex items-center justify-center transition text-xs font-bold"
+              title="База знань та регламенти роботи"
+            >
+              <span>?</span>
+            </button>
+            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-blue-500 text-white text-[8px] font-bold flex items-center justify-center ring-2 ring-[#090d16]">
+              2
+            </span>
           </div>
-        </div>
 
-        {/* Right: User Profile, Help Icon, Notification Bell */}
-        <div className="flex items-center gap-3 flex-shrink-0">
-          {/* Hidden File Input for Database Avatar */}
+          {/* Notification Bell */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setIsNotificationsOpen(prev => !prev)}
+              className={`w-8 h-8 rounded-xl transition flex items-center justify-center border ${
+                isNotificationsOpen
+                  ? 'bg-white/[0.14] text-white border-white/20'
+                  : 'bg-white/[0.04] hover:bg-white/[0.10] text-slate-300 hover:text-white border-white/[0.08]'
+              }`}
+              title="Сповіщення системи та воронок"
+            >
+              <Bell className="w-4 h-4" />
+            </button>
+            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[8px] font-bold flex items-center justify-center ring-2 ring-[#090d16] pointer-events-none">
+              2
+            </span>
+
+            <NotificationsPopover
+              isOpen={isNotificationsOpen}
+              onClose={() => setIsNotificationsOpen(false)}
+            />
+          </div>
+
+          {/* User Profile Avatar Capsule */}
           <input
             ref={avatarInputRef}
             type="file"
@@ -686,79 +732,73 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="hidden"
           />
 
-          {/* User Profile Capsule (Bitrix Оксана Черезова Style) */}
           <div className="relative" ref={profileMenuRef}>
             <button
+              type="button"
               onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-              className="flex items-center gap-2 py-1 px-2 rounded-xl hover:bg-white/10 transition"
+              className="flex items-center gap-1.5 p-1 pr-2 rounded-xl hover:bg-white/[0.08] border border-transparent hover:border-white/[0.08] transition"
             >
               <img
                 src={currentUser?.avatar || DEFAULT_ADMIN_AVATAR}
                 alt="Профіль"
-                className="w-8 h-8 rounded-full object-cover border border-white/30"
+                className="w-7 h-7 rounded-lg object-cover ring-1 ring-white/20"
               />
-              <span className="text-xs font-bold text-white hidden md:inline">
-                {currentUser?.name || 'Головний Адміністратор'}
-              </span>
-              <ChevronDown className="w-3 h-3 text-white/70" />
+              <ChevronDown className="w-3 h-3 text-slate-400" />
             </button>
 
-            {/* Profile Dropdown Menu */}
             {isProfileMenuOpen && (
-              <div className="absolute right-0 mt-2 w-64 bg-slate-900/95 border border-white/15 rounded-2xl shadow-2xl backdrop-blur-2xl p-2 z-50 animate-in fade-in zoom-in-95">
-                <div className="px-3 py-2 border-b border-white/10 flex items-center justify-between">
-                  <div>
-                    <div className="font-bold text-xs text-white">{currentUser?.name || 'Головний Адміністратор'}</div>
-                    <div className="text-[10px] text-slate-400">{currentUser?.email || 'admin@crm.pro'}</div>
+              <div className="absolute right-0 mt-2 w-64 bg-[#0b101d]/95 border border-white/[0.12] rounded-2xl shadow-2xl backdrop-blur-2xl p-2 z-50 animate-in fade-in zoom-in-95">
+                <div className="px-3 py-2 border-b border-white/[0.08] flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-xs text-white truncate">{currentUser?.name || 'Головний Адміністратор'}</div>
+                    <div className="text-[10px] text-slate-400 truncate">{currentUser?.email || 'admin@crm.pro'}</div>
                   </div>
                   <img
                     src={currentUser?.avatar || DEFAULT_ADMIN_AVATAR}
                     alt="Аватар"
-                    className="w-9 h-9 rounded-full object-cover border-2 border-cyan-400"
+                    className="w-9 h-9 rounded-xl object-cover ring-1 ring-blue-400/50 flex-shrink-0"
                   />
                 </div>
 
                 {avatarSuccessNotice && (
-                  <div className="m-2 p-1.5 bg-emerald-500/20 border border-emerald-500/40 rounded-xl text-center text-[11px] font-bold text-emerald-400 animate-in fade-in">
+                  <div className="m-2 p-1.5 bg-emerald-500/15 border border-emerald-500/35 rounded-xl text-center text-[11px] font-semibold text-emerald-300 animate-in fade-in">
                     {avatarSuccessNotice}
                   </div>
                 )}
 
-                <div className="p-1 space-y-1 text-xs">
-                  {/* Avatar Upload Button (Saved directly to DB) */}
+                <div className="p-1 space-y-0.5 text-xs">
                   <button
+                    type="button"
                     onClick={() => avatarInputRef.current?.click()}
                     disabled={isUploadingAvatar}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-cyan-400 hover:bg-cyan-500/10 transition font-semibold"
-                    title="Завантажити фото з комп'ютера та зберегти в базу даних"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-cyan-300 hover:bg-cyan-500/10 transition font-medium"
                   >
-                    {isUploadingAvatar ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Camera className="w-3.5 h-3.5" />
-                    )}
+                    {isUploadingAvatar ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
                     <span>{isUploadingAvatar ? 'Збереження в БД...' : 'Змінити аватар (в базу даних)'}</span>
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => { openAdminPanel(); setIsProfileMenuOpen(false); }}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-rose-400 hover:bg-rose-500/10 transition font-semibold"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-rose-300 hover:bg-rose-500/10 transition font-medium"
                   >
                     <Lock className="w-3.5 h-3.5" />
                     <span>Панель адміністратора</span>
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => { if (openUserSwitcher) openUserSwitcher(); setIsProfileMenuOpen(false); }}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-purple-400 hover:bg-purple-500/10 transition font-semibold"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-purple-300 hover:bg-purple-500/10 transition font-medium"
                   >
                     <ShieldAlert className="w-3.5 h-3.5" />
-                    <span>Матриця прав / Зміна користувача (RBAC)</span>
+                    <span>Матриця прав (RBAC)</span>
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => { openQRModal(); setIsProfileMenuOpen(false); }}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-emerald-400 hover:bg-emerald-500/10 transition font-semibold"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-emerald-300 hover:bg-emerald-500/10 transition font-medium"
                   >
                     <QrCode className="w-3.5 h-3.5" />
                     <span>Шлюз WhatsApp / Telegram</span>
@@ -768,26 +808,27 @@ export const Navbar: React.FC<NavbarProps> = ({
                     href="/OnlineCRM-Gateway.apk"
                     download="OnlineCRM-Gateway.apk"
                     onClick={() => setIsProfileMenuOpen(false)}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-sky-400 hover:bg-sky-500/10 transition font-semibold"
-                    title="Завантажити OnlineCRM-Gateway.apk на смартфон"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-sky-300 hover:bg-sky-500/10 transition font-medium"
                   >
                     <Smartphone className="w-3.5 h-3.5" />
-                    <span>📱 Додаток для Android (.apk)</span>
+                    <span>Додаток для Android (.apk)</span>
                   </a>
 
                   <button
+                    type="button"
                     onClick={toggleTheme}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-slate-300 hover:bg-white/10 transition"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-slate-300 hover:bg-white/[0.07] transition font-medium"
                   >
                     {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-400" />}
                     <span>{isDark ? 'Денний режим' : 'Нічний режим'}</span>
                   </button>
 
-                  <div className="my-1 border-t border-white/10" />
+                  <div className="my-1 border-t border-white/[0.07]" />
 
                   <button
+                    type="button"
                     onClick={logout}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-white/5 transition"
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-white/[0.05] transition font-medium"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>Вийти з системи</span>
@@ -796,61 +837,26 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             )}
           </div>
-
-          {/* Help Icon: ? 2 — База знань & Скрипти */}
-          <div className="relative">
-            <button
-              onClick={() => openObjections ? openObjections() : openQRModal()}
-              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition text-xs font-bold"
-              title="База знань та регламенти роботи"
-            >
-              <span>?</span>
-            </button>
-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-blue-500 text-white text-[9px] font-black flex items-center justify-center border border-[#0e1424]">
-              2
-            </span>
-          </div>
-
-          {/* Notification Bell: 🔔 (Bitrix/amoCRM Dedicated System Notifications) */}
-          <div className="relative">
-            <button
-              onClick={() => setIsNotificationsOpen(prev => !prev)}
-              className={`w-8 h-8 rounded-full transition flex items-center justify-center ${
-                isNotificationsOpen ? 'bg-white/30 text-white' : 'bg-white/10 hover:bg-white/20 text-white'
-              }`}
-              title="Сповіщення системи та воронок"
-            >
-              <Bell className="w-4 h-4" />
-            </button>
-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center border border-[#0e1424] animate-pulse pointer-events-none">
-              2
-            </span>
-
-            <NotificationsPopover
-              isOpen={isNotificationsOpen}
-              onClose={() => setIsNotificationsOpen(false)}
-            />
-          </div>
         </div>
       </div>
 
       {/* Mobile Omnisearch Input Bar */}
       {isMobileSearchOpen && (
-        <div className="md:hidden px-3 py-2 border-t border-white/10 bg-black/50 backdrop-blur-md animate-in slide-in-from-top-2">
+        <div className="md:hidden px-3 py-2 border-t border-white/[0.08] bg-[#080c16]/90 backdrop-blur-xl animate-in slide-in-from-top-2">
           <div className="relative">
-            <Search className="w-4 h-4 text-white/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               placeholder="ШІ-пошук: синоніми, угода, кандидат..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white/15 border border-white/20 rounded-full pl-9 pr-8 py-1.5 text-xs text-white placeholder-white/60 focus:outline-none"
+              className="w-full bg-white/[0.07] border border-white/[0.12] rounded-xl pl-9 pr-8 py-2 text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-400/50"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

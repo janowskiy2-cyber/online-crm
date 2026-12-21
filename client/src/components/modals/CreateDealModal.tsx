@@ -179,17 +179,21 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 font-['Inter',sans-serif] animate-in fade-in duration-200">
-      <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/50 dark:border-slate-800/50 rounded-3xl w-full max-w-lg shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.35)] overflow-hidden transition-all duration-300">
+    <div
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 font-sans animate-in fade-in duration-150"
+    >
+      <div className="relative bg-[#0b101d]/95 backdrop-blur-2xl border border-white/[0.12] rounded-3xl w-full max-w-lg shadow-[0_32px_80px_-16px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden">
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 to-transparent pointer-events-none" />
         
         {/* Modal Header */}
-        <div className="h-16 px-6 border-b border-slate-200/50 dark:border-slate-800/50 flex items-center justify-between bg-white/40 dark:bg-slate-900/40 backdrop-blur-md">
+        <div className="h-16 px-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-2xl bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center justify-center shadow-sm">
+            <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 border border-blue-400/25 flex items-center justify-center">
               <Plus className="w-5 h-5" strokeWidth={2.2} />
             </div>
             <div>
-              <h2 className="text-base font-semibold tracking-tight text-slate-800 dark:text-white">
+              <h2 className="font-display text-base font-bold tracking-tight text-white">
                 Нова угода
               </h2>
               <p className="text-[11px] text-slate-400 font-normal">
@@ -200,13 +204,13 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
           <button 
             type="button"
             onClick={onClose} 
-            className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100/60 dark:hover:bg-slate-800/60 rounded-2xl transition-all duration-200"
+            className="p-2 text-slate-400 hover:text-white hover:bg-white/[0.08] rounded-xl transition"
             title="Закрити"
             aria-label="Закрити"
             data-testid="close-modal"
             data-modal-close="create-deal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 

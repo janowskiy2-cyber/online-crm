@@ -209,10 +209,10 @@ export const LiveFeedView: React.FC = () => {
   const availableEmojis = ['👍', '❤️', '😆', '😮', '😢', '😡', '🎉', '🔥'];
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 font-['Inter',sans-serif] text-slate-100">
+    <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 font-sans text-slate-100">
       
-      {/* Top Publisher Canvas (Bitrix24 Live Feed Header) */}
-      <div className="bitrix-widget-card shadow-2xl overflow-hidden">
+      {/* Top Publisher Canvas */}
+      <div className="crm-surface-glass rounded-2xl overflow-hidden specular-rim">
         {/* Action Tabs */}
         <div className="flex items-center gap-1 sm:gap-2 px-4 pt-3 border-b border-white/10 overflow-x-auto text-xs font-semibold">
           {[
@@ -286,10 +286,10 @@ export const LiveFeedView: React.FC = () => {
       </div>
 
       {/* Subheader: Feed Title & Filter Search */}
-      <div className="flex items-center justify-between px-2 pt-2">
-        <h2 className="text-lg font-bold text-white flex items-center gap-2">
+      <div className="flex items-center justify-between px-1 pt-1">
+        <h2 className="font-display text-lg font-bold text-white flex items-center gap-2.5 tracking-tight">
           <span>Жива стрічка</span>
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400">
+          <span className="font-mono tabular-nums text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-400/25">
             {posts.length} подій
           </span>
         </h2>

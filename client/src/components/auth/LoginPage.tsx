@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, Mail, ArrowRight, ShieldCheck, AlertCircle, Globe2, Eye, EyeOff, Sun, Moon } from 'lucide-react';
+import { Lock, Mail, ArrowRight, ShieldCheck, AlertCircle, Eye, EyeOff, Sun, Moon, Sparkles, Zap, Kanban, MessageSquare } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 
@@ -31,114 +31,156 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-screen bg-slate-50 dark:bg-[#070b13] flex items-center justify-center p-4 font-['Inter',sans-serif] relative overflow-hidden transition-colors duration-200">
-      {/* High-End Ambient Mesh Glow (Linear / Stripe style) */}
-      <div className="absolute w-[600px] h-[600px] bg-blue-500/[0.08] dark:bg-blue-600/[0.08] rounded-full blur-[140px] pointer-events-none -top-40 -left-40" />
-      <div className="absolute w-[500px] h-[500px] bg-indigo-500/[0.06] dark:bg-indigo-600/[0.06] rounded-full blur-[130px] pointer-events-none -bottom-32 -right-32" />
-      <div className="absolute w-full h-full bg-[radial-gradient(#00000008_1px,transparent_1px)] dark:bg-[radial-gradient(#ffffff05_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
+    <div className="min-h-dvh w-screen bitrix-wallpaper flex items-center justify-center p-4 font-sans relative overflow-hidden">
+      {/* Animated Architectural Aurora Orbs */}
+      <div className="animate-aurora absolute w-[680px] h-[680px] bg-blue-600/[0.14] rounded-full blur-[150px] pointer-events-none -top-48 -left-40" />
+      <div className="animate-aurora absolute w-[540px] h-[540px] bg-indigo-500/[0.12] rounded-full blur-[140px] pointer-events-none -bottom-40 -right-32" style={{ animationDelay: '-5s' }} />
+      <div className="absolute w-[380px] h-[380px] bg-emerald-500/[0.08] rounded-full blur-[120px] pointer-events-none top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
 
-      {/* Top-Right Theme Toggle Button */}
+      {/* Top-Right Theme Toggle */}
       <button
+        type="button"
         onClick={toggleTheme}
-        className="absolute top-4 right-4 p-2 rounded-xl bg-white/80 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shadow-sm transition active:scale-95 z-20"
+        className="absolute top-4 right-4 p-2.5 rounded-xl bg-white/80 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.09] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shadow-sm backdrop-blur-xl transition active:scale-95 z-20"
         title={isDark ? 'Перемкнути на світлу тему' : 'Перемкнути на темну тему'}
       >
         {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-500" />}
       </button>
 
-      {/* Login Card Shell */}
-      <div className="w-full max-w-[400px] bg-white/95 dark:bg-[#0c111d]/90 border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-7 sm:p-8 shadow-xl dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-xl relative z-10 space-y-6">
-        
-        {/* Brand Header */}
-        <div className="flex flex-col items-center text-center space-y-2">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-emerald-500 p-[1px] shadow-lg shadow-blue-500/15 mb-0.5">
-            <div className="w-full h-full bg-white dark:bg-[#0c111d] rounded-xl flex items-center justify-center">
-              <Globe2 className="w-6 h-6 text-blue-600 dark:text-blue-400" strokeWidth={1.75} />
-            </div>
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center justify-center gap-1.5">
-              <span>Recruiter I Club</span>
-              <span className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold px-2 py-0.2 rounded-full border border-emerald-500/20 tracking-wide">
-                PRO
-              </span>
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Міжнародний рекрутинг та управління штатом
-            </p>
-          </div>
-        </div>
+      {/* Main Auth Shell */}
+      <div className="w-full max-w-[420px] relative z-10">
+        <div className="relative bg-white/95 dark:bg-[#0b101d]/90 border border-slate-200/90 dark:border-white/[0.10] rounded-3xl p-7 sm:p-8 shadow-2xl dark:shadow-[0_32px_90px_-16px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl space-y-6 overflow-hidden">
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/60 to-transparent pointer-events-none" />
 
-        {/* Clean & Secure Email/Password Form */}
-        <form onSubmit={handleLogin} className="space-y-3.5 text-xs">
-          <div>
-            <label className="text-slate-700 dark:text-slate-300 font-medium block mb-1">Робочий Email / Логін</label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
-              <input
-                type="email"
-                required
-                autoComplete="email"
-                placeholder="name@company.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] focus:border-blue-500 dark:focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 rounded-xl pl-9 pr-3.5 py-2.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition text-xs"
-              />
+          {/* Brand Identity */}
+          <div className="flex flex-col items-center text-center space-y-3">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-emerald-400 p-[1.5px] shadow-[0_0_32px_-6px_rgba(59,130,246,0.6)]">
+              <div className="w-full h-full bg-white dark:bg-[#0a0f1c] rounded-[14.5px] flex items-center justify-center">
+                <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 17L10 7L14 13L19 5" stroke="url(#login-grad)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="19" cy="5" r="2.2" fill="#34d399" />
+                  <defs>
+                    <linearGradient id="login-grad" x1="5" y1="17" x2="19" y2="5" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#60a5fa" />
+                      <stop offset="1" stopColor="#34d399" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+            </div>
+
+            <div>
+              <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center justify-center gap-2">
+                <span>Recruiter I Club</span>
+                <span className="text-[10px] font-mono bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-bold px-2 py-0.5 rounded-full border border-emerald-500/25 tracking-wider">
+                  PRO
+                </span>
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                AI-Native CRM для міжнародного рекрутингу та B2B продажів
+              </p>
             </div>
           </div>
 
-          <div>
-            <label className="text-slate-700 dark:text-slate-300 font-medium block mb-1">Пароль</label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                autoComplete="current-password"
-                placeholder="Введіть пароль"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] focus:border-blue-500 dark:focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 rounded-xl pl-9 pr-10 py-2.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition text-xs font-mono"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+          {error && (
+            <div className="p-3 bg-rose-500/10 border border-rose-500/25 rounded-xl text-rose-600 dark:text-rose-300 text-xs flex items-center gap-2 animate-in fade-in">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <span>{error}</span>
             </div>
+          )}
+
+          {/* Login Form */}
+          <form onSubmit={handleLogin} className="space-y-4 text-xs">
+            <div>
+              <label className="text-slate-700 dark:text-slate-300 font-semibold block mb-1.5">
+                Робочий Email / Логін
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="name@company.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full h-11 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.09] focus:border-blue-500 dark:focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 rounded-xl pl-10 pr-3.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition text-base sm:text-xs"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-slate-700 dark:text-slate-300 font-semibold block mb-1.5">
+                Пароль
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  placeholder="Введіть пароль"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full h-11 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.09] focus:border-blue-500 dark:focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 rounded-xl pl-10 pr-10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition text-base sm:text-xs font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  title={showPassword ? 'Приховати пароль' : 'Показати пароль'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <label className="flex items-center gap-2 cursor-pointer text-[11px] text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="rounded border-slate-300 dark:border-white/20 bg-slate-100 dark:bg-white/5 text-blue-600 focus:ring-0 w-3.5 h-3.5 cursor-pointer"
+                />
+                <span>Запам'ятати на цьому пристрої</span>
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-11 crm-btn-primary text-xs font-semibold rounded-xl"
+            >
+              <span>{loading ? 'Авторизація...' : 'Увійти в систему'}</span>
+              <ArrowRight className="w-4 h-4" strokeWidth={2} />
+            </button>
+          </form>
+
+          {/* Compact Capability Pills */}
+          <div className="pt-4 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap items-center justify-center gap-1.5 text-[10px]">
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-white/[0.06]">
+              <Kanban className="w-3 h-3 text-blue-400" /> Воронки
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-white/[0.06]">
+              <MessageSquare className="w-3 h-3 text-emerald-400" /> WA / TG
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-white/[0.06]">
+              <Sparkles className="w-3 h-3 text-purple-400" /> Gemini AI
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-white/[0.06]">
+              <Zap className="w-3 h-3 text-amber-400" /> ⌘K
+            </span>
           </div>
 
-          <div className="flex items-center justify-between pt-0.5">
-            <label className="flex items-center gap-2 cursor-pointer text-[11px] text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="rounded border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-blue-600 focus:ring-0 w-3.5 h-3.5 cursor-pointer"
-              />
-              <span>Запам'ятати на цьому пристрої</span>
-            </label>
+          {/* Security Footer */}
+          <div className="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500">
+            <div className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.75} />
+              <span>256-bit TLS • RBAC</span>
+            </div>
+            <span className="font-mono">v2027 Enterprise</span>
           </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-sm hover:shadow-md hover:shadow-blue-500/20 active:scale-95 disabled:opacity-50 mt-2"
-          >
-            <span>{loading ? 'Авторизація...' : 'Увійти в систему'}</span>
-            <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
-          </button>
-        </form>
-
-        {/* Security Footer */}
-        <div className="pt-3 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
-          <div className="flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" strokeWidth={1.75} />
-            <span className="text-slate-500 dark:text-slate-400">256-bit SSL</span>
-          </div>
-          <span>Neon PostgreSQL Cluster</span>
         </div>
       </div>
     </div>

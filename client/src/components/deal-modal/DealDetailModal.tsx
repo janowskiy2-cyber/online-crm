@@ -1687,33 +1687,30 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
   };
 
   return (
-    <div className={`fixed inset-0 z-50 bg-black/60 backdrop-blur-xl flex items-center justify-center ${isFullscreen ? 'p-0' : 'p-0 sm:p-4'} font-['Inter',sans-serif]`}>
+    <div className={`fixed inset-0 z-50 bg-black/75 backdrop-blur-xl flex items-center justify-center ${isFullscreen ? 'p-0' : 'p-0 sm:p-3.5'} font-sans`}>
       <div 
-        className={`relative flex flex-col shadow-[0_25px_70px_-15px_rgba(0,0,0,0.8)] overflow-hidden transition-all duration-300 border border-white/[0.15] ${
-          isFullscreen ? 'w-full h-full rounded-none' : 'w-full h-[100dvh] max-h-[100dvh] sm:rounded-3xl sm:max-w-[1520px] 2xl:max-w-[1760px] sm:h-[95vh] animate-in fade-in zoom-in-95 duration-200'
+        className={`relative flex flex-col shadow-[0_32px_90px_-15px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden transition-all duration-300 border border-white/[0.10] ${
+          isFullscreen ? 'w-full h-full rounded-none' : 'w-full h-[100dvh] max-h-[100dvh] sm:rounded-3xl sm:max-w-[1520px] 2xl:max-w-[1760px] sm:h-[94vh] animate-in fade-in zoom-in-95 duration-200'
         }`}
         style={{
+          backgroundColor: '#070b14',
           backgroundImage: `
-            radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
-            radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.2) 0%, transparent 50%),
-            linear-gradient(180deg, rgba(14, 28, 54, 0.48) 0%, rgba(15, 23, 42, 0.62) 100%),
-            url('/wallpaper.jpg')
-          `,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backdropFilter: 'blur(20px)'
+            radial-gradient(ellipse 65% 45% at 10% 0%, rgba(59, 130, 246, 0.14), transparent 58%),
+            radial-gradient(ellipse 55% 40% at 92% 4%, rgba(139, 92, 246, 0.10), transparent 55%),
+            radial-gradient(ellipse 50% 40% at 50% 105%, rgba(16, 185, 129, 0.06), transparent 55%)
+          `
         }}
       >
         {/* Specular 1px Top Light Rim */}
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none z-30" />
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/45 to-transparent pointer-events-none z-30" />
         
         {/* Modal Top Bar */}
-        <div className="h-14 px-3 sm:px-6 border-b border-white/[0.12] flex items-center justify-between bg-slate-950/40 backdrop-blur-xl flex-shrink-0 z-20">
-          <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
-            <h2 className="text-xs sm:text-base font-extrabold text-white tracking-tight truncate max-w-[140px] sm:max-w-md">
+        <div className="h-14 px-3 sm:px-5 border-b border-white/[0.08] flex items-center justify-between bg-[#0a0f1c]/85 backdrop-blur-2xl flex-shrink-0 z-20">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <h2 className="font-display text-xs sm:text-[15px] font-bold text-white tracking-tight truncate max-w-[150px] sm:max-w-md">
               {deal.title}
             </h2>
-            <span className="text-emerald-400 font-extrabold font-mono text-[11px] sm:text-xs px-2.5 py-0.5 bg-emerald-500/10 border border-emerald-500/25 rounded-xl whitespace-nowrap shadow-[0_0_12px_rgba(16,185,129,0.18)]">
+            <span className="text-emerald-400 font-bold font-mono tabular-nums text-[11px] sm:text-xs px-2.5 py-0.5 bg-emerald-500/10 border border-emerald-500/25 rounded-lg whitespace-nowrap">
               {formatCurrency(deal.budget || 0)}
             </span>
 
@@ -1750,13 +1747,35 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             )}
           </div>
 
-          {/* Clean Top Bar: Primary Call Button + Sleek Actions Menu + Window Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Ergonomic Top Bar: Primary Call + High-Frequency B2B Tools + Actions Menu + Window Controls */}
+          <div className="flex items-center gap-1.5">
+            {/* Direct KP (PDF) Quick Tool */}
+            <button
+              type="button"
+              onClick={() => setIsKPModalOpen(true)}
+              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 bg-white/[0.04] hover:bg-blue-500/15 text-slate-200 hover:text-blue-200 border border-white/[0.08] hover:border-blue-400/35 rounded-xl text-[11px] font-semibold transition active:scale-95"
+              title="Створити комерційну пропозицію (PDF)"
+            >
+              <FileText className="w-3.5 h-3.5 text-blue-400" />
+              <span>КП (PDF)</span>
+            </button>
+
+            {/* Direct Calculator Quick Tool */}
+            <button
+              type="button"
+              onClick={() => setIsCalcModalOpen(true)}
+              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 bg-white/[0.04] hover:bg-amber-500/15 text-slate-200 hover:text-amber-200 border border-white/[0.08] hover:border-amber-400/35 rounded-xl text-[11px] font-semibold transition active:scale-95"
+              title="Калькулятор маржинальності найму"
+            >
+              <Calculator className="w-3.5 h-3.5 text-amber-400" />
+              <span>Калькулятор</span>
+            </button>
+
             {/* Primary Action: Direct Call */}
             <button
               type="button"
               onClick={handleOpenCallModal}
-              className="px-3 sm:px-3.5 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95 shadow-[0_0_12px_rgba(16,185,129,0.2)]"
+              className="px-3 sm:px-3.5 py-1.5 bg-gradient-to-b from-emerald-500/25 to-emerald-600/20 hover:from-emerald-500/35 hover:to-emerald-600/30 text-emerald-300 border border-emerald-400/35 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_14px_rgba(16,185,129,0.2)]"
               title="Зателефонувати клієнту"
             >
               <Phone className="w-3.5 h-3.5 text-emerald-400" strokeWidth={2.2} />
@@ -1904,8 +1923,11 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             <button
               type="button"
               onClick={onClose}
+              data-testid="close-modal"
+              data-modal-close="deal-detail"
               className="p-1.5 text-slate-400 hover:text-white hover:bg-white/[0.08] rounded-xl transition active:scale-95"
-              title="Закрити картку"
+              title="Закрити"
+              aria-label="Закрити"
             >
               <X className="w-4 h-4" strokeWidth={2} />
             </button>
@@ -2963,6 +2985,17 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                 >
                   <Users className="w-3.5 h-3.5 text-purple-400" />
                   <span>Кандидати ({assignedCandidates.length})</span>
+                </button>
+                <button
+                  onClick={() => setActiveTab('notes')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+                    activeTab === 'notes' 
+                      ? 'bg-amber-600/30 text-amber-300 border border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.2)]' 
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <Edit3 className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Замітки</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('documents')}

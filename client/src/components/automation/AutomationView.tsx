@@ -79,11 +79,11 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ pipelines }) => 
   const pipelineRules = rules.filter(r => r.pipelineId === selectedPipelineId);
 
   return (
-    <div className="flex-1 p-4 md:p-6 lg:p-8 overflow-y-auto bitrix-wallpaper font-['Inter',sans-serif]">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="flex-1 p-4 md:p-6 overflow-y-auto bitrix-wallpaper font-sans">
+      <div className="max-w-7xl mx-auto space-y-5">
         
-        {/* Header (Bitrix24 Glassmorphism) */}
-        <div className="bitrix-glass rounded-2xl p-6 shadow-2xl border border-white/10 backdrop-blur-2xl">
+        {/* Header */}
+        <div className="crm-surface-glass rounded-2xl p-5 sm:p-6 specular-rim">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -92,7 +92,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ pipelines }) => 
                 </span>
                 <span className="text-xs text-slate-400 font-mono">Digital Pipeline & Тригери</span>
               </div>
-              <h1 className="text-2xl lg:text-3xl font-black text-white tracking-tight flex items-center gap-3">
+              <h1 className="font-display text-xl lg:text-2xl font-bold text-white tracking-tight flex items-center gap-3">
                 <span>Автоворонка та Роботи</span>
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 mt-1">
@@ -102,7 +102,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ pipelines }) => 
 
             <button
               onClick={() => setIsCreating(true)}
-              className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-lg shadow-blue-600/30 active:scale-95"
+              className="crm-btn-primary h-9 px-4"
             >
               <Plus className="w-4 h-4" />
               <span>+ Створити автодію</span>
@@ -223,7 +223,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ pipelines }) => 
             return (
               <div
                 key={rule.id}
-                className="bitrix-glass border border-white/10 rounded-2xl p-5 flex items-center justify-between shadow-xl hover:border-blue-500/30 transition-all duration-200"
+                className="crm-card-luxury rounded-2xl p-5 flex items-center justify-between hover:border-blue-400/35"
               >
                 <div className="flex items-center gap-4">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${

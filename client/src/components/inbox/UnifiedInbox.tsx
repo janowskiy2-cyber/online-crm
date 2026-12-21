@@ -926,18 +926,21 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
   ];
 
   return (
-    <div className="flex-1 flex overflow-hidden bitrix-wallpaper bg-[#080c14]/80 font-['Inter',sans-serif] w-full">
+    <div className="flex-1 flex overflow-hidden bitrix-wallpaper font-sans w-full">
       
       {/* Dialogs List (Hidden on mobile if chat is active) */}
       <div className={`
-        w-full md:w-80 border-r border-white/10 flex flex-col justify-between bitrix-glass flex-shrink-0
+        w-full md:w-[320px] border-r border-white/[0.08] flex flex-col justify-between bg-[#0a0f1c]/85 backdrop-blur-2xl flex-shrink-0
         ${activeDialog ? 'hidden md:flex' : 'flex'}
       `}>
-        <div className="p-4 border-b border-white/10 space-y-3 bg-slate-900/40">
+        <div className="p-3.5 border-b border-white/[0.07] space-y-2.5 bg-white/[0.015]">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
+            <h2 className="font-display text-sm font-bold text-white flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-emerald-400" />
-              <span>Месенджери (WA / TG)</span>
+              <span>Месенджери</span>
+              <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-white/[0.07] text-slate-300 border border-white/[0.08]">
+                WA/TG
+              </span>
             </h2>
             <div className="flex items-center gap-1.5">
               <button
@@ -1015,10 +1018,10 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                 <div
                   key={d.key}
                   onClick={() => setSelectedChatKey(d.key)}
-                  className={`p-3.5 cursor-pointer transition-all duration-150 flex items-start gap-3 relative group ${
+                  className={`p-3 cursor-pointer transition-all duration-150 flex items-start gap-2.5 relative group ${
                     isActive 
-                      ? 'bg-gradient-to-r from-blue-600/20 via-indigo-600/15 to-transparent border-l-4 border-blue-500 shadow-md' 
-                      : 'hover:bg-slate-800/50'
+                      ? 'bg-gradient-to-r from-blue-500/[0.15] via-blue-500/[0.06] to-transparent border-l-[3px] border-blue-400' 
+                      : 'hover:bg-white/[0.04] border-l-[3px] border-transparent'
                   }`}
                 >
                   <div className="relative flex-shrink-0">
@@ -1073,12 +1076,12 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
 
       {/* Central Chat Room (Full Width on Mobile when active) */}
       <div className={`
-        flex-1 flex-col justify-between overflow-hidden bg-slate-900/40 backdrop-blur-xl border-r border-white/10 w-full
+        flex-1 flex-col justify-between overflow-hidden bg-[#060911]/70 backdrop-blur-xl border-r border-white/[0.07] w-full
         ${activeDialog ? 'flex' : 'hidden md:flex'}
       `}>
         {activeDialog ? (
           <>
-            <div className="border-b border-white/10 bg-slate-900/60 backdrop-blur-md flex-shrink-0">
+            <div className="border-b border-white/[0.08] bg-[#0a0f1c]/88 backdrop-blur-2xl flex-shrink-0">
               <div className="h-14 px-4 sm:px-6 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                   {/* Mobile Back Button */}

@@ -315,11 +315,11 @@ export const CandidatesView: React.FC = () => {
   });
 
   return (
-    <div className="flex-1 p-4 md:p-6 lg:p-8 overflow-y-auto bitrix-wallpaper font-['Inter',sans-serif]">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="flex-1 p-4 md:p-6 overflow-y-auto bitrix-wallpaper font-sans">
+      <div className="max-w-7xl mx-auto space-y-5">
         
-        {/* Header (Bitrix24 Glassmorphism) */}
-        <div className="bitrix-glass rounded-2xl p-6 shadow-2xl border border-white/10 backdrop-blur-2xl">
+        {/* Header */}
+        <div className="crm-surface-glass rounded-2xl p-5 sm:p-6 specular-rim">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -328,9 +328,9 @@ export const CandidatesView: React.FC = () => {
                 </span>
                 <span className="text-xs text-slate-400 font-mono">Пошукачі роботи & Працевлаштування</span>
               </div>
-              <h1 className="text-2xl lg:text-3xl font-black text-white tracking-tight flex items-center gap-3">
+              <h1 className="font-display text-xl lg:text-2xl font-bold text-white tracking-tight flex items-center gap-3">
                 <span>База кандидатів</span>
-                <span className="text-sm px-2.5 py-0.5 rounded-xl bg-white/10 text-slate-300 font-semibold">
+                <span className="font-mono tabular-nums text-xs px-2.5 py-0.5 rounded-lg bg-white/[0.08] text-slate-200 font-semibold border border-white/[0.08]">
                   {candidates.length} анкет
                 </span>
               </h1>
@@ -592,10 +592,10 @@ export const CandidatesView: React.FC = () => {
                     setCandidateDetailTab('overview');
                     setSelectedCandidateForDetail(cand);
                   }}
-                  className={`bitrix-glass rounded-2xl p-5 border transition-all duration-200 shadow-xl flex flex-col justify-between group cursor-pointer hover:border-emerald-500/60 hover:shadow-emerald-950/20 hover:scale-[1.01] ${
+                  className={`crm-card-luxury rounded-2xl p-5 flex flex-col justify-between group cursor-pointer ${
                     selectedIds.has(cand.id)
-                      ? 'border-emerald-500/80 bg-emerald-950/25 ring-1 ring-emerald-500/40'
-                      : 'border-white/10'
+                      ? 'border-emerald-400/70 bg-emerald-950/25 ring-1 ring-emerald-400/40'
+                      : 'hover:border-emerald-400/40'
                   }`}
                   title="Натисніть, щоб відкрити повну анкету та резюме кандидата"
                 >

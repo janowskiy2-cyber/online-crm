@@ -32,6 +32,7 @@ import { soundService } from '../../services/sound.service';
 
 interface DealCardProps {
   deal: Deal;
+  compact?: boolean;
   onClick: () => void;
   stageColor?: string;
   stages?: Stage[];
@@ -44,6 +45,7 @@ interface DealCardProps {
 
 export const DealCard: React.FC<DealCardProps> = ({ 
   deal, 
+  compact = false,
   onClick, 
   stageColor = '#3b82f6',
   stages = [],
@@ -392,15 +394,18 @@ export const DealCard: React.FC<DealCardProps> = ({
     <div
       onClick={onClick}
       style={{ borderLeftColor: stageColor }}
-      className={`group relative border border-black/[0.06] dark:border-white/[0.08] border-l-[3.5px] rounded-2xl p-3.5 shadow-[0_2px_8px_rgba(0,0,0,0.03),0_12px_24px_rgba(0,0,0,0.02)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08),0_2px_6px_rgba(0,0,0,0.03)] hover:-translate-y-0.5 active:scale-[0.985] transition-all duration-200 cursor-pointer overflow-hidden backdrop-blur-xl ${
+      className={`group relative border border-l-[3px] rounded-2xl ${compact ? 'p-2.5' : 'p-3'} hover:-translate-y-0.5 active:scale-[0.985] transition-all duration-200 ease-spring cursor-pointer overflow-hidden backdrop-blur-xl ${
         isSelected 
-          ? 'bg-blue-50/90 dark:bg-blue-950/30 ring-2 ring-[#0071E3] shadow-md' 
-          : 'bg-white/95 dark:bg-[#0f172a]/95'
+          ? 'bg-blue-500/[0.12] border-blue-400/50 ring-1 ring-blue-400/40 shadow-[0_8px_24px_rgba(59,130,246,0.2)]' 
+          : 'bg-[#0e1525]/92 border-white/[0.08] hover:border-white/[0.18] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_6px_18px_-6px_rgba(0,0,0,0.45)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_14px_28px_-8px_rgba(0,0,0,0.65)]'
       }`}
     >
+      {/* Specular 1px top light rim */}
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
+
       {/* Dynamic Ambient Stage Glow in Top Right Corner */}
       <div 
-        className="absolute -top-10 -right-10 w-24 h-24 rounded-full blur-2xl pointer-events-none opacity-25 dark:opacity-20 transition-opacity group-hover:opacity-45"
+        className="absolute -top-10 -right-10 w-24 h-24 rounded-full blur-2xl pointer-events-none opacity-20 transition-opacity group-hover:opacity-40"
         style={{ backgroundColor: stageColor }}
       />
 
@@ -453,7 +458,7 @@ export const DealCard: React.FC<DealCardProps> = ({
               <AlertTriangle className="w-3.5 h-3.5 text-[#FF9500] mt-0.5 flex-shrink-0 animate-pulse" />
             </span>
           )}
-          <h4 className="text-xs font-semibold text-[#1D1D1F] dark:text-slate-100 group-hover:text-[#0071E3] dark:group-hover:text-blue-400 transition leading-snug line-clamp-2 tracking-tight">
+          <h4 className="font-display text-[12.5px] font-semibold text-slate-100 group-hover:text-blue-300 transition leading-snug line-clamp-2 tracking-tight">
             {deal.title}
           </h4>
         </div>
@@ -492,7 +497,7 @@ export const DealCard: React.FC<DealCardProps> = ({
       </div>
 
       {/* Call Indicator with Distinct Icon & Exact Timestamp */}
-      {hasCallRecord && (
+      {!compact && hasCallRecord && (
         <div className="relative mb-2 flex items-center gap-1.5 flex-wrap">
           <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition shadow-sm ${
             callDirection === 'missed'
@@ -534,13 +539,13 @@ export const DealCard: React.FC<DealCardProps> = ({
       )}
 
       {/* Budget & AI Health Score */}
-      <div className="relative flex items-center justify-between gap-2 mb-2">
+      <div className={`relative flex items-center justify-between gap-2 ${compact ? 'mb-1.5' : 'mb-2'}`}>
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs font-semibold font-mono text-[#34C759] dark:text-emerald-400 bg-[#34C759]/10 px-2.5 py-0.5 rounded-full border border-[#34C759]/20 shadow-[0_1px_2px_rgba(52,199,89,0.06)]">
+          <span className="text-[11px] font-bold font-mono tabular-nums text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-lg border border-emerald-500/20">
             {formatCurrency(deal.budget || 0)}
           </span>
           <span 
-            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${aiBadge.color}`}
+            className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-lg border ${aiBadge.color}`}
             title={`ШІ-Скоринг здоров'я угоди: ${aiBadge.label}`}
           >
             {aiBadge.text}
@@ -592,7 +597,7 @@ export const DealCard: React.FC<DealCardProps> = ({
       </div>
 
       {/* Client / Company Details */}
-      {(deal.company || deal.contact) && (
+      {!compact && (deal.company || deal.contact) && (
         <div className="relative space-y-0.5 text-[11px] text-[#86868B] dark:text-slate-400 mb-2">
           {deal.company && (
             <div className="flex items-center gap-1.5 truncate">
@@ -624,8 +629,8 @@ export const DealCard: React.FC<DealCardProps> = ({
         </div>
       )}
 
-      {/* Tags: Apple Pills */}
-      {tags.length > 0 && (
+      {/* Tags: Refined Micro Pills */}
+      {!compact && tags.length > 0 && (
         <div className="relative flex flex-wrap gap-1 mb-2.5">
           {tags.slice(0, 3).map((tag, idx) => (
             <span
@@ -642,7 +647,7 @@ export const DealCard: React.FC<DealCardProps> = ({
       )}
 
       {/* Bottom Footer: Next Task & Responsible User */}
-      <div className="relative pt-2 border-t border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between">
+      <div className="relative pt-2 border-t border-white/[0.06] flex items-center justify-between">
         {/* Next Task Indicator - Click opens Interactive Task Plate */}
         <div className="flex items-center gap-1.5 text-[11px] min-w-0 pr-1">
           <button

@@ -372,11 +372,11 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
   };
 
   return (
-    <div className="flex-1 p-3 sm:p-5 md:p-8 overflow-y-auto bitrix-wallpaper font-['Inter',sans-serif]">
-      <div className="max-w-7xl mx-auto space-y-5">
+    <div className="flex-1 p-3 sm:p-5 md:p-6 overflow-y-auto bitrix-wallpaper font-sans">
+      <div className="max-w-7xl mx-auto space-y-4">
         
-        {/* Header (Bitrix24 Glassmorphism) */}
-        <div className="bitrix-glass rounded-3xl p-5 sm:p-6 shadow-2xl border border-white/10 backdrop-blur-2xl space-y-4">
+        {/* Header (Obsidian Specular Surface) */}
+        <div className="crm-surface-glass rounded-2xl p-5 sm:p-6 space-y-4 specular-rim">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1.5 flex-wrap">
@@ -385,9 +385,9 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
                 </span>
                 <span className="text-xs text-slate-400 font-mono">Контроль домовленостей з клієнтами та лідами</span>
               </div>
-              <h1 className="text-2xl lg:text-3xl font-black text-white tracking-tight flex items-center gap-3 flex-wrap">
+              <h1 className="font-display text-xl lg:text-2xl font-bold text-white tracking-tight flex items-center gap-3 flex-wrap">
                 <span>{roleFilter === 'my' ? 'Мої завдання по клієнтах' : 'Всі завдання компанії'}</span>
-                <span className="text-xs px-2.5 py-1 rounded-xl bg-white/10 text-slate-300 font-semibold">
+                <span className="font-mono tabular-nums text-xs px-2.5 py-0.5 rounded-lg bg-white/[0.08] text-slate-200 font-semibold border border-white/[0.08]">
                   {totalActive} в роботі
                 </span>
                 {countOverdue > 0 && (
@@ -427,7 +427,7 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
                   setModalDealId('');
                   setIsModalOpen(true);
                 }}
-                className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-lg shadow-blue-600/30 active:scale-95"
+                className="crm-btn-primary h-9 px-4"
               >
                 <Plus className="w-4 h-4" />
                 <span>+ Нове завдання</span>

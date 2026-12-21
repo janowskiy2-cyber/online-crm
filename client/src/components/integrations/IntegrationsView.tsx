@@ -86,11 +86,11 @@ export const IntegrationsView: React.FC = () => {
 </div>`;
 
   return (
-    <div className="flex-1 p-4 md:p-6 lg:p-8 overflow-y-auto bitrix-wallpaper font-['Inter',sans-serif]">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="flex-1 p-4 md:p-6 overflow-y-auto bitrix-wallpaper font-sans">
+      <div className="max-w-7xl mx-auto space-y-5">
         
-        {/* Header (Bitrix24 Glassmorphism) */}
-        <div className="bitrix-glass rounded-2xl p-6 shadow-2xl border border-white/10 backdrop-blur-2xl">
+        {/* Header */}
+        <div className="crm-surface-glass rounded-2xl p-5 sm:p-6 specular-rim">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -99,7 +99,7 @@ export const IntegrationsView: React.FC = () => {
                 </span>
                 <span className="text-xs text-slate-400 font-mono">Трафік & Лідогенерація</span>
               </div>
-              <h1 className="text-2xl lg:text-3xl font-black text-white tracking-tight flex items-center gap-3">
+              <h1 className="font-display text-xl lg:text-2xl font-bold text-white tracking-tight flex items-center gap-3">
                 <span>Рекламні інтеграції та Вебхуки</span>
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 mt-1">

@@ -8,25 +8,26 @@ import { CreateDealModal } from './components/modals/CreateDealModal';
 import { QRConnectModal } from './components/modals/QRConnectModal';
 import { LoginPage } from './components/auth/LoginPage';
 import { CallModal } from './components/telephony/CallModal';
+import { CommandPaletteModal } from './components/common/CommandPaletteModal';
+import { FocusBriefingModal } from './components/common/FocusBriefingModal';
 import { useAuth } from './context/AuthContext';
 import { api, socket } from './services/api';
-import { Pipeline, Deal } from './types';
-import { Kanban, MessageSquare, Globe2, CheckSquare, Menu, Users } from 'lucide-react';
+import { Pipeline, ProjectCategory } from './types';
+import { Kanban, MessageSquare, CheckSquare, Menu, Users } from 'lucide-react';
 import { triggerNativePush } from './utils/webPush';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 // Code-Splitting: Lazy load ALL heavy page-level modules for fast initial paint
 const KanbanBoard = lazy(() => import('./components/kanban/KanbanBoard').then(m => ({ default: m.KanbanBoard })));
 const UnifiedInbox = lazy(() => import('./components/inbox/UnifiedInbox').then(m => ({ default: m.UnifiedInbox })));
 const ContactsView = lazy(() => import('./components/contacts/ContactsView').then(m => ({ default: m.ContactsView })));
 const TasksView = lazy(() => import('./components/tasks/TasksView').then(m => ({ default: m.TasksView })));
-
-// Code-Splitting: Lazy load heavy modules for fast initial paint (<150KB)
 const LiveFeedView = lazy(() => import('./components/feed/LiveFeedView').then(m => ({ default: m.LiveFeedView })));
 const AnalyticsView = lazy(() => import('./components/analytics/AnalyticsView').then(m => ({ default: m.AnalyticsView })));
 const AutomationView = lazy(() => import('./components/automation/AutomationView').then(m => ({ default: m.AutomationView })));
 const CandidatesView = lazy(() => import('./components/recruiting/CandidatesView').then(m => ({ default: m.CandidatesView })));
 const IntegrationsView = lazy(() => import('./components/integrations/IntegrationsView').then(m => ({ default: m.IntegrationsView })));
-import { ErrorBoundary } from './components/common/ErrorBoundary';
+
 const DealDetailModal = lazy(() => import('./components/deal-modal/DealDetailModal').then(m => ({ default: m.DealDetailModal })));
 const AdminPanelModal = lazy(() => import('./components/admin/AdminPanelModal').then(m => ({ default: m.AdminPanelModal })));
 const UserSwitcherModal = lazy(() => import('./components/modals/UserSwitcherModal').then(m => ({ default: m.UserSwitcherModal })));
@@ -35,28 +36,48 @@ const ObjectionsCheatSheetModal = lazy(() => import('./components/recruiting/Obj
 const EmployeeProfileModal = lazy(() => import('./components/modals/EmployeeProfileModal').then(m => ({ default: m.EmployeeProfileModal })));
 
 const ViewLoader = () => (
-  <div className="flex-1 flex items-center justify-center bg-[#080c14]">
-    <div className="w-8 h-8 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
+  <div className="flex-1 flex flex-col items-center justify-center gap-3 bitrix-wallpaper">
+    <div className="w-9 h-9 rounded-full border-2 border-blue-500/30 border-t-blue-400 animate-spin" />
+    <span className="text-[11px] font-mono uppercase tracking-widest text-slate-500">Завантаження модуля...</span>
   </div>
 );
 
 export function App() {
-  const { isAuthenticated, currentUser, users } = useAuth();
+  const { isAuthenticated, users } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const [currentTab, setCurrentTab] = useState('deals');
-  const [currentWorkspace, setCurrentWorkspace] = useState<'employers' | 'candidates' | 'agencies' | 'logistics'>('employers');
+  const [currentWorkspace, setCurrentWorkspace] = useState<ProjectCategory>('employers');
   const [pipelines, setPipelines] = useState<Pipeline[]>([]);
   const [activePipelineId, setActivePipelineId] = useState<string>('');
   const [selectedDealId, setSelectedDealId] = useState<string | null>(null);
-  
+
   // Mobile responsive sidebar state
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  // Collapsible right utility sidebar state (persisted)
+  const [isRightPanelOpen, setIsRightPanelOpen] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('crm_right_panel_open');
+      if (saved !== null) return saved === 'true';
+    } catch {}
+    return typeof window !== 'undefined' ? window.innerWidth >= 1536 : true;
+  });
+
+  const handleToggleRightPanel = () => {
+    setIsRightPanelOpen(prev => {
+      const next = !prev;
+      try { localStorage.setItem('crm_right_panel_open', String(next)); } catch {}
+      return next;
+    });
+  };
 
   // Modals state
   const [isCreateDealOpen, setIsCreateDealOpen] = useState(false);
   const [createDealStageId, setCreateDealStageId] = useState<string | undefined>(undefined);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isFocusBriefingOpen, setIsFocusBriefingOpen] = useState(false);
 
   const handleOpenCreateDeal = (stageId?: string) => {
     setCreateDealStageId(stageId);
@@ -92,6 +113,38 @@ export function App() {
     setIsQROpen(false);
     setIsMobileSidebarOpen(false);
   }, [location.pathname]);
+
+  // Global Power-User Keyboard Shortcuts (Cmd+K / Ctrl+K, Alt+N, Alt+F)
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      // Ctrl+K / Cmd+K opens Command Palette anywhere
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen(prev => !prev);
+        return;
+      }
+
+      // Skip single-key/Alt shortcuts when typing inside inputs
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      const isEditable =
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        Boolean((e.target as HTMLElement | null)?.isContentEditable);
+      if (isEditable) return;
+
+      if (e.altKey && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        handleOpenCreateDeal();
+      } else if (e.altKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        setIsFocusBriefingOpen(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [isAuthenticated]);
 
   // Deep linking: URL match for /deals/:dealId
   const dealMatch = useMatch('/deals/:dealId');
@@ -197,13 +250,8 @@ export function App() {
     setIsQROpen(true);
   };
 
-  // Secure Auth Guard: Gate entire CRM behind modern enterprise Login Screen
-  if (!isAuthenticated) {
-    return <LoginPage />;
-  }
-
   return (
-    <div className="flex h-screen w-screen overflow-hidden bitrix-wallpaper bg-[#070a12] text-slate-100 font-['Inter',sans-serif]">
+    <div className="flex h-dvh w-screen overflow-hidden bitrix-wallpaper text-slate-100 font-sans">
       {/* Sidebar Navigation */}
       <Sidebar
         currentTab={currentTab}
@@ -231,19 +279,23 @@ export function App() {
           openAdminPanel={() => setIsAdminPanelOpen(true)}
           openUserSwitcher={() => setIsUserSwitcherOpen(true)}
           openObjections={() => setIsObjectionsOpen(true)}
+          openCommandPalette={() => setIsCommandPaletteOpen(true)}
+          openFocusBriefing={() => setIsFocusBriefingOpen(true)}
+          isRightPanelOpen={isRightPanelOpen}
+          onToggleRightPanel={handleToggleRightPanel}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           onToggleMobileSidebar={() => setIsMobileSidebarOpen(prev => !prev)}
           onOpenDeal={handleOpenDeal}
         />
 
-        {/* Dynamic Views & Bitrix24 Right Utility Widgets + Right Quick Dock */}
+        {/* Dynamic Views & Collapsible Right Utility Widgets + Right Quick Dock */}
         <main className={`flex-1 flex overflow-hidden ${isMobileChatActive ? 'pb-0' : 'pb-[calc(4rem+env(safe-area-inset-bottom,0px))]'} md:pb-0`}>
           <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
             <Suspense fallback={<ViewLoader />}>
               <Routes>
                 <Route path="/" element={<Navigate to="/feed" replace />} />
-                
+
                 <Route path="/feed" element={<LiveFeedView />} />
 
                 <Route path="/deals" element={
@@ -299,7 +351,7 @@ export function App() {
                 } />
 
                 <Route path="/analytics" element={<AnalyticsView />} />
-                
+
                 <Route path="/automation" element={
                   <AutomationView pipelines={pipelines} />
                 } />
@@ -309,25 +361,27 @@ export function App() {
             </Suspense>
           </div>
 
-          {/* Bitrix24 Right Utility Sidebar (Live Pulse, Pinned Notice, Tasks Role Breakdown, Birthdays) */}
-          <aside className="hidden xl:block w-72 2xl:w-80 border-l border-white/10 bg-transparent flex-shrink-0 overflow-y-auto">
-            <RightWidgetSidebar
-              onOpenTasks={() => navigate('/tasks')}
-              onOpenFeed={() => navigate('/feed')}
-              onInviteColleagues={() => setIsAdminPanelOpen(true)}
-              onOpenDeal={(dealId) => handleOpenDeal(dealId)}
-              onCallUser={(name, phone) => {
-                const found = (users || []).find(u => u && (u.name === name || u.phone === phone));
-                if (found) {
-                  setSelectedColleague(found);
-                } else {
-                  setSelectedColleague({ id: `colleague-${Date.now()}`, name, phone, status: 'online' });
-                }
-              }}
-            />
-          </aside>
+          {/* Collapsible Right Insights Sidebar */}
+          {isRightPanelOpen && (
+            <aside className="hidden xl:block w-72 2xl:w-[300px] border-l border-white/[0.07] bg-[#080c16]/60 backdrop-blur-xl flex-shrink-0 overflow-y-auto animate-in fade-in duration-150">
+              <RightWidgetSidebar
+                onOpenTasks={() => navigate('/tasks')}
+                onOpenFeed={() => navigate('/feed')}
+                onInviteColleagues={() => setIsAdminPanelOpen(true)}
+                onOpenDeal={(dealId) => handleOpenDeal(dealId)}
+                onCallUser={(name, phone) => {
+                  const found = (users || []).find(u => u && (u.name === name || u.phone === phone));
+                  if (found) {
+                    setSelectedColleague(found);
+                  } else {
+                    setSelectedColleague({ id: `colleague-${Date.now()}`, name, phone, status: 'online' });
+                  }
+                }}
+              />
+            </aside>
+          )}
 
-          {/* Bitrix24 Far-Right Vertical Dock (Colleagues Online Stack & 1-Click Call Button) */}
+          {/* Far-Right Presence & Telephony Quick Dock */}
           <div className="hidden lg:flex">
             <RightQuickDock
               onQuickCall={() => {
@@ -347,67 +401,61 @@ export function App() {
 
         {/* Native Mobile Bottom Navigation Bar (Apple Frosted Glass Dock with Safe Area Insets) */}
         {!isMobileChatActive && (
-          <div className="md:hidden fixed bottom-0 left-0 right-0 h-[calc(4rem+env(safe-area-inset-bottom,0px))] pb-[env(safe-area-inset-bottom,0px)] bg-slate-950/85 backdrop-blur-2xl border-t border-white/[0.12] z-40 flex items-center justify-around px-2 select-none shadow-[0_-10px_35px_rgba(0,0,0,0.6)]">
+          <div className="md:hidden fixed bottom-0 left-0 right-0 h-[calc(4rem+env(safe-area-inset-bottom,0px))] pb-[env(safe-area-inset-bottom,0px)] bg-[#080c16]/90 backdrop-blur-2xl border-t border-white/[0.10] z-40 flex items-center justify-around px-2 select-none shadow-[0_-12px_40px_rgba(0,0,0,0.65)]">
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
-            
-            <button
-              onClick={() => { setCurrentTab('deals'); navigate('/deals'); }}
-              className={`flex flex-col items-center justify-center gap-1 flex-1 py-1.5 min-h-[48px] rounded-2xl transition-all duration-150 active:scale-90 ${
-                location.pathname.startsWith('/deals') 
-                  ? 'text-blue-400 font-bold bg-blue-500/10' 
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <Kanban className="w-5 h-5 stroke-[2.2]" />
-              <span className="text-[11px] font-medium tracking-tight">Воронка</span>
-            </button>
 
-            <button
-              onClick={() => { setCurrentTab('inbox'); navigate('/inbox'); }}
-              className={`flex flex-col items-center justify-center gap-1 flex-1 py-1.5 min-h-[48px] rounded-2xl transition-all duration-150 active:scale-90 ${
-                location.pathname.startsWith('/inbox') 
-                  ? 'text-emerald-400 font-bold bg-emerald-500/10' 
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <MessageSquare className="w-5 h-5 stroke-[2.2]" />
-              <span className="text-[11px] font-medium tracking-tight">Чати</span>
-            </button>
-
-            <button
-              onClick={() => { setCurrentTab('candidates'); navigate('/candidates'); }}
-              className={`flex flex-col items-center justify-center gap-1 flex-1 py-1.5 min-h-[48px] rounded-2xl transition-all duration-150 active:scale-90 ${
-                location.pathname.startsWith('/candidates') 
-                  ? 'text-purple-400 font-bold bg-purple-500/10' 
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <Users className="w-5 h-5 stroke-[2.2]" />
-              <span className="text-[11px] font-medium tracking-tight">Кандидати</span>
-            </button>
-
-            <button
-              onClick={() => { setCurrentTab('tasks'); navigate('/tasks'); }}
-              className={`flex flex-col items-center justify-center gap-1 flex-1 py-1.5 min-h-[48px] rounded-2xl transition-all duration-150 active:scale-90 ${
-                location.pathname.startsWith('/tasks') 
-                  ? 'text-amber-400 font-bold bg-amber-500/10' 
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <CheckSquare className="w-5 h-5 stroke-[2.2]" />
-              <span className="text-[11px] font-medium tracking-tight">Завдання</span>
-            </button>
+            {[
+              { id: 'deals', label: 'Воронка', icon: Kanban, activeClass: 'text-blue-400 bg-blue-500/12 ring-1 ring-blue-500/25' },
+              { id: 'inbox', label: 'Чати', icon: MessageSquare, activeClass: 'text-emerald-400 bg-emerald-500/12 ring-1 ring-emerald-500/25' },
+              { id: 'candidates', label: 'Кандидати', icon: Users, activeClass: 'text-purple-400 bg-purple-500/12 ring-1 ring-purple-500/25' },
+              { id: 'tasks', label: 'Завдання', icon: CheckSquare, activeClass: 'text-amber-400 bg-amber-500/12 ring-1 ring-amber-500/25' },
+            ].map((item) => {
+              const Icon = item.icon;
+              const isActive = location.pathname.startsWith(`/${item.id}`);
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => { setCurrentTab(item.id); navigate(`/${item.id}`); }}
+                  className={`flex flex-col items-center justify-center gap-0.5 flex-1 py-1.5 min-h-[48px] rounded-2xl transition-all duration-150 active:scale-90 ${
+                    isActive ? `${item.activeClass} font-semibold` : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Icon className="w-[18px] h-[18px]" strokeWidth={isActive ? 2.2 : 1.8} />
+                  <span className="text-[10px] tracking-tight">{item.label}</span>
+                </button>
+              );
+            })}
 
             <button
               onClick={() => setIsMobileSidebarOpen(true)}
-              className="flex flex-col items-center justify-center gap-1 flex-1 py-1.5 min-h-[48px] rounded-2xl text-slate-400 hover:text-white transition-all duration-150 active:scale-90"
+              className="flex flex-col items-center justify-center gap-0.5 flex-1 py-1.5 min-h-[48px] rounded-2xl text-slate-400 hover:text-white transition-all duration-150 active:scale-90"
             >
-              <Menu className="w-5 h-5 stroke-[2.2]" />
-              <span className="text-[11px] font-medium tracking-tight">Меню</span>
+              <Menu className="w-[18px] h-[18px]" strokeWidth={1.8} />
+              <span className="text-[10px] tracking-tight">Меню</span>
             </button>
           </div>
         )}
       </div>
+
+      {/* Global Command Palette (Ctrl+K / Cmd+K) */}
+      <CommandPaletteModal
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onOpenDeal={handleOpenDeal}
+        onOpenCreateDeal={() => handleOpenCreateDeal()}
+        onOpenFocusBriefing={() => setIsFocusBriefingOpen(true)}
+        onOpenCalculator={() => setIsCalcOpen(true)}
+        onOpenObjections={() => setIsObjectionsOpen(true)}
+        onOpenQRModal={() => handleOpenQRModal()}
+        onOpenAdminPanel={() => setIsAdminPanelOpen(true)}
+      />
+
+      {/* Executive Focus Briefing Modal (Alt+F) */}
+      <FocusBriefingModal
+        isOpen={isFocusBriefingOpen}
+        onClose={() => setIsFocusBriefingOpen(false)}
+        onOpenDeal={handleOpenDeal}
+      />
 
       {/* Deal Detail Modal — Deep Linking & Direct URL Support */}
       {activeDealId && (
@@ -492,7 +540,7 @@ export function App() {
         </Suspense>
       )}
 
-      {/* Employee Profile Card Modal — Info card with explicit call/chat actions */}
+      {/* Employee Profile Card Modal */}
       {selectedColleague && (
         <Suspense fallback={null}>
           <EmployeeProfileModal
