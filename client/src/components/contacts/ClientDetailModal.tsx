@@ -397,100 +397,97 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
   const displayEmail = company?.email || contact?.email || '';
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-xl flex items-center justify-center p-2 sm:p-4 md:p-6 font-sans">
+    <div className="fixed inset-0 z-50 bg-black/45 dark:bg-black/75 backdrop-blur-xl flex items-center justify-center p-0 sm:p-4 md:p-6 font-sans crm-backdrop-enter">
       <div 
         role="dialog"
         aria-modal="true"
-        className="relative flex flex-col w-full h-full sm:max-w-[1500px] 2xl:max-w-[1750px] sm:h-[95vh] rounded-3xl shadow-popover overflow-hidden border border-line bg-surface backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-200"
+        className="relative flex flex-col w-full h-[100dvh] sm:max-w-[1500px] 2xl:max-w-[1750px] sm:h-[94dvh] rounded-none sm:rounded-[28px] shadow-popover overflow-hidden border-0 sm:border border-line bg-surface crm-modal-shell"
       >
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/55 to-transparent pointer-events-none z-20" />
         {/* Top Header Bar */}
-        <div className="h-16 px-4 sm:px-6 border-b border-line flex items-center justify-between bg-subtle backdrop-blur-xl flex-shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-surface dark:bg-surface border border-[#0071E3]/20 flex items-center justify-center text-[#0071E3] dark:text-blue-400 flex-shrink-0 shadow-sm">
-              <Building2 className="w-5 h-5" />
+        <div className="min-h-[60px] pt-safe sm:pt-0 px-3.5 sm:px-6 py-2.5 border-b border-line flex items-center justify-between gap-2 bg-surface flex-shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand-soft border border-line flex items-center justify-center text-brand flex-shrink-0">
+              <Building2 className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base sm:text-lg font-semibold text-[#1D1D1F] dark:text-white truncate max-w-xs sm:max-w-md tracking-tight">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-lg font-semibold text-ink truncate tracking-tight">
                   {displayName}
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="hidden sm:inline px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 flex-shrink-0">
                   B2B КЛІЄНТ
                 </span>
-                <span className="text-xs text-[#86868B] font-mono hidden md:inline">
-                  ID: {clientId.slice(0, 8)}
-                </span>
               </div>
-              <p className="text-xs text-[#86868B] truncate">
+              <p className="text-[11px] sm:text-xs text-ink-muted truncate">
                 {company?.address || 'Офіційна картка замовника персоналу'}
               </p>
             </div>
           </div>
 
           {/* Quick Actions in Header */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 flex-shrink-0">
             <button
               type="button"
               onClick={handleCopyLink}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 border active:scale-95 ${
+              className={`h-9 px-3 rounded-full text-xs font-medium transition flex items-center gap-1.5 border active:scale-95 ${
                 copiedLink 
                   ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' 
-                  : 'bg-black/[0.04] dark:bg-subtle hover:bg-black/[0.08] dark:hover:bg-hover text-[#1D1D1F] dark:text-slate-200 border-black/[0.06] dark:border-line'
+                  : 'bg-subtle hover:bg-hover text-ink border-line'
               }`}
               title="Скопіювати пряме посилання на клієнта"
             >
-              {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Link2 className="w-3.5 h-3.5 text-[#86868B]" />}
+              {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Link2 className="w-3.5 h-3.5 text-ink-muted" />}
               <span className="hidden sm:inline">{copiedLink ? 'Скопійовано!' : 'Копіювати URL'}</span>
             </button>
 
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-black/[0.05] hover:bg-black/[0.1] dark:bg-subtle dark:hover:bg-hover text-[#86868B] hover:text-[#1D1D1F] dark:text-slate-300 dark:hover:text-ink flex items-center justify-center transition active:scale-95"
+              className="w-10 h-10 rounded-full bg-subtle hover:bg-hover text-ink-2 hover:text-ink flex items-center justify-center transition active:scale-95"
               title="Закрити картку"
+              aria-label="Закрити картку"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        {/* Navigation Tabs Bar - iOS Segmented Control */}
-        <div className="px-4 sm:px-6 py-2.5 border-b border-black/[0.06] dark:border-line bg-white/60 dark:bg-black/20 backdrop-blur-md flex items-center justify-between gap-2 overflow-x-auto scrollbar-none flex-shrink-0">
-          <div className="flex items-center gap-1 bg-black/[0.04] dark:bg-subtle p-1 rounded-full border border-black/[0.04] dark:border-line">
+        {/* Navigation Tabs Bar - Swipeable iOS Segmented Control */}
+        <div className="px-3 sm:px-6 py-2.5 border-b border-line bg-canvas flex items-center gap-2 overflow-x-auto scrollbar-none flex-shrink-0">
+          <div className="flex items-center gap-1 bg-tray p-1 rounded-full border border-line flex-shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('info')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 ${
+              className={`px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 whitespace-nowrap ${
                 activeTab === 'info'
-                  ? 'bg-white dark:bg-surface text-[#1D1D1F] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
-                  : 'text-[#86868B] dark:text-slate-400 hover:text-[#1D1D1F] dark:hover:text-ink'
+                  ? 'bg-surface text-ink shadow-xs font-semibold'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               <Building2 className="w-3.5 h-3.5" />
-              <span>Інформація про клієнта</span>
+              <span>Інформація</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('candidates')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 ${
+              className={`px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 whitespace-nowrap ${
                 activeTab === 'candidates'
-                  ? 'bg-white dark:bg-surface text-[#1D1D1F] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
-                  : 'text-[#86868B] dark:text-slate-400 hover:text-[#1D1D1F] dark:hover:text-ink'
+                  ? 'bg-surface text-ink shadow-xs font-semibold'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               <Users className="w-3.5 h-3.5" />
-              <span>Закріплені кандидати ({assignedCandidates.length})</span>
+              <span>Кандидати ({assignedCandidates.length})</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('tasks')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 ${
+              className={`px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 whitespace-nowrap ${
                 activeTab === 'tasks'
-                  ? 'bg-white dark:bg-surface text-[#1D1D1F] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
-                  : 'text-[#86868B] dark:text-slate-400 hover:text-[#1D1D1F] dark:hover:text-ink'
+                  ? 'bg-surface text-ink shadow-xs font-semibold'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -500,14 +497,14 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('notes')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 ${
+              className={`px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 whitespace-nowrap ${
                 activeTab === 'notes'
-                  ? 'bg-white dark:bg-surface text-[#1D1D1F] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
-                  : 'text-[#86868B] dark:text-slate-400 hover:text-[#1D1D1F] dark:hover:text-ink'
+                  ? 'bg-surface text-ink shadow-xs font-semibold'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>Замітки та історія ({notes.length})</span>
+              <span>Замітки ({notes.length})</span>
             </button>
 
             <button

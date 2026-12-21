@@ -303,7 +303,7 @@ export function App() {
   const mobileTitle = ROUTE_TITLES[currentSegment] || 'Recruiter I Club';
 
   return (
-    <div className="flex h-dvh w-screen overflow-hidden crm-outer-shell text-ink font-sans md:p-2.5 md:gap-2.5">
+    <div className="flex h-dvh w-screen overflow-hidden crm-outer-shell text-ink font-sans md:p-2 md:gap-2 lg:p-2.5 lg:gap-2.5">
       {/* FLOATING ARCHITECTURAL SIDEBAR (24px) */}
       <Sidebar
         currentTab={currentTab}
@@ -327,39 +327,41 @@ export function App() {
 
       {/* SCULPTED FLOATING WORKSPACE (28px rounded sheet) */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative crm-flagship-canvas md:rounded-[28px] md:crm-floating-canvas">
-        {/* Slim Mobile-Only Header (hidden on desktop) */}
-        <header className="md:hidden h-12 px-3 bg-surface/95 backdrop-blur-xl border-b border-line flex items-center justify-between gap-2 flex-shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <button
-              type="button"
-              onClick={() => setIsMobileSidebarOpen(true)}
-              aria-label="Меню"
-              className="w-8 h-8 rounded-full hover:bg-hover text-ink-2 flex items-center justify-center transition active:scale-95"
-            >
-              <Menu className="w-4 h-4" strokeWidth={1.8} />
-            </button>
-            <span className="font-display text-sm font-semibold text-ink truncate">{mobileTitle}</span>
-          </div>
+        {/* Slim Mobile-Only Header (hidden on desktop and hidden during fullscreen mobile chat) */}
+        {!isMobileChatActive && (
+          <header className="md:hidden min-h-[52px] pt-safe px-3 bg-surface/95 backdrop-blur-xl border-b border-line flex items-center justify-between gap-2 flex-shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => setIsMobileSidebarOpen(true)}
+                aria-label="Меню"
+                className="w-10 h-10 -ml-1 rounded-full hover:bg-hover text-ink-2 flex items-center justify-center transition active:scale-95"
+              >
+                <Menu className="w-5 h-5" strokeWidth={1.85} />
+              </button>
+              <span className="font-display text-[15px] font-bold text-ink truncate">{mobileTitle}</span>
+            </div>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setIsCommandPaletteOpen(true)}
-              aria-label="Пошук"
-              className="w-8 h-8 rounded-full border border-line bg-surface text-ink-2 flex items-center justify-center transition active:scale-95"
-            >
-              <Search className="w-4 h-4" strokeWidth={1.75} />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleOpenCreateDeal()}
-              aria-label="Нова угода"
-              className="w-8 h-8 rounded-full crm-btn-primary !p-0 flex items-center justify-center"
-            >
-              <Plus className="w-4 h-4" strokeWidth={2} />
-            </button>
-          </div>
-        </header>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setIsCommandPaletteOpen(true)}
+                aria-label="Пошук"
+                className="w-10 h-10 rounded-full border border-line bg-surface text-ink-2 flex items-center justify-center transition active:scale-95"
+              >
+                <Search className="w-4 h-4" strokeWidth={1.85} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleOpenCreateDeal()}
+                aria-label="Нова угода"
+                className="w-10 h-10 rounded-full crm-btn-primary !p-0 flex items-center justify-center"
+              >
+                <Plus className="w-5 h-5" strokeWidth={2.1} />
+              </button>
+            </div>
+          </header>
+        )}
 
         <main
           className={`flex-1 flex flex-col min-h-0 overflow-hidden ${

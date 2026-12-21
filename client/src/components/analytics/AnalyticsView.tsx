@@ -323,15 +323,15 @@ export const AnalyticsView: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden font-sans">
-      <header className="px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-3 flex-shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <header className="px-3 sm:px-6 pt-3 sm:pt-4 pb-2 flex items-center justify-between gap-2 flex-shrink-0">
+        <div className="hidden md:flex items-center gap-2.5 min-w-0">
           <h1 className="font-display text-sm font-bold text-ink tracking-tight">Аналітика</h1>
-          <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-line-strong" />
-          <span className="text-xs text-ink-2 hidden sm:inline">Фінансові KPI, канали залучення та конверсія воронки</span>
+          <span className="hidden lg:inline-block w-1 h-1 rounded-full bg-line-strong" />
+          <span className="text-xs text-ink-2 hidden lg:inline truncate">Фінансові KPI, канали залучення та конверсія воронки</span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-center p-1 bg-tray border border-line rounded-full h-9 text-xs">
+        <div className="flex items-center gap-2 w-full md:w-auto">
+          <div className="flex items-center p-1 bg-tray border border-line rounded-full h-10 sm:h-9 text-xs flex-1 md:flex-initial overflow-x-auto scrollbar-none">
             {periods.map(p => (
               <button
                 key={p.key}
@@ -342,7 +342,7 @@ export const AnalyticsView: React.FC = () => {
                     ? { background: 'var(--pill-active-bg)', color: 'var(--pill-active-fg)' }
                     : undefined
                 }
-                className={`h-full px-3.5 rounded-full font-semibold transition-all duration-200 ${
+                className={`flex-1 md:flex-initial h-full px-2.5 sm:px-3.5 rounded-full font-semibold transition-all duration-200 whitespace-nowrap ${
                   period === p.key
                     ? 'shadow-xs'
                     : 'text-ink-2 hover:text-ink'
@@ -353,7 +353,7 @@ export const AnalyticsView: React.FC = () => {
             ))}
           </div>
 
-          <button type="button" onClick={fetchAnalytics} className="crm-btn-secondary h-9 w-9 !p-0" title="Оновити">
+          <button type="button" onClick={fetchAnalytics} className="crm-btn-secondary h-10 w-10 sm:h-9 sm:w-9 !p-0 flex-shrink-0" title="Оновити">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-brand' : ''}`} strokeWidth={1.8} />
           </button>
         </div>
@@ -487,7 +487,7 @@ export const AnalyticsView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 flex-1">
+              <div className="flex flex-col sm:flex-row items-center gap-4 flex-1">
                 <div className="relative w-[155px] h-[155px] flex-shrink-0">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>

@@ -1695,13 +1695,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
           isFullscreen ? 'w-full h-full rounded-none' : 'w-full h-[100dvh] max-h-[100dvh] sm:rounded-2xl sm:max-w-[1440px] 2xl:max-w-[1640px] sm:h-[92vh] animate-in fade-in zoom-in-95 duration-150'
         }`}
       >
-        {/* Modal Top Bar */}
-        <div className="h-13 px-3 sm:px-5 border-b border-line flex items-center justify-between bg-surface flex-shrink-0 z-20">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <h2 className="font-display text-xs sm:text-[15px] font-semibold text-ink tracking-tight truncate max-w-[180px] sm:max-w-md">
+        {/* Modal Top Bar — Clean spacious mobile & desktop header */}
+        <div className="min-h-[54px] pt-safe sm:pt-0 px-3 sm:px-5 py-2 border-b border-line flex items-center justify-between gap-2 bg-surface flex-shrink-0 z-20">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+            <h2 className="font-display text-sm sm:text-[15px] font-semibold text-ink tracking-tight truncate">
               {stripLeadingEmoji(deal.title)}
             </h2>
-            <span className="text-emerald-600 dark:text-emerald-400 font-bold font-mono tabular-nums text-[11px] sm:text-xs px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/25 rounded-lg whitespace-nowrap flex-shrink-0">
+            <span className="text-emerald-700 dark:text-emerald-400 font-bold font-mono tabular-nums text-[11px] sm:text-xs px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full whitespace-nowrap flex-shrink-0">
               {formatCurrency(deal.budget || 0)}
             </span>
 
@@ -1762,15 +1762,15 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               <span>Калькулятор</span>
             </button>
 
-            {/* Primary Action: Direct Call */}
+            {/* Primary Action: Direct Call (Compact circle on phone so title never squishes!) */}
             <button
               type="button"
               onClick={handleOpenCallModal}
-              className="crm-btn-accent h-8.5 px-3 text-xs"
+              className="crm-btn-accent h-9 w-9 sm:w-auto sm:px-3.5 !p-0 sm:!px-3.5 text-xs flex-shrink-0"
               title="Зателефонувати клієнту"
             >
-              <Phone className="w-3.5 h-3.5" strokeWidth={2} />
-              <span>Зателефонувати</span>
+              <Phone className="w-4 h-4 sm:w-3.5 sm:h-3.5" strokeWidth={2} />
+              <span className="hidden sm:inline">Зателефонувати</span>
             </button>
 
             {/* Secondary Tools & Actions Dropdown Menu */}
@@ -1898,13 +1898,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               )}
             </div>
 
-            <div className="w-px h-5 bg-subtle mx-0.5" />
+            <div className="hidden sm:block w-px h-5 bg-subtle mx-0.5" />
 
-            {/* Fullscreen Workspace Toggle */}
+            {/* Fullscreen Workspace Toggle (desktop/tablet only — phone is already 100dvh) */}
             <button
               type="button"
               onClick={() => setIsFullscreen(prev => !prev)}
-              className="p-1.5 text-ink-muted hover:text-ink bg-subtle hover:bg-hover border border-line rounded-xl transition active:scale-95"
+              className="hidden sm:flex p-1.5 text-ink-muted hover:text-ink bg-subtle hover:bg-hover border border-line rounded-xl transition active:scale-95"
               title={isFullscreen ? "Згорнути у вікно" : "Розгорнути на весь екран"}
             >
               {isFullscreen ? <Minimize2 className="w-4 h-4" strokeWidth={1.75} /> : <Maximize2 className="w-4 h-4" strokeWidth={1.75} />}
@@ -1916,11 +1916,11 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               onClick={onClose}
               data-testid="close-modal"
               data-modal-close="deal-detail"
-              className="p-1.5 text-ink-muted hover:text-ink hover:bg-hover rounded-xl transition active:scale-95"
+              className="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-hover rounded-full transition active:scale-95"
               title="Закрити"
               aria-label="Закрити"
             >
-              <X className="w-4 h-4" strokeWidth={2} />
+              <X className="w-4.5 h-4.5 sm:w-4 sm:h-4" strokeWidth={2} />
             </button>
           </div>
         </div>
@@ -2031,44 +2031,43 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
           })}
         </div>
 
-        {/* Mobile Navigation Tabs (Phone/Tablet portrait): Chat | Info | Tasks */}
-        <div className="md:hidden flex items-center bg-canvas backdrop-blur-xl border-b border-line p-1.5 gap-1.5 flex-shrink-0 z-20">
-          <button
-            type="button"
-            onClick={() => setActiveMobileTab('chat')}
-            className={`flex-1 py-2.5 px-2 min-h-[44px] rounded-2xl flex items-center justify-center gap-1.5 transition-all duration-150 text-xs active:scale-95 ${
-              activeMobileTab === 'chat'
-                ? 'bg-blue-600 text-white shadow-xs font-bold border border-blue-400/40'
-                : 'text-ink-2 hover:text-ink bg-subtle hover:bg-hover border border-line'
-            }`}
-          >
-            <MessageSquare className="w-4 h-4 text-blue-700 dark:text-blue-300" />
-            <span className="truncate font-semibold">Чат ({(deal?.messages || []).length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveMobileTab('info')}
-            className={`flex-1 py-2.5 px-2 min-h-[44px] rounded-2xl flex items-center justify-center gap-1.5 transition-all duration-150 text-xs active:scale-95 ${
-              activeMobileTab === 'info'
-                ? 'bg-purple-600 text-white shadow-xs font-bold border border-purple-400/40'
-                : 'text-ink-2 hover:text-ink bg-subtle hover:bg-hover border border-line'
-            }`}
-          >
-            <Building2 className="w-4 h-4 text-purple-700 dark:text-purple-300" />
-            <span className="truncate font-semibold">Інфо</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveMobileTab('tasks_notes')}
-            className={`flex-1 py-2.5 px-2 min-h-[44px] rounded-2xl flex items-center justify-center gap-1.5 transition-all duration-150 text-xs active:scale-95 ${
-              activeMobileTab === 'tasks_notes'
-                ? 'bg-amber-600 text-white shadow-xs font-bold border border-amber-400/40'
-                : 'text-ink-2 hover:text-ink bg-subtle hover:bg-hover border border-line'
-            }`}
-          >
-            <CheckSquare className="w-4 h-4 text-amber-700 dark:text-amber-300" />
-            <span className="truncate font-semibold">Задачі ({(deal?.tasks || []).length})</span>
-          </button>
+        {/* Mobile Navigation Tabs (Phone/Tablet portrait): Quiet Luxury Segmented Capsule */}
+        <div className="md:hidden px-3 py-2 bg-canvas border-b border-line flex-shrink-0 z-20">
+          <div className="flex items-center p-1 bg-tray border border-line rounded-full gap-1">
+            <button
+              type="button"
+              onClick={() => setActiveMobileTab('chat')}
+              style={activeMobileTab === 'chat' ? { background: 'var(--pill-active-bg)', color: 'var(--pill-active-fg)' } : undefined}
+              className={`flex-1 py-2 px-2 min-h-[40px] rounded-full flex items-center justify-center gap-1.5 transition-all duration-200 text-xs active:scale-95 ${
+                activeMobileTab === 'chat' ? 'shadow-xs font-semibold' : 'text-ink-2 hover:text-ink font-medium'
+              }`}
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span className="truncate">Чат ({(deal?.messages || []).length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveMobileTab('info')}
+              style={activeMobileTab === 'info' ? { background: 'var(--pill-active-bg)', color: 'var(--pill-active-fg)' } : undefined}
+              className={`flex-1 py-2 px-2 min-h-[40px] rounded-full flex items-center justify-center gap-1.5 transition-all duration-200 text-xs active:scale-95 ${
+                activeMobileTab === 'info' ? 'shadow-xs font-semibold' : 'text-ink-2 hover:text-ink font-medium'
+              }`}
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              <span className="truncate">Інфо</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveMobileTab('tasks_notes')}
+              style={activeMobileTab === 'tasks_notes' ? { background: 'var(--pill-active-bg)', color: 'var(--pill-active-fg)' } : undefined}
+              className={`flex-1 py-2 px-2 min-h-[40px] rounded-full flex items-center justify-center gap-1.5 transition-all duration-200 text-xs active:scale-95 ${
+                activeMobileTab === 'tasks_notes' ? 'shadow-xs font-semibold' : 'text-ink-2 hover:text-ink font-medium'
+              }`}
+            >
+              <CheckSquare className="w-3.5 h-3.5" />
+              <span className="truncate">Задачі ({(deal?.tasks || []).length})</span>
+            </button>
+          </div>
         </div>
 
         {/* 2-Column Attio Record Sheet Layout: 66% Main Activity/Chat Canvas + 34% Inspector */}
@@ -4004,7 +4003,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                             АКТИВНИЙ
                           </span>
                         ) : (
-                          <span className="text-[10px] text-ink-2/75 font-normal">
+                          <span className="hidden sm:inline text-[10px] text-ink-2/75 font-normal">
                             не знайдено
                           </span>
                         )}
@@ -4034,7 +4033,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                             {messengerStatus.telegram.username || 'АКТИВНИЙ'}
                           </span>
                         ) : (
-                          <span className="text-[10px] text-ink-2/75 font-normal">
+                          <span className="hidden sm:inline text-[10px] text-ink-2/75 font-normal">
                             не знайдено
                           </span>
                         )}
@@ -4148,7 +4147,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       />
                     )}
 
-                    <form onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }} className="flex items-end gap-2">
+                    <form onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }} className="flex items-end gap-1.5 sm:gap-2 pb-safe sm:pb-0">
                       <input
                         type="file"
                         ref={fileInputRef}
@@ -4169,7 +4168,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         title="Прикріпити файл (PDF / Фото / Договір)"
-                        className="p-2.5 mb-0.5 bg-subtle hover:bg-hover text-ink-2 hover:text-amber-400 border border-line rounded-2xl transition flex items-center justify-center flex-shrink-0 active:scale-95"
+                        className="w-10 h-10 bg-subtle hover:bg-hover text-ink-2 hover:text-amber-500 border border-line rounded-full transition flex items-center justify-center flex-shrink-0 active:scale-95"
                       >
                         <Paperclip className="w-4 h-4" />
                       </button>
@@ -4177,8 +4176,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       <button
                         type="button"
                         onClick={() => videoInputRef.current?.click()}
-                        title="Надіслати відео (зустріч кандидата, огляд житла/заводу, візитка)"
-                        className="p-2.5 mb-0.5 bg-subtle hover:bg-hover text-ink-2 hover:text-rose-400 border border-line rounded-2xl transition flex items-center justify-center flex-shrink-0 active:scale-95"
+                        title="Надіслати відео"
+                        className="hidden sm:flex w-10 h-10 bg-subtle hover:bg-hover text-ink-2 hover:text-rose-500 border border-line rounded-full transition items-center justify-center flex-shrink-0 active:scale-95"
                       >
                         <Video className="w-4 h-4" />
                       </button>
@@ -4187,7 +4186,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         type="button"
                         onClick={() => setIsVoiceRecording(true)}
                         title="Записати голосове повідомлення"
-                        className="p-2.5 mb-0.5 bg-subtle hover:bg-hover text-ink-2 hover:text-emerald-400 border border-line rounded-2xl transition flex items-center justify-center flex-shrink-0 active:scale-95"
+                        className="w-10 h-10 bg-subtle hover:bg-hover text-ink-2 hover:text-emerald-600 border border-line rounded-full transition flex items-center justify-center flex-shrink-0 active:scale-95"
                       >
                         <Mic className="w-4 h-4" />
                       </button>
@@ -4195,7 +4194,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       <textarea
                         ref={chatTextareaRef}
                         rows={1}
-                        placeholder="Напишіть повідомлення (/ — шаблони, Enter — надіслати)..."
+                        placeholder="Напишіть повідомлення..."
                         value={chatMessageText}
                         onChange={(e) => {
                           const val = e.target.value;
@@ -4213,18 +4212,19 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                             handleSendMessage();
                           }
                         }}
-                        className={`flex-1 bg-surface border rounded-2xl px-4 py-2.5 text-base sm:text-xs text-ink placeholder:text-ink-muted focus:outline-none transition resize-none leading-relaxed overflow-y-auto ${
-                          isDictating ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-line focus:border-blue-500/60 shadow-inner'
+                        className={`flex-1 min-w-0 bg-surface border rounded-2xl px-3.5 py-2 text-base sm:text-xs text-ink placeholder:text-ink-muted focus:outline-none transition resize-none leading-relaxed overflow-y-auto ${
+                          isDictating ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-line focus:border-brand shadow-inner'
                         }`}
-                        style={{ minHeight: '40px', maxHeight: '220px' }}
+                        style={{ minHeight: '40px', maxHeight: '180px' }}
                       />
                       <button
                         type="submit"
                         disabled={isSendingFile}
-                        className="crm-btn-primary h-10 px-4 mb-0.5 rounded-xl text-xs flex-shrink-0"
+                        aria-label="Надіслати"
+                        className="crm-btn-primary h-10 w-10 sm:w-auto !p-0 sm:!px-4 rounded-full text-xs flex-shrink-0"
                       >
-                        <Send className="w-3.5 h-3.5" />
-                        <span>{isSendingFile ? '...' : 'Надіслати'}</span>
+                        <Send className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                        <span className="hidden sm:inline">{isSendingFile ? '...' : 'Надіслати'}</span>
                       </button>
                     </form>
                   </div>

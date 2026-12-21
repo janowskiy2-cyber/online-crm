@@ -747,7 +747,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
             </button>
 
             {isDisplayOpen && (
-              <div className="absolute right-0 top-9 w-64 bg-surface border border-line rounded-xl shadow-popover p-2.5 z-50 space-y-3 animate-in fade-in zoom-in-95 duration-100 text-xs">
+              <div className="fixed inset-x-3 bottom-20 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-10 sm:w-64 bg-surface border border-line rounded-[22px] shadow-popover p-3 sm:p-2.5 z-50 space-y-3 crm-popover-enter text-xs">
                 <div>
                   <div className="text-[10.5px] font-medium text-ink-muted mb-1.5">Групування колонок</div>
                   <div className="grid grid-cols-1 gap-1">
@@ -828,7 +828,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
             </button>
 
             {isMoreOpen && (
-              <div className="absolute right-0 top-9 w-52 bg-surface border border-line rounded-xl shadow-popover p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100 text-xs">
+              <div className="fixed inset-x-3 bottom-20 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-10 sm:w-52 bg-surface border border-line rounded-[22px] shadow-popover p-2 sm:p-1.5 z-50 crm-popover-enter text-xs">
                 <button
                   type="button"
                   onClick={() => { setIsDuplicatesModalOpen(true); setIsMoreOpen(false); }}
@@ -909,8 +909,8 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         </div>
       )}
 
-      {/* Pipeline Quick-Insights & Channel Capsule Ribbon (Desktop) */}
-      <div className="hidden sm:flex items-center justify-between gap-3 px-4 sm:px-5 py-1.5 flex-shrink-0">
+      {/* Pipeline Quick-Insights & Channel Capsule Ribbon (All screens, swipeable on phone) */}
+      <div className="flex items-center justify-between gap-2.5 px-3 sm:px-5 py-1.5 flex-shrink-0">
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
           {(
             [
@@ -1016,10 +1016,93 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         </div>
       )}
 
-      {/* MAIN CONTENT: Table OR Kanban */}
+      {/* MAIN CONTENT: Table (Mobile Cards + Desktop Table) OR Kanban */}
       {viewMode === 'table' ? (
-        <div className="flex-1 overflow-auto px-4 sm:px-5 pb-4 pt-2">
-          <div className="bg-surface border border-line rounded-[26px] overflow-hidden shadow-card">
+        <div className="flex-1 overflow-auto px-3 sm:px-5 pb-4 pt-2">
+          {/* Mobile Native Touch Deal List (< md) — Zero clipped columns! */}
+          <div className="md:hidden space-y-2.5">
+            {sortedTableDeals.length === 0 ? (
+              <div className="bg-surface border border-line rounded-[24px] py-14 text-center text-ink-muted text-xs shadow-card">
+                Немає угод за обраними критеріями
+              </div>
+            ) : (
+              sortedTableDeals.map(deal => {
+                const stage = stagesList.find(s => s.id === deal.stageId);
+                const activeTasks = (deal.tasks || []).filter(t => !t.isCompleted && !isTaskDeleted(t));
+                const hasOverdue = activeTasks.some(t => new Date(t.dueDate).getTime() < Date.now());
+                const phone = (deal.contact?.phone || deal.contact?.whatsapp || '').replace(/\D/g, '');
+                const ch = detectDealChannel(deal);
+                const contactSeed = deal.company?.name || deal.contact?.name || deal.title;
+                const tone = getAvatarTone(contactSeed);
+                const initials = getContactInitials(contactSeed);
+                return (
+                  <div
+                    key={deal.id}
+                    onClick={() => onOpenDeal(deal.id)}
+                    className="crm-card-luxury p-3.5 space-y-2.5 cursor-pointer"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                        <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ring-1 ${tone.bg} ${tone.text} ${tone.ring}`}>
+                          {initials || <Phone className="w-3.5 h-3.5" />}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[13px] font-semibold text-ink leading-snug line-clamp-2">{cleanLabel(deal.title)}</div>
+                          <div className="text-[11.5px] text-ink-muted truncate mt-0.5">
+                            {deal.contact?.name || deal.company?.name || (phone ? `+${phone}` : 'Без контакту')}
+                          </div>
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full font-mono text-xs font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 flex-shrink-0">
+                        {formatCurrency(deal.budget || 0)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-line/70" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-subtle border border-line text-[11px] font-medium text-ink truncate max-w-[140px]">
+                          <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: stage?.color || 'var(--accent)' }} />
+                          <span className="truncate">{cleanLabel(stage?.name || 'Етап')}</span>
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold flex-shrink-0 ${
+                          hasOverdue
+                            ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
+                            : activeTasks.length === 0
+                            ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300'
+                            : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        }`}>
+                          {hasOverdue ? 'Прострочено' : activeTasks.length === 0 ? 'Без задачі' : `${activeTasks.length} зад.`}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1 flex-shrink-0">
+                        {phone && (
+                          <a
+                            href={`tel:+${phone}`}
+                            className="w-9 h-9 rounded-full bg-subtle hover:bg-hover text-ink flex items-center justify-center transition active:scale-95"
+                            title="Зателефонувати"
+                          >
+                            <Phone className="w-4 h-4" />
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => (onExpandDeal ? onExpandDeal(deal.id) : onOpenDeal(deal.id))}
+                          className="w-9 h-9 rounded-full bg-subtle hover:bg-hover text-ink flex items-center justify-center transition active:scale-95"
+                          title={`Відкрити (${ch.shortLabel})`}
+                        >
+                          <Maximize2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop & Tablet Data Grid Table (md+) */}
+          <div className="hidden md:block bg-surface border border-line rounded-[26px] overflow-hidden shadow-card">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead className="sticky top-0 z-10 bg-subtle border-b border-line text-[11px] font-medium text-ink-muted">

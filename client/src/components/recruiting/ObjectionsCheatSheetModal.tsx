@@ -101,29 +101,27 @@ export const ObjectionsCheatSheetModal: React.FC<ObjectionsCheatSheetModalProps>
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-black/45 dark:bg-black/75 backdrop-blur-md flex items-center justify-center p-0 sm:p-4 font-sans crm-backdrop-enter"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="relative bg-surface border border-line rounded-3xl w-full max-w-4xl h-[85vh] flex flex-col shadow-popover backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative bg-surface border-0 sm:border border-line rounded-none sm:rounded-[28px] w-full max-w-4xl h-[100dvh] sm:h-[85dvh] flex flex-col shadow-popover overflow-hidden crm-modal-shell"
       >
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/50 to-transparent pointer-events-none" />
-        
         {/* Header */}
-        <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-subtle flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-400/30 shadow-[0_0_20px_-4px_rgba(99,102,241,0.3)]">
-              <Sparkles className="w-5 h-5" />
+        <div className="min-h-[60px] pt-safe sm:pt-0 px-4 sm:px-6 py-3 border-b border-line flex items-center justify-between gap-2 bg-surface flex-shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand-soft text-brand flex items-center justify-center border border-line flex-shrink-0">
+              <Sparkles className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
-                <span>База знань: Робота із запереченнями клієнтів</span>
-                <span className="text-[10px] font-mono bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-400/25 font-bold px-2 py-0.5 rounded-full">Скрипти продажів</span>
+            <div className="min-w-0">
+              <h2 className="font-display text-sm sm:text-base font-bold text-ink flex items-center gap-2 truncate">
+                <span className="truncate">Скрипти та заперечення B2B</span>
+                <span className="hidden sm:inline text-[10px] font-mono bg-brand-soft text-brand border border-line font-bold px-2 py-0.5 rounded-full">Скрипти продажів</span>
               </h2>
-              <p className="text-xs text-ink-muted">
-                Готові вивірені відповіді на 8 головних заперечень роботодавців
+              <p className="text-[11px] sm:text-xs text-ink-muted truncate">
+                Готові відповіді та живий ШІ-аналізатор
               </p>
             </div>
           </div>
@@ -135,43 +133,45 @@ export const ObjectionsCheatSheetModal: React.FC<ObjectionsCheatSheetModalProps>
             aria-label="Закрити"
             data-testid="close-modal"
             data-modal-close="objections"
-            className="p-2 text-ink-muted hover:text-ink rounded-xl transition hover:bg-subtle"
+            className="w-10 h-10 flex items-center justify-center text-ink-muted hover:text-ink rounded-full transition hover:bg-subtle flex-shrink-0 active:scale-95"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Switcher */}
-        <div className="px-6 py-2.5 bg-surface border-b border-line flex items-center gap-2">
+        <div className="px-4 sm:px-6 py-2.5 bg-surface border-b border-line flex items-center gap-2 overflow-x-auto scrollbar-none flex-shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab('static')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+            style={activeTab === 'static' ? { background: 'var(--pill-active-bg)', color: 'var(--pill-active-fg)' } : undefined}
+            className={`px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap ${
               activeTab === 'static'
-                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                : 'text-ink-muted hover:text-ink hover:bg-subtle'
+                ? 'shadow-xs'
+                : 'text-ink-2 hover:text-ink hover:bg-subtle'
             }`}
           >
             <HelpCircle className="w-3.5 h-3.5" />
-            <span>📚 Готові скрипти (8 заперечень)</span>
+            <span>Готові скрипти (8)</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('ai')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+            style={activeTab === 'ai' ? { background: 'var(--pill-active-bg)', color: 'var(--pill-active-fg)' } : undefined}
+            className={`px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap ${
               activeTab === 'ai'
-                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/30'
-                : 'text-ink-muted hover:text-purple-300 hover:bg-subtle'
+                ? 'shadow-xs'
+                : 'text-ink-2 hover:text-ink hover:bg-subtle'
             }`}
           >
-            <Bot className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-            <span>✨ Живий ШІ-помічник (Gemini AI)</span>
+            <Bot className="w-3.5 h-3.5" />
+            <span>Живий ШІ-помічник (Gemini AI)</span>
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 p-6 overflow-y-auto space-y-4">
+        <div className="flex-1 p-4 sm:p-6 pb-safe sm:pb-6 overflow-y-auto overscroll-contain space-y-4">
           {activeTab === 'ai' ? (
             <div className="space-y-5 max-w-2xl mx-auto py-2">
               <div className="bg-surface border border-purple-500/30 rounded-2xl p-5 space-y-4">

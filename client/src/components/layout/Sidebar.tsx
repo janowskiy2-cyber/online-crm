@@ -125,7 +125,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navigate = useNavigate();
 
   const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
-    try { return localStorage.getItem('crm_sidebar_collapsed') === 'true'; } catch { return false; }
+    try {
+      const saved = localStorage.getItem('crm_sidebar_collapsed');
+      if (saved === 'true' || saved === 'false') return saved === 'true';
+    } catch {}
+    // Tablet portrait (768px-1023px): default to sleek compact icon rail for maximum canvas room
+    if (typeof window !== 'undefined' && window.innerWidth >= 768 && window.innerWidth < 1024) {
+      return true;
+    }
+    return false;
   });
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -302,16 +310,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {isMobileOpen && (
         <div
           onClick={onCloseMobile}
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[4px] md:hidden crm-backdrop-enter"
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[5px] md:hidden crm-backdrop-enter"
         />
       )}
 
       <aside
         className={`
-          fixed md:static inset-y-0 left-0 z-40
-          ${isCollapsed ? 'md:w-[66px]' : 'md:w-[272px]'} w-[272px]
-          rounded-r-[26px] md:rounded-[24px]
-          bitrix-glass-sidebar flex flex-col justify-between flex-shrink-0 select-none font-sans
+          fixed md:static inset-y-0 left-0 z-50 md:z-30
+          ${isCollapsed ? 'md:w-[66px]' : 'md:w-[272px]'} w-[286px] max-w-[85vw]
+          rounded-r-[28px] md:rounded-[24px]
+          bitrix-glass-sidebar flex flex-col justify-between flex-shrink-0 select-none font-sans pb-safe md:pb-0
           transform transition-all duration-300 ease-spring
           ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
         `}
@@ -349,7 +357,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </button>
 
               {isWorkspaceMenuOpen && (
-                <div className="absolute left-0 top-12 w-64 bg-surface border border-line rounded-[22px] shadow-popover p-2 z-50 crm-popover-enter">
+                <div className="absolute left-0 right-0 md:right-auto top-12 md:w-64 bg-surface border border-line rounded-[22px] shadow-popover p-2 z-50 crm-popover-enter">
                   <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                     Робочі простори
                   </div>
@@ -383,9 +391,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="flex items-center gap-1 flex-shrink-0">
                 <button
                   type="button"
-                  onClick={openCreateDeal}
+                  onClick={() => { openCreateDeal(); onCloseMobile?.(); }}
                   title="Нова угода (Alt+N)"
-                  className="w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95"
+                  className="w-8 h-8 md:w-7 md:h-7 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95"
                   style={{
                     background: 'var(--sidebar-surface)',
                     color: 'var(--sidebar-text)',
@@ -437,7 +445,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className={`${isCollapsed ? 'px-2' : 'px-3'} pb-3 pt-0.5`}>
             <button
               type="button"
-              onClick={openCommandPalette}
+              onClick={() => { openCommandPalette(); onCloseMobile?.(); }}
               title="Швидкий пошук та команди (Ctrl+K)"
               className={`w-full h-9 rounded-full flex items-center ${
                 isCollapsed ? 'md:justify-center px-0' : 'justify-between px-3.5'
@@ -520,48 +528,48 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Bottom Architectural Utility Rail + 4-Theme Luxury Switcher */}
-        <div className="p-2.5 space-y-2 flex-shrink-0" style={{ borderTop: '1px solid var(--sidebar-border)' }}>
+        <div className="relative p-2.5 space-y-2 flex-shrink-0" style={{ borderTop: '1px solid var(--sidebar-border)' }}>
           {/* Quick Utility Row */}
-          <div className={`flex items-center ${isCollapsed ? 'flex-col gap-1' : 'justify-between px-0.5'}`}>
+          <div className={`flex items-center ${isCollapsed ? 'md:flex-col gap-1' : 'justify-between px-0.5'}`}>
             <button
               type="button"
-              onClick={openCalculator}
+              onClick={() => { openCalculator(); onCloseMobile?.(); }}
               title="Калькулятор найму"
               aria-label="Калькулятор"
-              className="w-7 h-7 rounded-full flex items-center justify-center transition hover:bg-[var(--sidebar-hover)] active:scale-95"
+              className="w-9 h-9 md:w-7 md:h-7 rounded-full flex items-center justify-center transition hover:bg-[var(--sidebar-hover)] active:scale-95"
               style={{ color: 'var(--sidebar-text-2)' }}
             >
-              <Calculator className="w-3.5 h-3.5" strokeWidth={1.65} />
+              <Calculator className="w-4 h-4 md:w-3.5 md:h-3.5" strokeWidth={1.65} />
             </button>
             <button
               type="button"
-              onClick={openObjections}
+              onClick={() => { openObjections(); onCloseMobile?.(); }}
               title="Скрипти та заперечення"
               aria-label="Скрипти"
-              className="w-7 h-7 rounded-full flex items-center justify-center transition hover:bg-[var(--sidebar-hover)] active:scale-95"
+              className="w-9 h-9 md:w-7 md:h-7 rounded-full flex items-center justify-center transition hover:bg-[var(--sidebar-hover)] active:scale-95"
               style={{ color: 'var(--sidebar-text-2)' }}
             >
-              <BookOpen className="w-3.5 h-3.5" strokeWidth={1.65} />
+              <BookOpen className="w-4 h-4 md:w-3.5 md:h-3.5" strokeWidth={1.65} />
             </button>
             <button
               type="button"
-              onClick={() => openQRModal()}
+              onClick={() => { openQRModal(); onCloseMobile?.(); }}
               title="Шлюз WhatsApp / Telegram"
               aria-label="Шлюз"
-              className="w-7 h-7 rounded-full flex items-center justify-center transition hover:bg-[var(--sidebar-hover)] active:scale-95"
+              className="w-9 h-9 md:w-7 md:h-7 rounded-full flex items-center justify-center transition hover:bg-[var(--sidebar-hover)] active:scale-95"
               style={{ color: 'var(--sidebar-text-2)' }}
             >
-              <QrCode className="w-3.5 h-3.5" strokeWidth={1.65} />
+              <QrCode className="w-4 h-4 md:w-3.5 md:h-3.5" strokeWidth={1.65} />
             </button>
             <button
               type="button"
-              onClick={openTeamDrawer}
+              onClick={() => { openTeamDrawer(); onCloseMobile?.(); }}
               title="Команда онлайн та швидкий виклик"
               aria-label="Команда"
-              className="w-7 h-7 rounded-full flex items-center justify-center transition hover:bg-[var(--sidebar-hover)] active:scale-95"
+              className="w-9 h-9 md:w-7 md:h-7 rounded-full flex items-center justify-center transition hover:bg-[var(--sidebar-hover)] active:scale-95"
               style={{ color: 'var(--sidebar-text-2)' }}
             >
-              <Users className="w-3.5 h-3.5" strokeWidth={1.65} />
+              <Users className="w-4 h-4 md:w-3.5 md:h-3.5" strokeWidth={1.65} />
             </button>
             <div className="relative">
               <button
@@ -569,11 +577,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => setIsNotificationsOpen(prev => !prev)}
                 title="Сповіщення"
                 aria-label="Сповіщення"
-                className="w-7 h-7 rounded-full flex items-center justify-center transition relative hover:bg-[var(--sidebar-hover)] active:scale-95"
+                className="w-9 h-9 md:w-7 md:h-7 rounded-full flex items-center justify-center transition relative hover:bg-[var(--sidebar-hover)] active:scale-95"
                 style={{ color: 'var(--sidebar-text-2)' }}
               >
-                <Bell className="w-3.5 h-3.5" strokeWidth={1.65} />
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
+                <Bell className="w-4 h-4 md:w-3.5 md:h-3.5" strokeWidth={1.65} />
+                <span className="absolute top-2 right-2 md:top-1.5 md:right-1.5 w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
               </button>
               <NotificationsPopover
                 isOpen={isNotificationsOpen}
@@ -582,24 +590,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
               />
             </div>
 
-            {/* 4-Theme Luxury Palette Studio Popover */}
-            <div className="relative" ref={paletteRef}>
+            {/* 4-Theme Luxury Palette Studio Popover (anchored cleanly inside drawer width on mobile!) */}
+            <div ref={paletteRef}>
               <button
                 type="button"
                 onClick={() => setIsPaletteMenuOpen(prev => !prev)}
                 title="Палітра стилю (4 теми)"
                 aria-label="Палітра стилю"
-                className="w-7 h-7 rounded-full flex items-center justify-center transition hover:bg-[var(--sidebar-hover)] active:scale-95"
+                className="w-9 h-9 md:w-7 md:h-7 rounded-full flex items-center justify-center transition hover:bg-[var(--sidebar-hover)] active:scale-95"
                 style={{
                   color: isPaletteMenuOpen ? 'var(--sidebar-active-text)' : 'var(--sidebar-text-2)',
                   background: isPaletteMenuOpen ? 'var(--sidebar-active-bg)' : 'transparent',
                 }}
               >
-                <Palette className="w-3.5 h-3.5" strokeWidth={1.7} />
+                <Palette className="w-4 h-4 md:w-3.5 md:h-3.5" strokeWidth={1.7} />
               </button>
 
               {isPaletteMenuOpen && (
-                <div className="absolute bottom-10 right-0 md:left-0 md:right-auto w-64 bg-surface border border-line rounded-[22px] shadow-popover p-2 z-50 crm-popover-enter">
+                <div className="absolute bottom-full mb-2 left-2 right-2 md:left-2.5 md:right-auto md:w-64 bg-surface border border-line rounded-[22px] shadow-popover p-2 z-50 crm-popover-enter">
                   <div className="px-2.5 py-1.5 flex items-center justify-between">
                     <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
                       Палітра стилю CRM
@@ -618,7 +626,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             setIsPaletteMenuOpen(false);
                             showToast(`Стиль «${p.name}» активовано`, 'info');
                           }}
-                          className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-2xl text-left transition-all duration-150 ${
+                          className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 md:py-2 rounded-2xl text-left transition-all duration-150 ${
                             active
                               ? 'bg-subtle text-ink font-semibold ring-1 ring-line-strong'
                               : 'text-ink-2 hover:bg-hover hover:text-ink'
@@ -652,10 +660,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={toggleTheme}
               title={isDark ? 'Денна преміум-тема' : 'Темна тема (Midnight Obsidian)'}
               aria-label="Перемкнути тему"
-              className="w-7 h-7 rounded-full flex items-center justify-center transition hover:bg-[var(--sidebar-hover)] active:scale-95"
+              className="w-9 h-9 md:w-7 md:h-7 rounded-full flex items-center justify-center transition hover:bg-[var(--sidebar-hover)] active:scale-95"
               style={{ color: 'var(--sidebar-text-2)' }}
             >
-              {isDark ? <Sun className="w-3.5 h-3.5" strokeWidth={1.65} /> : <Moon className="w-3.5 h-3.5" strokeWidth={1.65} />}
+              {isDark ? <Sun className="w-4 h-4 md:w-3.5 md:h-3.5" strokeWidth={1.65} /> : <Moon className="w-4 h-4 md:w-3.5 md:h-3.5" strokeWidth={1.65} />}
             </button>
           </div>
 
@@ -760,19 +768,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
 
             {isProfileMenuOpen && (
-              <div className="absolute bottom-13 left-0 w-64 bg-surface border border-line rounded-[22px] shadow-popover p-2 z-50 crm-popover-enter text-xs">
+              <div className="absolute bottom-14 left-0 right-0 md:right-auto md:w-64 bg-surface border border-line rounded-[22px] shadow-popover p-2 z-50 crm-popover-enter text-xs">
                 <button
                   type="button"
-                  onClick={() => { openAdminPanel(); setIsProfileMenuOpen(false); }}
-                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-ink hover:bg-hover transition font-medium"
+                  onClick={() => { openAdminPanel(); setIsProfileMenuOpen(false); onCloseMobile?.(); }}
+                  className="w-full flex items-center gap-2 px-2.5 py-2.5 md:py-2 rounded-xl text-ink hover:bg-hover transition font-medium"
                 >
                   <Lock className="w-3.5 h-3.5 text-ink-2" strokeWidth={1.65} />
                   <span>Панель адміністратора</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => { openUserSwitcher(); setIsProfileMenuOpen(false); }}
-                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-ink-2 hover:text-ink hover:bg-hover transition"
+                  onClick={() => { openUserSwitcher(); setIsProfileMenuOpen(false); onCloseMobile?.(); }}
+                  className="w-full flex items-center gap-2 px-2.5 py-2.5 md:py-2 rounded-xl text-ink-2 hover:text-ink hover:bg-hover transition"
                 >
                   <ShieldAlert className="w-3.5 h-3.5" strokeWidth={1.65} />
                   <span>Матриця прав (RBAC)</span>
@@ -781,15 +789,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   type="button"
                   onClick={() => avatarInputRef.current?.click()}
                   disabled={isUploadingAvatar}
-                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-ink-2 hover:text-ink hover:bg-hover transition"
+                  className="w-full flex items-center gap-2 px-2.5 py-2.5 md:py-2 rounded-xl text-ink-2 hover:text-ink hover:bg-hover transition"
                 >
                   {isUploadingAvatar ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" strokeWidth={1.65} />}
                   <span>Змінити аватар</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => { openShortcuts(); setIsProfileMenuOpen(false); }}
-                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-ink-2 hover:text-ink hover:bg-hover transition"
+                  onClick={() => { openShortcuts(); setIsProfileMenuOpen(false); onCloseMobile?.(); }}
+                  className="w-full flex items-center gap-2 px-2.5 py-2.5 md:py-2 rounded-xl text-ink-2 hover:text-ink hover:bg-hover transition"
                 >
                   <Keyboard className="w-3.5 h-3.5" strokeWidth={1.65} />
                   <span>Гарячі клавіші</span>

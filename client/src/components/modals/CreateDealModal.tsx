@@ -181,22 +181,21 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
   return (
     <div
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 font-sans animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-black/45 dark:bg-black/75 backdrop-blur-md flex items-center justify-center p-0 sm:p-4 font-sans crm-backdrop-enter"
     >
-      <div className="relative bg-surface backdrop-blur-2xl border border-line rounded-3xl w-full max-w-lg shadow-[0_32px_80px_-16px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden">
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 to-transparent pointer-events-none" />
+      <div className="relative bg-surface border-0 sm:border border-line rounded-none sm:rounded-[28px] w-full h-[100dvh] sm:h-auto sm:max-h-[92dvh] max-w-lg shadow-popover flex flex-col overflow-hidden crm-modal-shell">
         
         {/* Modal Header */}
-        <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-subtle">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-400/25 flex items-center justify-center">
+        <div className="min-h-[60px] pt-safe sm:pt-0 px-4 sm:px-6 py-3 border-b border-line flex items-center justify-between bg-surface flex-shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-brand-soft text-brand border border-line flex items-center justify-center flex-shrink-0">
               <Plus className="w-5 h-5" strokeWidth={2.2} />
             </div>
-            <div>
-              <h2 className="font-display text-base font-bold tracking-tight text-ink">
+            <div className="min-w-0">
+              <h2 className="font-display text-base font-bold tracking-tight text-ink truncate">
                 Нова угода
               </h2>
-              <p className="text-[11px] text-ink-muted font-normal">
+              <p className="text-[11px] text-ink-muted font-normal truncate">
                 Створення картки клієнта та замовлення
               </p>
             </div>
@@ -204,13 +203,13 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
           <button 
             type="button"
             onClick={onClose} 
-            className="p-2 text-ink-muted hover:text-ink hover:bg-hover rounded-xl transition"
+            className="w-10 h-10 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-hover rounded-full transition flex-shrink-0 active:scale-95"
             title="Закрити"
             aria-label="Закрити"
             data-testid="close-modal"
             data-modal-close="create-deal"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
@@ -221,7 +220,7 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[calc(88vh-8rem)] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="flex-1 p-4 sm:p-6 pb-safe sm:pb-6 space-y-4 overflow-y-auto overscroll-contain">
           
           {/* Main Deal Info Card */}
           <div className="p-4 rounded-2xl bg-white/60 dark:bg-subtle border border-slate-200/50 dark:border-line shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300 space-y-3.5">

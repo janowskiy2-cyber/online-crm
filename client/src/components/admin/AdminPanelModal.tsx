@@ -414,31 +414,31 @@ ${passwordLine}`;
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-black/45 dark:bg-black/75 backdrop-blur-md flex items-center justify-center p-0 sm:p-4 font-sans crm-backdrop-enter"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="relative bg-surface border border-line rounded-3xl w-full max-w-5xl h-[90vh] flex flex-col shadow-popover backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative bg-surface border-0 sm:border border-line rounded-none sm:rounded-[28px] w-full max-w-5xl h-[100dvh] sm:h-[90dvh] flex flex-col shadow-popover overflow-hidden crm-modal-shell"
       >
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-500 pointer-events-none" />
+        <div className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-amber-600/70 via-amber-400/60 to-emerald-600/60 pointer-events-none" />
         
         {/* Top Header */}
-        <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-surface flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-brand-soft text-brand flex items-center justify-center border border-line">
-              <ShieldAlert className="w-5 h-5" strokeWidth={1.85} />
+        <div className="min-h-[60px] pt-safe sm:pt-0 px-4 sm:px-6 py-3 border-b border-line flex items-center justify-between gap-2 bg-surface flex-shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand-soft text-brand flex items-center justify-center border border-line flex-shrink-0">
+              <ShieldAlert className="w-4.5 h-4.5 sm:w-5 sm:h-5" strokeWidth={1.85} />
             </div>
-            <div>
-              <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
-                <span>Панель Адміністратора</span>
-                <span className="text-[10px] bg-brand-soft text-brand font-bold px-2.5 py-0.5 rounded-full border border-line font-mono">
+            <div className="min-w-0">
+              <h2 className="font-display text-sm sm:text-base font-bold text-ink flex items-center gap-2 truncate">
+                <span className="truncate">Панель Адміністратора</span>
+                <span className="hidden sm:inline text-[10px] bg-brand-soft text-brand font-bold px-2.5 py-0.5 rounded-full border border-line font-mono">
                   MASTER ADMIN
                 </span>
               </h2>
-              <p className="text-xs text-ink-muted">
-                Співробітники, права доступу RBAC, розподіл лідів та ключі ШІ-агентів
+              <p className="text-[11px] sm:text-xs text-ink-muted truncate">
+                Співробітники, RBAC та ключі ШІ-агентів
               </p>
             </div>
           </div>
@@ -449,7 +449,7 @@ ${passwordLine}`;
             aria-label="Закрити"
             data-testid="close-modal"
             data-modal-close="admin-panel"
-            className="p-2 text-ink-muted hover:text-ink rounded-xl transition hover:bg-subtle"
+            className="w-10 h-10 flex items-center justify-center text-ink-muted hover:text-ink rounded-full transition hover:bg-subtle flex-shrink-0 active:scale-95"
           >
             <X className="w-5 h-5" />
           </button>
@@ -457,40 +457,40 @@ ${passwordLine}`;
 
         {/* Navigation Tabs (Only when authorized) */}
         {isAdminAuthorized && (
-          <div className="bg-surface border-b border-line px-6 py-2.5 flex items-center justify-between flex-shrink-0">
-            <div className="flex items-center gap-1 bg-tray border border-line p-1 rounded-full">
+          <div className="bg-surface border-b border-line px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 flex-shrink-0 overflow-x-auto scrollbar-none">
+            <div className="flex items-center gap-1 bg-tray border border-line p-1 rounded-full flex-shrink-0">
               <button
                 type="button"
                 onClick={() => setAdminSection('users')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                className={`flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap ${
                   adminSection === 'users'
                     ? 'bg-surface text-ink shadow-xs'
                     : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 <Users className="w-3.5 h-3.5" strokeWidth={1.75} />
-                <span>Співробітники та доступи ({userList.length})</span>
+                <span>Співробітники ({userList.length})</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setAdminSection('api_keys')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                className={`flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap ${
                   adminSection === 'api_keys'
                     ? 'bg-surface text-ink shadow-xs'
                     : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 <Bot className="w-3.5 h-3.5" strokeWidth={1.75} />
-                <span>AI-Агенти та API-Ключі</span>
-                <span className="text-[10px] bg-subtle border border-line text-ink-2 px-1.5 py-0.5 rounded-full font-mono uppercase">
+                <span>AI-Агенти та API</span>
+                <span className="hidden sm:inline text-[10px] bg-subtle border border-line text-ink-2 px-1.5 py-0.5 rounded-full font-mono uppercase">
                   Full API
                 </span>
               </button>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-ink-muted">
-              <span className="flex items-center gap-1.5 px-2.5 py-1 bg-subtle border border-line rounded-md text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
+            <div className="hidden md:flex items-center gap-2 text-xs text-ink-muted">
+              <span className="flex items-center gap-1.5 px-2.5 py-1 bg-subtle border border-line rounded-full text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 <span>REST API v1 · Active</span>
               </span>
@@ -541,11 +541,11 @@ ${passwordLine}`;
             </div>
           </div>
         ) : adminSection === 'users' ? (
-          /* Main Admin Panel Dashboard */
-          <div className="flex-1 grid grid-cols-12 overflow-hidden bg-surface">
+          /* Main Admin Panel Dashboard (Stacks cleanly on phone & portrait tablet, 2-col on lg+) */
+          <div className="flex-1 flex flex-col lg:grid lg:grid-cols-12 overflow-y-auto lg:overflow-hidden overscroll-contain bg-surface pb-safe lg:pb-0">
             
-            {/* Left: User List & Distribution Settings (6 Cols) */}
-            <div className="col-span-6 border-r border-line p-5 flex flex-col justify-between overflow-hidden">
+            {/* Left: User List & Distribution Settings */}
+            <div className="lg:col-span-6 border-b lg:border-b-0 lg:border-r border-line p-4 sm:p-5 flex flex-col justify-between lg:overflow-hidden">
               <div className="space-y-4 flex-1 flex flex-col overflow-hidden">
                 
                 {successNotice && (
@@ -818,8 +818,8 @@ ${passwordLine}`;
               </div>
             </div>
 
-            {/* Right: Create / Edit Form (6 Cols) */}
-            <div className="col-span-6 p-6 overflow-y-auto bg-surface">
+            {/* Right: Create / Edit Form */}
+            <div className="lg:col-span-6 p-4 sm:p-6 lg:overflow-y-auto bg-surface">
               <div className="space-y-4">
                 <div className="border-b border-line pb-3 flex items-center justify-between">
                   <h3 className="font-bold text-sm text-ink">

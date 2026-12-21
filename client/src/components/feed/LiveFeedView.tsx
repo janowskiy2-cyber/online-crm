@@ -178,29 +178,29 @@ export const LiveFeedView: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden font-sans">
-      <header className="px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-3 flex-shrink-0">
+      <header className="px-3 sm:px-6 pt-3 sm:pt-4 pb-2 flex items-center justify-between gap-3 flex-shrink-0">
         <div className="flex items-center gap-2.5">
-          <h1 className="font-display text-sm font-bold text-ink tracking-tight">Стрічка команди</h1>
-          <span className="font-mono text-xs text-ink-muted px-2 py-0.5 rounded-full bg-surface border border-line">{posts.length} подій</span>
+          <h1 className="hidden md:block font-display text-sm font-bold text-ink tracking-tight">Стрічка команди</h1>
+          <span className="font-mono text-xs text-ink-muted px-2.5 py-0.5 rounded-full bg-surface border border-line">{posts.length} подій</span>
         </div>
 
-        <div className="relative w-52 hidden sm:block">
-          <Search className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" strokeWidth={1.7} />
+        <div className="relative flex-1 sm:flex-initial sm:w-52 max-w-[220px]">
+          <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.7} />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Пошук у стрічці..."
-            className="crm-input h-8 pl-8 text-xs"
+            className="crm-input h-9 rounded-full pl-8.5 pl-8 text-xs"
           />
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+      <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-3 sm:py-4">
         <div className="max-w-3xl mx-auto space-y-4">
           {/* Publisher Card */}
-          <div className="bg-surface border border-line rounded-xl overflow-hidden shadow-xs">
-            <div className="flex items-center gap-1 px-3 pt-2 border-b border-line overflow-x-auto text-xs">
+          <div className="bg-surface border border-line rounded-[24px] overflow-hidden shadow-card">
+            <div className="flex items-center gap-1 px-3 pt-2.5 border-b border-line overflow-x-auto scrollbar-none text-xs">
               {[
                 { id: 'message' as const, label: 'Повідомлення', icon: MessageSquare },
                 { id: 'task' as const, label: 'Завдання', icon: CheckSquare },

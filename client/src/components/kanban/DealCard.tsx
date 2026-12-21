@@ -472,8 +472,8 @@ export const DealCard: React.FC<DealCardProps> = ({
         </button>
 
         <div className="flex items-center gap-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-          {/* Hover-only 1-click actions (WhatsApp, TG, Call, Stage Move) — zero width at rest so task dates never clip */}
-          <div className="hidden group-hover:flex group-focus-within:flex items-center gap-0.5 transition-opacity">
+          {/* Always visible on touch/mobile (<md) with thumb targets; clean hover-only on desktop */}
+          <div className="flex md:hidden md:group-hover:flex md:group-focus-within:flex items-center gap-1 md:gap-0.5 transition-opacity">
             {primaryPhone && (
               <>
                 <a
@@ -481,25 +481,25 @@ export const DealCard: React.FC<DealCardProps> = ({
                   target="_blank"
                   rel="noreferrer"
                   title="WhatsApp"
-                  className="w-6 h-6 rounded-md text-ink-muted hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-hover flex items-center justify-center transition"
+                  className="w-8 h-8 md:w-6 md:h-6 rounded-full md:rounded-md bg-subtle md:bg-transparent text-emerald-700 dark:text-emerald-400 md:text-ink-muted hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-hover flex items-center justify-center transition active:scale-95"
                 >
-                  <MessageSquare className="w-3 h-3" strokeWidth={1.75} />
+                  <MessageSquare className="w-3.5 h-3.5 md:w-3 md:h-3" strokeWidth={1.85} />
                 </a>
                 <a
                   href={tgUser ? `https://t.me/${tgUser}` : `tg://resolve?phone=${primaryPhone}`}
                   target="_blank"
                   rel="noreferrer"
                   title="Telegram"
-                  className="px-1 h-6 rounded-md text-[10px] font-semibold text-ink-muted hover:text-sky-600 dark:hover:text-sky-400 hover:bg-hover flex items-center justify-center transition"
+                  className="hidden sm:flex px-1 h-6 rounded-md text-[10px] font-semibold text-ink-muted hover:text-sky-600 dark:hover:text-sky-400 hover:bg-hover items-center justify-center transition"
                 >
                   TG
                 </a>
                 <a
                   href={`tel:+${primaryPhone}`}
                   title="Зателефонувати"
-                  className="w-6 h-6 rounded-md text-ink-muted hover:text-blue-600 dark:hover:text-blue-400 hover:bg-hover flex items-center justify-center transition"
+                  className="w-8 h-8 md:w-6 md:h-6 rounded-full md:rounded-md bg-subtle md:bg-transparent text-ink md:text-ink-muted hover:text-blue-600 dark:hover:text-blue-400 hover:bg-hover flex items-center justify-center transition active:scale-95"
                 >
-                  <Phone className="w-3 h-3" strokeWidth={1.75} />
+                  <Phone className="w-3.5 h-3.5 md:w-3 md:h-3" strokeWidth={1.85} />
                 </a>
               </>
             )}
@@ -510,12 +510,12 @@ export const DealCard: React.FC<DealCardProps> = ({
                   type="button"
                   onClick={() => setIsStagePickerOpen(prev => !prev)}
                   title="Змінити етап"
-                  className="w-6 h-6 rounded-md text-ink-muted hover:text-ink hover:bg-hover flex items-center justify-center transition"
+                  className="w-8 h-8 md:w-6 md:h-6 rounded-full md:rounded-md bg-subtle md:bg-transparent text-ink md:text-ink-muted hover:text-ink hover:bg-hover flex items-center justify-center transition active:scale-95"
                 >
-                  <ArrowRightLeft className="w-3 h-3" strokeWidth={1.75} />
+                  <ArrowRightLeft className="w-3.5 h-3.5 md:w-3 md:h-3" strokeWidth={1.85} />
                 </button>
                 {isStagePickerOpen && (
-                  <div className="absolute bottom-7 right-0 z-50 w-48 bg-surface border border-line rounded-xl shadow-popover p-1 space-y-0.5 animate-in fade-in zoom-in-95 duration-100">
+                  <div className="absolute bottom-10 md:bottom-7 right-0 z-50 w-56 md:w-48 bg-surface border border-line rounded-2xl shadow-popover p-1.5 space-y-0.5 crm-popover-enter">
                     <div className="px-2 py-1 text-[10px] font-medium text-ink-muted">Перемістити на етап</div>
                     {stages.map(stg => {
                       const isCurrent = stg.id === deal.stageId;

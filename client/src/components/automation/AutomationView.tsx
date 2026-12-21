@@ -81,14 +81,14 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ pipelines }) => 
 
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden font-sans">
-      <header className="px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-3 flex-shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
-          <h1 className="font-display text-sm font-bold text-ink tracking-tight">Автоворонка</h1>
+      <header className="px-3 sm:px-6 pt-3 sm:pt-4 pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 flex-shrink-0">
+        <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto">
+          <h1 className="hidden md:block font-display text-sm font-bold text-ink tracking-tight flex-shrink-0">Автоворонка</h1>
           <select
             value={selectedPipelineId}
             onChange={(e) => setSelectedPipelineId(e.target.value)}
             aria-label="Обрати воронку"
-            className="crm-input h-9 rounded-full w-auto text-xs px-4"
+            className="crm-input h-10 sm:h-9 rounded-full w-full sm:w-auto sm:max-w-[300px] text-xs px-4 truncate"
           >
             {pipelines.map(p => (
               <option key={p.id} value={p.id}>
@@ -98,7 +98,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ pipelines }) => 
           </select>
         </div>
 
-        <button type="button" onClick={() => setIsCreating(true)} className="crm-btn-primary h-9">
+        <button type="button" onClick={() => setIsCreating(true)} className="crm-btn-primary h-10 sm:h-9 w-full sm:w-auto flex-shrink-0">
           <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
           <span>Створити автодію</span>
         </button>

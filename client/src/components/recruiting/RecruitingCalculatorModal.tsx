@@ -65,29 +65,29 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-black/45 dark:bg-black/75 backdrop-blur-md flex items-center justify-center p-0 sm:p-4 font-sans crm-backdrop-enter"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="relative bg-surface border border-line rounded-3xl w-full max-w-3xl shadow-popover backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative bg-surface border-0 sm:border border-line rounded-none sm:rounded-[28px] w-full h-[100dvh] sm:h-auto sm:max-h-[90dvh] max-w-3xl shadow-popover flex flex-col overflow-hidden crm-modal-shell"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent pointer-events-none" />
         
-        {/* Header */}
-        <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-subtle">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-400/30 shadow-[0_0_20px_-4px_rgba(245,158,11,0.3)]">
-              <Calculator className="w-5 h-5" />
+        {/* Sticky Header (Always visible & tappable on smartphone!) */}
+        <div className="min-h-[60px] pt-safe sm:pt-0 px-4 sm:px-6 py-3 border-b border-line flex items-center justify-between gap-3 bg-surface flex-shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand-soft text-brand flex items-center justify-center border border-line flex-shrink-0">
+              <Calculator className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
-                <span>Калькулятор міжнародного найму персоналу</span>
-                <span className="text-[10px] font-mono bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-400/25 font-bold px-2 py-0.5 rounded-full">Тарифна сітка</span>
+            <div className="min-w-0">
+              <h2 className="font-display text-sm sm:text-base font-bold text-ink flex items-center gap-2 truncate">
+                <span className="truncate">Калькулятор найму персоналу</span>
+                <span className="hidden sm:inline text-[10px] font-mono bg-brand-soft text-brand border border-line font-bold px-2 py-0.5 rounded-full">Тарифна сітка</span>
               </h2>
-              <p className="text-xs text-ink-muted">
-                Розрахунок вартості залучення робітників з Азії, Африки та Центральної Азії
+              <p className="text-[11px] sm:text-xs text-ink-muted truncate">
+                Розрахунок вартості залучення робітників
               </p>
             </div>
           </div>
@@ -99,13 +99,13 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
             aria-label="Закрити"
             data-testid="close-modal"
             data-modal-close="calculator"
-            className="p-2 text-ink-muted hover:text-ink rounded-xl transition hover:bg-hover"
+            className="w-10 h-10 flex items-center justify-center text-ink-muted hover:text-ink rounded-full transition hover:bg-hover flex-shrink-0 active:scale-95"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 grid grid-cols-1 md:grid-cols-12 gap-6 text-xs">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 pb-safe sm:pb-6 grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 text-xs">
           {/* Left Inputs (6 cols) */}
           <div className="md:col-span-6 space-y-4">
             {/* Profile Selection */}

@@ -46,7 +46,9 @@ export const CandidatesView: React.FC = () => {
   const { candidateId } = useParams<{ candidateId?: string }>();
   const [candidates, setCandidates] = useState<Contact[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
-  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
+  const [viewMode, setViewMode] = useState<'table' | 'cards'>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 768 ? 'cards' : 'table'
+  );
   const [search, setSearch] = useState('');
   const [filterEmployerId, setFilterEmployerId] = useState('all');
   const [filterCountry, setFilterCountry] = useState('all');
@@ -290,25 +292,25 @@ export const CandidatesView: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden font-sans">
       {/* Sculpted Open View Header */}
-      <header className="px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-2 flex-shrink-0">
+      <header className="px-3 sm:px-6 pt-3 sm:pt-4 pb-2 flex items-center justify-between gap-2 flex-shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <h1 className="font-display text-sm font-bold text-ink tracking-tight">Кандидати</h1>
-          <div className="hidden lg:flex items-center gap-2 text-xs text-ink-muted font-mono tabular-nums">
+          <h1 className="hidden md:block font-display text-sm font-bold text-ink tracking-tight">Кандидати</h1>
+          <div className="flex items-center gap-2 text-xs text-ink-muted font-mono tabular-nums">
             <span>{candidates.length} анкет</span>
-            <span className="text-line-strong">·</span>
-            <span>Закріплено: {assignedCount}</span>
-            <span className="text-line-strong">·</span>
-            <span>Резерв: {reserveCount}</span>
+            <span className="hidden sm:inline text-line-strong">·</span>
+            <span className="hidden sm:inline">Закріплено: {assignedCount}</span>
+            <span className="hidden lg:inline text-line-strong">·</span>
+            <span className="hidden lg:inline">Резерв: {reserveCount}</span>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5 flex-shrink-0">
-          <div className="hidden sm:flex items-center p-1 bg-tray border border-line rounded-full h-9">
+          <div className="flex items-center p-1 bg-tray border border-line rounded-full h-9">
             <button
               type="button"
               onClick={() => setViewMode('table')}
               title="Таблиця"
-              className={`h-full w-7 rounded-full flex items-center justify-center transition ${
+              className={`h-full w-8 sm:w-7 rounded-full flex items-center justify-center transition ${
                 viewMode === 'table' ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -318,7 +320,7 @@ export const CandidatesView: React.FC = () => {
               type="button"
               onClick={() => setViewMode('cards')}
               title="Картки"
-              className={`h-full w-7 rounded-full flex items-center justify-center transition ${
+              className={`h-full w-8 sm:w-7 rounded-full flex items-center justify-center transition ${
                 viewMode === 'cards' ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -326,11 +328,11 @@ export const CandidatesView: React.FC = () => {
             </button>
           </div>
 
-          <button type="button" onClick={handleExportCsv} className="crm-btn-secondary h-9" title="Експорт CSV">
+          <button type="button" onClick={handleExportCsv} className="hidden sm:inline-flex crm-btn-secondary h-9" title="Експорт CSV">
             <Download className="w-3.5 h-3.5" strokeWidth={1.7} />
             <span className="hidden xl:inline">CSV</span>
           </button>
-          <button type="button" onClick={() => setIsImportModalOpen(true)} className="crm-btn-secondary h-9" title="Імпорт CSV">
+          <button type="button" onClick={() => setIsImportModalOpen(true)} className="hidden sm:inline-flex crm-btn-secondary h-9" title="Імпорт CSV">
             <Upload className="w-3.5 h-3.5" strokeWidth={1.7} />
             <span className="hidden xl:inline">Імпорт</span>
           </button>
@@ -340,33 +342,33 @@ export const CandidatesView: React.FC = () => {
               setResumeTab('batch');
               setIsResumeModalOpen(true);
             }}
-            className="crm-btn-secondary h-8"
+            className="crm-btn-secondary h-9"
             title="Масовий або одиночний AI-парсинг резюме (PDF / DOCX)"
           >
-            <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" strokeWidth={1.75} />
+            <Sparkles className="w-3.5 h-3.5 text-brand" strokeWidth={1.8} />
             <span className="hidden md:inline">Імпорт PDF (AI)</span>
           </button>
-          <button type="button" onClick={() => setIsCreateOpen(true)} className="crm-btn-primary h-8">
+          <button type="button" onClick={() => setIsCreateOpen(true)} className="crm-btn-primary h-9">
             <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
             <span className="hidden sm:inline">Додати кандидата</span>
           </button>
         </div>
       </header>
 
-      {/* Compact Single-Row Filter Strip (Clean Monochrome, Zero Emojis) */}
-      <div className="px-4 py-2 bg-surface/60 border-b border-line flex flex-wrap items-center gap-2 flex-shrink-0">
-        <div className="relative flex-1 min-w-[180px] max-w-xs">
-          <Search className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.7} />
+      {/* Mobile-First 2-Column Filter Strip */}
+      <div className="px-3 sm:px-6 py-2 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 flex-shrink-0">
+        <div className="relative col-span-2 sm:flex-1 sm:min-w-[180px] sm:max-w-xs">
+          <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.7} />
           <input
             type="text"
             placeholder="Пошук за ім'ям, телефоном, професією..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="crm-input h-8 pl-8 pr-6 text-xs"
+            className="crm-input h-9.5 sm:h-9 rounded-full pl-9 pr-7 text-xs"
           />
           {search && (
-            <button type="button" onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink">
-              <X className="w-3 h-3" />
+            <button type="button" onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink">
+              <X className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
@@ -375,7 +377,7 @@ export const CandidatesView: React.FC = () => {
           value={filterEmployerId}
           onChange={(e) => setFilterEmployerId(e.target.value)}
           aria-label="Фільтр роботодавця"
-          className="crm-input h-8 w-auto text-xs cursor-pointer"
+          className="crm-input h-9.5 sm:h-9 rounded-full w-full sm:w-auto text-xs cursor-pointer col-span-2 sm:col-span-1"
         >
           <option value="all">Всі роботодавці ({candidates.length})</option>
           <option value="unassigned">Вільний резерв ({reserveCount})</option>
@@ -390,7 +392,7 @@ export const CandidatesView: React.FC = () => {
           value={filterCountry}
           onChange={(e) => setFilterCountry(e.target.value)}
           aria-label="Фільтр країни"
-          className="crm-input h-8 w-auto text-xs cursor-pointer"
+          className="crm-input h-9.5 sm:h-9 rounded-full w-full sm:w-auto text-xs cursor-pointer"
         >
           {COUNTRIES.map(c => (
             <option key={c} value={c}>
@@ -403,7 +405,7 @@ export const CandidatesView: React.FC = () => {
           value={filterProfession}
           onChange={(e) => setFilterProfession(e.target.value)}
           aria-label="Фільтр професії"
-          className="crm-input h-8 w-auto text-xs cursor-pointer"
+          className="crm-input h-9.5 sm:h-9 rounded-full w-full sm:w-auto text-xs cursor-pointer"
         >
           {PROFESSIONS.map(p => (
             <option key={p.id} value={p.id}>

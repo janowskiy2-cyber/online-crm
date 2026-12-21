@@ -948,7 +948,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
       
       {/* Dialogs Floating Tray Pane (Zero rigid 90-degree walls) */}
       <div className={`
-        w-full md:w-[310px] flex flex-col justify-between bg-tray md:rounded-[26px] md:border md:border-line overflow-hidden flex-shrink-0
+        w-full md:w-[270px] lg:w-[310px] flex flex-col justify-between bg-tray md:rounded-[26px] md:border md:border-line overflow-hidden flex-shrink-0
         ${activeDialog ? 'hidden md:flex' : 'flex'}
       `}>
         <div className="p-3 pb-2 space-y-2.5">
@@ -1120,21 +1120,21 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
       `}>
         {activeDialog ? (
           <>
-            <div className="border-b border-line bg-surface flex-shrink-0">
-              <div className="h-12 px-3 sm:px-4 flex items-center justify-between gap-2">
+            <div className="border-b border-line bg-surface flex-shrink-0 pt-safe md:pt-0">
+              <div className="min-h-[52px] px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  {/* Mobile Back Button */}
+                  {/* Mobile Back Button (40x40 touch target) */}
                   <button
                     type="button"
                     onClick={() => {
                       setSelectedChatKey(null);
                       window.dispatchEvent(new CustomEvent('crm:mobile-chat-toggle', { detail: { active: false } }));
                     }}
-                    className="md:hidden crm-btn-ghost w-8 h-8 p-0 flex-shrink-0"
+                    className="md:hidden crm-btn-ghost w-10 h-10 -ml-1.5 !p-0 flex-shrink-0"
                     title="Назад до списку"
                     aria-label="Назад до списку"
                   >
-                    <ArrowLeft className="w-4 h-4" />
+                    <ArrowLeft className="w-5 h-5" />
                   </button>
 
                   {(() => {
@@ -1590,7 +1590,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                       />
                     )}
 
-                    <form onSubmit={(e) => handleSendMessage(e)} className="flex items-end gap-1.5">
+                    <form onSubmit={(e) => handleSendMessage(e)} className="flex items-end gap-1.5 pb-safe md:pb-0">
                       <input
                         type="file"
                         ref={fileInputRef}
@@ -1611,7 +1611,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         title="Прикріпити файл (PDF / Фото / Договір)"
-                        className="w-9 h-9 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-lg transition flex items-center justify-center flex-shrink-0"
+                        className="w-10 h-10 sm:w-9 sm:h-9 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-full transition flex items-center justify-center flex-shrink-0 active:scale-95"
                       >
                         <Paperclip className="w-4 h-4" strokeWidth={1.75} />
                       </button>
@@ -1620,7 +1620,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         type="button"
                         onClick={() => videoInputRef.current?.click()}
                         title="Надіслати відео"
-                        className="w-9 h-9 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-full transition flex items-center justify-center flex-shrink-0 active:scale-95"
+                        className="hidden sm:flex w-9 h-9 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-full transition items-center justify-center flex-shrink-0 active:scale-95"
                       >
                         <Video className="w-4 h-4" strokeWidth={1.75} />
                       </button>
@@ -1629,7 +1629,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         type="button"
                         onClick={() => setIsVoiceRecording(true)}
                         title="Записати голосове повідомлення"
-                        className="w-9 h-9 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-full transition flex items-center justify-center flex-shrink-0 active:scale-95"
+                        className="w-10 h-10 sm:w-9 sm:h-9 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-full transition flex items-center justify-center flex-shrink-0 active:scale-95"
                       >
                         <Mic className="w-4 h-4" strokeWidth={1.75} />
                       </button>
@@ -1698,16 +1698,16 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
         )}
       </div>
 
-      {/* Right Floating Client & Deal Workspace Tray */}
+      {/* Right Floating Client & Deal Workspace Tray (Overlay sheet below xl so tablet Chat stays spacious!) */}
       {activeDialog && isDealPanelOpen && (
-        <div className="fixed inset-0 md:relative md:inset-auto z-50 md:z-20 w-full md:w-80 lg:w-[340px] md:rounded-[26px] md:border md:border-line bg-tray flex flex-col justify-between h-full overflow-hidden text-xs flex-shrink-0">
+        <div className="fixed inset-0 xl:relative xl:inset-auto z-50 xl:z-20 w-full xl:w-[340px] xl:rounded-[26px] xl:border xl:border-line bg-tray flex flex-col justify-between h-full overflow-hidden text-xs flex-shrink-0 pt-safe xl:pt-0 pb-safe xl:pb-0">
           {/* Panel Header */}
-          <div className="h-12 px-4 border-b border-line flex items-center justify-between flex-shrink-0">
+          <div className="min-h-[52px] px-4 border-b border-line flex items-center justify-between flex-shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => setIsDealPanelOpen(false)}
-                className="md:hidden crm-btn-ghost w-8 h-8 p-0"
+                className="xl:hidden crm-btn-ghost w-10 h-10 -ml-2 !p-0"
                 title="Повернутися до чату"
               >
                 <ArrowLeft className="w-4 h-4" />

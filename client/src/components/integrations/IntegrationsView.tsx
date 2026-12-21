@@ -71,13 +71,13 @@ export const IntegrationsView: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden font-sans">
-      <header className="px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-3 flex-shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <header className="px-3 sm:px-6 pt-3 sm:pt-4 pb-2 flex items-center justify-between gap-3 flex-shrink-0">
+        <div className="hidden md:flex items-center gap-2.5 min-w-0">
           <h1 className="font-display text-sm font-bold text-ink tracking-tight">Інтеграції та вебхуки</h1>
-          <span className="text-xs text-ink-muted hidden sm:inline">Facebook Lead Ads, Tilda, сайти та форми</span>
+          <span className="text-xs text-ink-muted hidden lg:inline">Facebook Lead Ads, Tilda, сайти та форми</span>
         </div>
 
-        <button type="button" onClick={handleSendTestLead} disabled={loadingTest} className="crm-btn-primary h-9">
+        <button type="button" onClick={handleSendTestLead} disabled={loadingTest} className="crm-btn-primary h-10 sm:h-9 w-full md:w-auto">
           <Send className="w-3.5 h-3.5" />
           <span>{loadingTest ? 'Надсилання...' : 'Надіслати тестовий лід'}</span>
         </button>
