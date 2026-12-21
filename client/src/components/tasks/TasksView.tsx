@@ -430,7 +430,7 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
                 className="crm-btn-primary h-9 px-4"
               >
                 <Plus className="w-4 h-4" />
-                <span>+ Нове завдання</span>
+                <span>Створити завдання</span>
               </button>
             </div>
           </div>
@@ -585,7 +585,7 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
               </span>
               <input
                 type="text"
-                placeholder="+ Швидке завдання (наприклад: Зателефонувати Олександру узгодити договір)..."
+                placeholder="Швидке завдання (наприклад: Зателефонувати Олександру узгодити договір)..."
                 value={quickText}
                 onChange={(e) => setQuickText(e.target.value)}
                 className="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none font-medium"

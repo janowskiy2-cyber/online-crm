@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   TrendingUp,
   Users,
-  DollarSign,
+  Wallet,
   BarChart2,
   Award,
   Layers,
@@ -19,9 +19,9 @@ export const AnalyticsView: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
   const [deals, setDeals] = useState<any[]>([]);
-  const [period, setPeriod] = useState<PeriodKey>('month');
+  const [period, setPeriod] = useState<PeriodKey>('all');
 
-  const formatEUR = (val: number) => `€${new Intl.NumberFormat('uk-UA').format(Math.round(val || 0))}`;
+  const formatUAH = (val: number) => `${new Intl.NumberFormat('uk-UA').format(Math.round(val || 0))} ₴`;
 
   const fetchAnalytics = async () => {
     setLoading(true);
@@ -50,11 +50,10 @@ export const AnalyticsView: React.FC = () => {
       period === 'today' ? 24 * 3600 * 1000 :
       period === 'week' ? 7 * 24 * 3600 * 1000 :
       30 * 24 * 3600 * 1000;
-    const filtered = deals.filter(d => {
+    return deals.filter(d => {
       const ts = new Date(d.updatedAt || d.createdAt || 0).getTime();
       return ts > 0 && (now - ts) <= cutoffMs;
     });
-    return filtered;
   }, [deals, period]);
 
   const summary = useMemo(() => {
@@ -69,42 +68,155 @@ export const AnalyticsView: React.FC = () => {
       winRate: 0,
       avgCheck: 0
     };
-    if (period === 'all' || deals.length === 0) return base;
-    const totalBudget = periodFilteredDeals.reduce((sum, d) => sum + (Number(d.budget) || 0), 0);
-    const won = periodFilteredDeals.filter(d => d.stage?.isWon || (d.stage?.name || '').toLowerCase().includes('підписано'));
-    const lost = periodFilteredDeals.filter(d => d.stage?.isLost || (d.stage?.name || '').toLowerCase().includes('відмов'));
+    if (deals.length === 0) {
+      const fallbackAvg = base.wonDeals > 0
+        ? Math.round((base.wonBudget || 0) / base.wonDeals)
+        : (base.totalDeals > 0 ? Math.round((base.totalBudget || 0) / base.totalDeals) : 0);
+      return { ...base, avgCheck: base.avgCheck > 0 ? base.avgCheck : fallbackAvg };
+    }
+    const source = period === 'all' ? deals : periodFilteredDeals;
+    const totalBudget = source.reduce((sum, d) => sum + (Number(d.budget) || 0), 0);
+    const won = source.filter(d => d.stage?.isWon || (d.stage?.name || '').toLowerCase().includes('підписано'));
+    const lost = source.filter(d => d.stage?.isLost || (d.stage?.name || '').toLowerCase().includes('відмов'));
     const wonBudget = won.reduce((sum, d) => sum + (Number(d.budget) || 0), 0);
-    const winRate = periodFilteredDeals.length > 0 ? Math.round((won.length / periodFilteredDeals.length) * 100) : base.winRate;
+    const winRate = source.length > 0 ? Math.round((won.length / source.length) * 100) : 0;
+    const avgCheck = won.length > 0
+      ? Math.round(wonBudget / won.length)
+      : (source.length > 0 ? Math.round(totalBudget / source.length) : 0);
     return {
       ...base,
-      totalDeals: periodFilteredDeals.length,
+      totalDeals: source.length,
       wonDeals: won.length,
       lostDeals: lost.length,
-      inProgressDeals: Math.max(0, periodFilteredDeals.length - won.length - lost.length),
+      inProgressDeals: Math.max(0, source.length - won.length - lost.length),
       totalBudget,
       wonBudget,
-      avgCheck: won.length > 0 ? Math.round(wonBudget / won.length) : (periodFilteredDeals.length > 0 ? Math.round(totalBudget / periodFilteredDeals.length) : 0),
+      avgCheck,
       winRate,
     };
   }, [data, deals, period, periodFilteredDeals]);
 
-  const funnel = data?.funnel || [];
-  const leaderboard = data?.leaderboard || [];
+  const funnel = useMemo(() => {
+    const rawFunnel = data?.funnel || [];
+    const byName = new Map<string, { id: string; name: string; color: string; count: number }>();
+
+    if (deals.length > 0 && period !== 'all') {
+      // Seed deduplicated stage names from API funnel so stages stay ordered cleanly
+      rawFunnel.forEach((st: any) => {
+        const key = String(st.name || '').trim().toLowerCase();
+        if (!key || byName.has(key)) return;
+        byName.set(key, {
+          id: st.id || key,
+          name: String(st.name).trim(),
+          color: st.color || '#3b82f6',
+          count: 0,
+        });
+      });
+      periodFilteredDeals.forEach((d: any) => {
+        const name = String(d.stage?.name || 'Без етапу').trim();
+        const key = name.toLowerCase();
+        const existing = byName.get(key);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          byName.set(key, {
+            id: d.stage?.id || key,
+            name,
+            color: d.stage?.color || '#3b82f6',
+            count: 1,
+          });
+        }
+      });
+      return Array.from(byName.values());
+    }
+
+    // Deduplicate identical stage names across pipelines (e.g. multiple "Відкладений попит")
+    rawFunnel.forEach((st: any) => {
+      const name = String(st.name || '').trim();
+      const key = name.toLowerCase();
+      if (!key) return;
+      const existing = byName.get(key);
+      if (existing) {
+        existing.count += Number(st.count) || 0;
+      } else {
+        byName.set(key, {
+          id: st.id || key,
+          name,
+          color: st.color || '#3b82f6',
+          count: Number(st.count) || 0,
+        });
+      }
+    });
+    return Array.from(byName.values());
+  }, [data, deals, period, periodFilteredDeals]);
+
+  const leaderboard = useMemo(() => {
+    const rawBoard = data?.leaderboard || [];
+    const byKey = new Map<string, any>();
+
+    if (deals.length > 0 && period !== 'all') {
+      periodFilteredDeals.forEach((d: any) => {
+        const resp = d.responsible;
+        const name = String(resp?.name || 'Не призначено').trim();
+        const key = String(resp?.email || name).trim().toLowerCase();
+        const existing = byKey.get(key);
+        const budget = Number(d.budget) || 0;
+        if (existing) {
+          existing.dealsCount += 1;
+          existing.totalBudget += budget;
+        } else {
+          byKey.set(key, {
+            id: resp?.id || key,
+            name,
+            department: resp?.department || 'Відділ продажів B2B',
+            avatar: resp?.avatar,
+            dealsCount: 1,
+            totalBudget: budget,
+            revenue: 0,
+          });
+        }
+      });
+      return Array.from(byKey.values()).sort((a, b) => (b.revenue || b.totalBudget) - (a.revenue || a.totalBudget) || b.dealsCount - a.dealsCount);
+    }
+
+    rawBoard.forEach((m: any) => {
+      const name = String(m.name || 'Менеджер').trim();
+      const key = String(m.email || name).trim().toLowerCase();
+      const existing = byKey.get(key);
+      if (existing) {
+        existing.dealsCount = (Number(existing.dealsCount) || 0) + (Number(m.dealsCount) || 0);
+        existing.totalRevenue = (Number(existing.totalRevenue ?? existing.revenue) || 0) + (Number(m.totalRevenue ?? m.revenue) || 0);
+        existing.totalBudget = (Number(existing.totalBudget) || 0) + (Number(m.totalBudget) || 0);
+        if (!existing.avatar && m.avatar) existing.avatar = m.avatar;
+      } else {
+        byKey.set(key, {
+          ...m,
+          name,
+          dealsCount: Number(m.dealsCount) || 0,
+          totalRevenue: Number(m.totalRevenue ?? m.revenue) || 0,
+          totalBudget: Number(m.totalBudget) || 0,
+        });
+      }
+    });
+    return Array.from(byKey.values()).sort((a, b) => (b.totalRevenue || 0) - (a.totalRevenue || 0) || (b.dealsCount || 0) - (a.dealsCount || 0));
+  }, [data, deals, period, periodFilteredDeals]);
+
   const maxFunnelCount = Math.max(1, ...funnel.map((s: any) => s.count || 0));
+  const funnelTotal = period === 'all' ? (data?.summary?.totalDeals ?? summary.totalDeals) : periodFilteredDeals.length;
 
   const kpis = [
     {
       title: 'Загальний пайплайн',
-      value: formatEUR(summary.totalBudget),
+      value: formatUAH(summary.totalBudget),
       change: `${summary.totalDeals} угод за період`,
-      icon: DollarSign,
+      icon: Wallet,
       accent: 'text-emerald-400',
       bg: 'bg-emerald-500/12 border-emerald-500/25',
       glow: 'from-emerald-500/15'
     },
     {
       title: 'Реалізовано (Won)',
-      value: formatEUR(summary.wonBudget),
+      value: formatUAH(summary.wonBudget),
       change: `${summary.wonDeals} закритих контрактів`,
       icon: Target,
       accent: 'text-blue-400',
@@ -113,7 +225,7 @@ export const AnalyticsView: React.FC = () => {
     },
     {
       title: 'Середній чек угоди',
-      value: formatEUR(summary.avgCheck),
+      value: formatUAH(summary.avgCheck),
       change: 'за активний / закритий контракт',
       icon: TrendingUp,
       accent: 'text-purple-400',
@@ -229,7 +341,7 @@ export const AnalyticsView: React.FC = () => {
                 <h3 className="font-display text-sm font-bold text-white">Воронка розподілу угод за етапами</h3>
               </div>
               <span className="text-[11px] font-mono text-slate-400">
-                Всього: <strong className="text-white">{data?.summary?.totalDeals ?? summary.totalDeals}</strong>
+                Всього: <strong className="text-white">{funnelTotal}</strong>
               </span>
             </div>
 
@@ -238,7 +350,7 @@ export const AnalyticsView: React.FC = () => {
             ) : (
               <div className="space-y-3.5">
                 {funnel.map((st: any) => {
-                  const totalBase = data?.summary?.totalDeals || summary.totalDeals || 1;
+                  const totalBase = funnelTotal || 1;
                   const pct = Math.round(((st.count || 0) / totalBase) * 100);
                   const barWidth = Math.max(4, Math.round(((st.count || 0) / maxFunnelCount) * 100));
                   const color = st.color || '#3b82f6';
@@ -313,7 +425,9 @@ export const AnalyticsView: React.FC = () => {
                         </div>
                       </div>
                       <div className="text-right flex-shrink-0 pl-2">
-                        <div className="font-mono tabular-nums text-xs font-bold text-emerald-400">{formatEUR(m.totalRevenue)}</div>
+                        <div className="font-mono tabular-nums text-xs font-bold text-emerald-400">
+                          {formatUAH(m.totalRevenue ?? m.revenue ?? m.totalBudget ?? 0)}
+                        </div>
                         <div className="text-[10px] text-slate-400 font-mono">{m.dealsCount} угод</div>
                       </div>
                     </div>

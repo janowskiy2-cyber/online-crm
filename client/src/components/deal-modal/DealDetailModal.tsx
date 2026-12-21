@@ -1710,7 +1710,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             <h2 className="font-display text-xs sm:text-[15px] font-bold text-white tracking-tight truncate max-w-[150px] sm:max-w-md">
               {deal.title}
             </h2>
-            <span className="text-emerald-400 font-bold font-mono tabular-nums text-[11px] sm:text-xs px-2.5 py-0.5 bg-emerald-500/10 border border-emerald-500/25 rounded-lg whitespace-nowrap">
+            <span className="text-emerald-400 font-bold font-mono tabular-nums text-[11px] sm:text-xs px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/25 rounded-lg whitespace-nowrap flex-shrink-0">
               {formatCurrency(deal.budget || 0)}
             </span>
 
@@ -2956,7 +2956,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               <div className="flex items-center gap-1 bg-white/[0.04] p-1 rounded-xl border border-white/10 flex-shrink-0">
                 <button
                   onClick={() => setActiveTab('all')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap flex-shrink-0 ${
                     activeTab === 'all' 
                       ? 'bg-blue-600/30 text-white border border-blue-500/40 shadow-[0_0_10px_rgba(59,130,246,0.2)]' 
                       : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
@@ -2966,64 +2966,64 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                 </button>
                 <button
                   onClick={() => setActiveTab('chat')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all whitespace-nowrap flex-shrink-0 ${
                     activeTab === 'chat' 
                       ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 shadow-[0_0_10px_rgba(16,185,129,0.2)]' 
                       : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
                   }`}
                 >
-                  <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Чат (WA / TG)</span>
+                  <MessageSquare className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                  <span>Чат</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('candidates')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all whitespace-nowrap flex-shrink-0 ${
                     activeTab === 'candidates' 
                       ? 'bg-purple-600/30 text-purple-300 border border-purple-500/40 shadow-[0_0_10px_rgba(168,85,247,0.2)]' 
                       : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
                   }`}
                 >
-                  <Users className="w-3.5 h-3.5 text-purple-400" />
+                  <Users className="w-3.5 h-3.5 text-purple-400 flex-shrink-0" />
                   <span>Кандидати ({assignedCandidates.length})</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('notes')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all whitespace-nowrap flex-shrink-0 ${
                     activeTab === 'notes' 
                       ? 'bg-amber-600/30 text-amber-300 border border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.2)]' 
                       : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
                   }`}
                 >
-                  <Edit3 className="w-3.5 h-3.5 text-amber-400" />
+                  <Edit3 className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
                   <span>Замітки</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('documents')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all whitespace-nowrap flex-shrink-0 ${
                     activeTab === 'documents' 
                       ? 'bg-cyan-600/30 text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(6,182,212,0.2)]' 
                       : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
                   }`}
                 >
-                  <FileText className="w-3.5 h-3.5 text-cyan-400" />
+                  <FileText className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
                   <span>Документи ({documentsList.length})</span>
                 </button>
               </div>
 
               {/* AI Tools Header Buttons */}
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 flex-shrink-0">
                 <button
                   onClick={() => setIsGeminiModalOpen(true)}
-                  className="text-[11px] font-extrabold text-indigo-200 hover:text-white flex items-center gap-1.5 bg-gradient-to-r from-indigo-600/25 to-purple-600/25 hover:from-indigo-600/40 hover:to-purple-600/40 px-2.5 py-1.5 rounded-xl border border-indigo-500/35 shadow-[0_0_10px_rgba(99,102,241,0.2)] transition active:scale-95"
+                  className="text-[11px] font-extrabold text-indigo-200 hover:text-white flex items-center gap-1.5 bg-gradient-to-r from-indigo-600/25 to-purple-600/25 hover:from-indigo-600/40 hover:to-purple-600/40 px-2.5 py-1.5 rounded-xl border border-indigo-500/35 shadow-[0_0_10px_rgba(99,102,241,0.2)] transition active:scale-95 whitespace-nowrap flex-shrink-0"
                   title="Google Gemini AI помічник з рекрутингу"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-400 animate-pulse" />
+                  <Sparkles className="w-3.5 h-3.5 text-indigo-400 animate-pulse flex-shrink-0" />
                   <span>Gemini AI</span>
                 </button>
 
                 <button
                   onClick={() => setIsObjectionsModalOpen(true)}
-                  className="text-[11px] font-bold text-slate-300 hover:text-white flex items-center gap-1 bg-white/[0.04] hover:bg-white/[0.08] px-2.5 py-1.5 rounded-xl border border-white/[0.08] transition active:scale-95"
+                  className="text-[11px] font-bold text-slate-300 hover:text-white flex items-center gap-1 bg-white/[0.04] hover:bg-white/[0.08] px-2.5 py-1.5 rounded-xl border border-white/[0.08] transition active:scale-95 whitespace-nowrap flex-shrink-0"
                 >
                   <span>Скрипти</span>
                 </button>
@@ -3999,7 +3999,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                             АКТИВНИЙ
                           </span>
                         ) : (
-                          <span className="text-[9px] opacity-50 font-normal">
+                          <span className="text-[10px] text-slate-300/75 font-normal">
                             не знайдено
                           </span>
                         )}
@@ -4029,7 +4029,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                             {messengerStatus.telegram.username || 'АКТИВНИЙ'}
                           </span>
                         ) : (
-                          <span className="text-[9px] opacity-50 font-normal">
+                          <span className="text-[10px] text-slate-300/75 font-normal">
                             не знайдено
                           </span>
                         )}
@@ -4190,7 +4190,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       <textarea
                         ref={chatTextareaRef}
                         rows={1}
-                        placeholder={`Напишіть повідомлення клієнту в ${chatChannel === 'whatsapp' ? 'WhatsApp' : 'Telegram'}... (введіть / для швидких шаблонів, Enter — надіслати, Shift+Enter — новий рядок)`}
+                        placeholder="Напишіть повідомлення (/ — шаблони, Enter — надіслати)..."
                         value={chatMessageText}
                         onChange={(e) => {
                           const val = e.target.value;
@@ -4261,7 +4261,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     <h3 className="text-xs font-black text-amber-300 uppercase tracking-wider">
                       Завдання
                     </h3>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0 ${
                       modalActiveTasks.length > 0 
                         ? (isModalTaskOverdue ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-[0_0_8px_rgba(244,63,94,0.3)]' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-[0_0_8px_rgba(16,185,129,0.3)]')
                         : 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-[0_0_8px_rgba(245,158,11,0.3)]'
@@ -4269,11 +4269,11 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       {modalActiveTasks.length > 0 ? `${modalActiveTasks.length} активні` : 'Без задачі'}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 flex-shrink-0">
                     <button
                       type="button"
                       onClick={() => setIsRightExpanded(prev => !prev)}
-                      className="hidden md:flex p-1 hover:bg-white/[0.08] text-slate-400 hover:text-white rounded-lg transition items-center gap-1 text-[10px] font-semibold"
+                      className="hidden md:flex p-1 hover:bg-white/[0.08] text-slate-400 hover:text-white rounded-lg transition items-center gap-1 text-[10px] font-semibold flex-shrink-0"
                       title={isRightExpanded ? "Згорнути панель" : "Розширити панель"}
                     >
                       {isRightExpanded ? <Minimize2 className="w-3.5 h-3.5 text-blue-400" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -4281,9 +4281,9 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsAddingTask(!isAddingTask)}
-                      className="px-2.5 py-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 rounded-xl text-xs font-bold transition flex items-center gap-1 active:scale-95 shadow-sm"
+                      className="px-2.5 py-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 rounded-xl text-xs font-bold transition flex items-center gap-1 active:scale-95 shadow-sm whitespace-nowrap flex-shrink-0"
                     >
-                      <Plus className="w-3.5 h-3.5" />
+                      <Plus className="w-3.5 h-3.5 flex-shrink-0" />
                       <span>{isAddingTask ? 'Сховати' : 'Завдання'}</span>
                     </button>
                   </div>
@@ -4548,27 +4548,27 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       }`}
                       style={{ minHeight: '68px', maxHeight: '200px' }}
                     />
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={toggleQuickNoteDictation}
-                        className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition active:scale-95 ${
+                        className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition active:scale-95 whitespace-nowrap flex-shrink-0 ${
                           isDictatingQuickNote
                             ? 'bg-rose-600 text-white border-rose-500 animate-pulse shadow-[0_0_12px_rgba(244,63,94,0.4)]'
                             : 'bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border-white/[0.08]'
                         }`}
                         title={isDictatingQuickNote ? "Слухаю... Натисніть щоб зупинити" : "Надиктувати замітку голосом"}
                       >
-                        <Mic className={`w-3.5 h-3.5 ${isDictatingQuickNote ? 'text-white' : 'text-emerald-400'}`} />
-                        <span className="text-xs">{isDictatingQuickNote ? 'Слухаю...' : '🎙️ Надиктувати'}</span>
+                        <Mic className={`w-3.5 h-3.5 flex-shrink-0 ${isDictatingQuickNote ? 'text-white' : 'text-emerald-400'}`} />
+                        <span className="text-xs">{isDictatingQuickNote ? 'Слухаю...' : 'Надиктувати'}</span>
                       </button>
 
                       <button
                         type="submit"
                         disabled={isSavingQuickNote || !quickNoteText.trim()}
-                        className="px-4 py-1.5 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-[0_0_12px_rgba(245,158,11,0.25)] border border-amber-400/30 active:scale-95"
+                        className="px-3 py-1.5 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-[0_0_12px_rgba(245,158,11,0.25)] border border-amber-400/30 active:scale-95 whitespace-nowrap flex-shrink-0"
                       >
-                        <Plus className="w-3.5 h-3.5" />
+                        <Plus className="w-3.5 h-3.5 flex-shrink-0" />
                         <span>{isSavingQuickNote ? 'Збереження...' : 'Додати замітку'}</span>
                       </button>
                     </div>

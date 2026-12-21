@@ -367,7 +367,7 @@ export const CandidatesView: React.FC = () => {
                 title="ШІ-парсер та автоматичний переклад резюме (PDF/DOCX або текст)"
               >
                 <Sparkles className="w-4 h-4 text-purple-200" />
-                <span>✨ ШІ-Парсинг резюме</span>
+                <span>ШІ-Парсинг резюме</span>
               </button>
 
               <button
@@ -375,7 +375,7 @@ export const CandidatesView: React.FC = () => {
                 className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-lg shadow-emerald-600/30 active:scale-95"
               >
                 <Plus className="w-4 h-4" />
-                <span>+ Додати кандидата</span>
+                <span>Додати кандидата</span>
               </button>
             </div>
           </div>

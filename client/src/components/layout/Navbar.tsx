@@ -327,7 +327,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={proj.id}
                   type="button"
                   onClick={handleWorkspaceSelect}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                  className={`px-2 2xl:px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 transition-all whitespace-nowrap ${
                     isActive
                       ? 'bg-white/[0.12] text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_4px_rgba(0,0,0,0.3)]'
                       : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
@@ -348,11 +348,11 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Center Zone: Unified Synaptic Omnisearch + ⌘K Command Trigger */}
-        <div ref={searchContainerRef} className="relative flex-1 max-w-md hidden md:block">
+        <div ref={searchContainerRef} className="relative flex-1 min-w-[190px] xl:min-w-[230px] max-w-md hidden md:block">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
-            placeholder="ШІ-пошук або команда..."
+            placeholder="ШІ-пошук..."
             value={searchQuery}
             onFocus={() => {
               if (searchQuery.trim().length >= 2) setIsOmniOpen(true);
@@ -363,7 +363,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setIsOmniOpen(true);
               }
             }}
-            className="w-full h-9 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.10] border border-white/[0.09] focus:border-blue-400/50 rounded-xl pl-9 pr-16 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
+            className="w-full h-9 bg-white/[0.05] hover:bg-white/[0.08] focus:bg-white/[0.10] border border-white/[0.09] focus:border-blue-400/50 rounded-xl pl-9 pr-12 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
           />
 
           <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">

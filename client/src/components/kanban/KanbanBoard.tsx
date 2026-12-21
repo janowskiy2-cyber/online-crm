@@ -959,7 +959,6 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                           onClick={() => openCreateDeal(stage.id)}
                           className="w-full py-1.5 text-slate-400 hover:text-white hover:bg-white/[0.06] rounded-xl text-[11px] font-medium flex items-center justify-center gap-1 transition border border-dashed border-white/[0.10] hover:border-blue-400/40 active:scale-[0.98]"
                         >
-                          <Plus className="w-3.5 h-3.5 text-blue-400" strokeWidth={2} />
                           <span>+ Додати угоду</span>
                         </button>
                       </div>

@@ -168,7 +168,12 @@ export const FocusBriefingModal: React.FC<FocusBriefingModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-4xl max-h-[88vh] flex flex-col rounded-3xl bg-[#0a0f1c]/95 border border-white/[0.12] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Фокус дня"
+        className="relative w-full max-w-4xl max-h-[88vh] flex flex-col rounded-3xl bg-[#0a0f1c]/95 border border-white/[0.12] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+      >
         {/* Specular top rim */}
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent pointer-events-none" />
         <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-blue-500/15 blur-3xl pointer-events-none" />
@@ -434,7 +439,7 @@ export const FocusBriefingModal: React.FC<FocusBriefingModalProps> = ({
                                 {d.title}
                               </div>
                               <div className="text-[10px] text-slate-400 truncate mt-0.5">
-                                {d.company?.name || d.contact?.name || d.stage?.name || 'B2B угода'}
+                                {d.company?.name || d.contact?.name || 'Прямий контакт'}
                               </div>
                             </div>
                           </div>
@@ -442,8 +447,8 @@ export const FocusBriefingModal: React.FC<FocusBriefingModalProps> = ({
                             <div className="font-mono tabular-nums text-xs font-bold text-emerald-400">
                               {formatMoney(d.budget)}
                             </div>
-                            <div className="text-[9px] text-slate-500 truncate max-w-[100px]">
-                              {d.stage?.name || ''}
+                            <div className="text-[9px] text-slate-500 truncate max-w-[120px]">
+                              {d.stage?.name || 'У воронці'}
                             </div>
                           </div>
                         </button>

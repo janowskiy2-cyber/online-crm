@@ -499,7 +499,7 @@ export const DealCard: React.FC<DealCardProps> = ({
       {/* Call Indicator with Distinct Icon & Exact Timestamp */}
       {!compact && hasCallRecord && (
         <div className="relative mb-2 flex items-center gap-1.5 flex-wrap">
-          <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition shadow-sm ${
+          <div className={`inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition shadow-sm ${
             callDirection === 'missed'
               ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30 animate-pulse'
               : callDirection === 'inbound'
@@ -513,7 +513,7 @@ export const DealCard: React.FC<DealCardProps> = ({
             ) : (
               <PhoneOutgoing className="w-3.5 h-3.5 text-blue-500 shrink-0" />
             )}
-            <span className="font-medium">
+            <span className="font-medium whitespace-nowrap">
               {callDirection === 'missed' 
                 ? (callMeta?.channel === 'whatsapp' ? 'Пропущений WhatsApp' : 'Пропущений дзвінок')
                 : (callDirection === 'inbound' 
@@ -523,7 +523,7 @@ export const DealCard: React.FC<DealCardProps> = ({
             {callExactTimeStr && (
               <>
                 <span className="opacity-40">•</span>
-                <span className="font-mono text-[10px] opacity-80" title="Точний час дзвінка">
+                <span className="font-mono text-[10px] opacity-80 whitespace-nowrap" title="Точний час дзвінка">
                   🕒 {callExactTimeStr}
                 </span>
               </>
@@ -531,7 +531,7 @@ export const DealCard: React.FC<DealCardProps> = ({
             {callDurationStr && callDirection !== 'missed' && (
               <>
                 <span className="opacity-40">•</span>
-                <span className="font-mono font-bold tracking-tight">{callDurationStr}</span>
+                <span className="font-mono font-bold tracking-tight whitespace-nowrap">{callDurationStr}</span>
               </>
             )}
           </div>
@@ -647,42 +647,42 @@ export const DealCard: React.FC<DealCardProps> = ({
       )}
 
       {/* Bottom Footer: Next Task & Responsible User */}
-      <div className="relative pt-2 border-t border-white/[0.06] flex items-center justify-between">
+      <div className="relative pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2">
         {/* Next Task Indicator - Click opens Interactive Task Plate */}
-        <div className="flex items-center gap-1.5 text-[11px] min-w-0 pr-1">
+        <div className="flex items-center gap-1.5 text-[11px] min-w-0 flex-1">
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               setIsTaskPlateOpen(!isTaskPlateOpen);
             }}
-            className="text-left transition active:scale-[0.97] group/taskBtn"
+            className="text-left transition active:scale-[0.97] group/taskBtn max-w-full min-w-0"
           >
             {taskStatus === 'future' && activeTask && (
               <div 
-                className="flex items-center gap-1.5 text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#34C759]/10 text-[#34C759] border border-[#34C759]/20 shadow-[0_1px_2px_rgba(52,199,89,0.06)] group-hover/taskBtn:border-[#34C759]/40"
+                className="flex items-center gap-1.5 text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#34C759]/10 text-[#34C759] border border-[#34C759]/20 shadow-[0_1px_2px_rgba(52,199,89,0.06)] group-hover/taskBtn:border-[#34C759]/40 max-w-full"
                 title="Натисніть, щоб зафіксувати результат або перенести завдання"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#34C759] shadow-[0_0_6px_rgba(52,199,89,0.8)]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#34C759] shadow-[0_0_6px_rgba(52,199,89,0.8)] flex-shrink-0" />
                 <Clock className="w-3 h-3 text-[#34C759] flex-shrink-0" />
-                <span className="truncate max-w-[125px]">{formatTaskTime(activeTask.dueDate)}</span>
+                <span className="truncate">{formatTaskTime(activeTask.dueDate)}</span>
               </div>
             )}
 
             {taskStatus === 'overdue' && activeTask && (
               <div 
-                className="flex items-center gap-1.5 text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#FF3B30]/10 text-[#FF3B30] border border-[#FF3B30]/25 shadow-[0_1px_2px_rgba(255,59,48,0.06)] group-hover/taskBtn:border-[#FF3B30]/45"
+                className="flex items-center gap-1.5 text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#FF3B30]/10 text-[#FF3B30] border border-[#FF3B30]/25 shadow-[0_1px_2px_rgba(255,59,48,0.06)] group-hover/taskBtn:border-[#FF3B30]/45 max-w-full"
                 title="Увага! Натисніть, щоб зафіксувати результат або перенести завдання"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF3B30] shadow-[0_0_6px_rgba(255,59,48,0.9)] animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF3B30] shadow-[0_0_6px_rgba(255,59,48,0.9)] animate-pulse flex-shrink-0" />
                 <AlertCircle className="w-3 h-3 text-[#FF3B30] flex-shrink-0" />
-                <span className="truncate max-w-[125px]">Прострочено ({formatTaskTime(activeTask.dueDate)})</span>
+                <span className="truncate">Прострочено ({formatTaskTime(activeTask.dueDate)})</span>
               </div>
             )}
 
             {taskStatus === 'no_task' && (
               <div 
-                className="flex items-center gap-1 text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#FF9500]/10 text-[#FF9500] border border-[#FF9500]/20 shadow-sm group-hover/taskBtn:border-[#FF9500]/40"
+                className="flex items-center gap-1 text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#FF9500]/10 text-[#FF9500] border border-[#FF9500]/20 shadow-sm group-hover/taskBtn:border-[#FF9500]/40 whitespace-nowrap"
                 title="Натисніть, щоб швидко призначити наступне завдання"
               >
                 <AlertTriangle className="w-3 h-3 text-[#FF9500] flex-shrink-0" />
@@ -693,13 +693,13 @@ export const DealCard: React.FC<DealCardProps> = ({
         </div>
 
         {/* Right side: 1-Tap Quick Stage Mover & Responsible Manager */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 flex-shrink-0">
           {onMoveStage && stages.length > 1 && (
-            <div className="relative" onClick={(e) => e.stopPropagation()}>
+            <div className="relative flex-shrink-0" onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"
                 onClick={() => setIsStagePickerOpen(prev => !prev)}
-                className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] hover:bg-[#0071E3]/10 hover:text-[#0071E3] text-[#86868B] dark:text-slate-400 border border-black/[0.04] dark:border-white/[0.06] transition flex items-center gap-0.5 active:scale-[0.97]"
+                className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] hover:bg-[#0071E3]/10 hover:text-[#0071E3] text-[#86868B] dark:text-slate-400 border border-black/[0.04] dark:border-white/[0.06] transition flex items-center gap-0.5 active:scale-[0.97] whitespace-nowrap flex-shrink-0"
                 title="Змінити етап в 1 клік (без перетягування)"
               >
                 <span>➔ Етап</span>

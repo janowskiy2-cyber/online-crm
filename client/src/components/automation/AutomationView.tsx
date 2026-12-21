@@ -105,7 +105,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ pipelines }) => 
               className="crm-btn-primary h-9 px-4"
             >
               <Plus className="w-4 h-4" />
-              <span>+ Створити автодію</span>
+              <span>Створити автодію</span>
             </button>
           </div>
         </div>

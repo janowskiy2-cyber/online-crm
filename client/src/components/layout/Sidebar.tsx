@@ -113,7 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <aside
         className={`
           fixed md:static inset-y-0 left-0 z-40
-          ${isCollapsed ? 'md:w-[68px]' : 'md:w-[238px]'} w-[260px]
+          ${isCollapsed ? 'md:w-[68px]' : 'md:w-[248px]'} w-[260px]
           bitrix-glass-sidebar flex flex-col justify-between flex-shrink-0 select-none font-sans
           transform transition-all duration-200 ease-spring
           ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}

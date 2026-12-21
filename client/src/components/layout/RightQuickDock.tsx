@@ -59,10 +59,11 @@ export const RightQuickDock: React.FC<RightQuickDockProps> = ({
             const isOnline = colleague.status === 'online';
             const isAway = colleague.status === 'away';
             return (
-              <div
+              <button
+                type="button"
                 key={colleague.id}
                 onClick={() => onSelectColleague && onSelectColleague(colleague)}
-                className="relative group cursor-pointer"
+                className="relative group text-left"
                 title={`${colleague.name} (${colleague.role}) — ${isOnline ? 'Онлайн' : isAway ? 'Відійшов' : 'Офлайн'}`}
               >
                 <img
@@ -101,7 +102,7 @@ export const RightQuickDock: React.FC<RightQuickDockProps> = ({
                     В CRM сьогодні: <span className="font-bold text-white">{colleague.todayTimeFormatted}</span>
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
