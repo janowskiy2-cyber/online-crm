@@ -450,8 +450,8 @@ export const DealCard: React.FC<DealCardProps> = ({
         </button>
 
         <div className="flex items-center gap-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-          {/* Hover-only 1-click actions (WhatsApp, TG, Call, Stage Move) */}
-          <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 flex items-center gap-0.5 transition-opacity">
+          {/* Hover-only 1-click actions (WhatsApp, TG, Call, Stage Move) — zero width at rest so task dates never clip */}
+          <div className="hidden group-hover:flex group-focus-within:flex items-center gap-0.5 transition-opacity">
             {primaryPhone && (
               <>
                 <a

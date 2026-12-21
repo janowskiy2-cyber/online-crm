@@ -1081,7 +1081,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                       </div>
                     </div>
                     <p className="text-[11.5px] text-ink-muted truncate mt-0.5 leading-snug">
-                      {d.lastMessage.text}
+                      {stripLeadingEmoji(d.lastMessage.text)}
                     </p>
                   </div>
                 </div>
@@ -1594,8 +1594,8 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         ref={replyTextareaRef}
                         rows={1}
                         placeholder={isInternalNote
-                          ? 'Службова замітка для команди (клієнт не побачить)...'
-                          : `Написати у ${activeDialog.channel === 'whatsapp' ? 'WhatsApp' : 'Telegram'}... (/ для шаблонів)`}
+                          ? 'Службова замітка для команди...'
+                          : `Написати у ${activeDialog.channel === 'whatsapp' ? 'WhatsApp' : 'Telegram'}...`}
                         value={replyText}
                         onChange={(e) => {
                           const val = e.target.value;
@@ -1786,7 +1786,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
 
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[10px] font-bold text-ink-muted mb-1">Бюджет угоди (€)</label>
+                          <label className="block text-[10px] font-bold text-ink-muted mb-1">Бюджет угоди (₴)</label>
                           <input
                             type="number"
                             value={editBudget}

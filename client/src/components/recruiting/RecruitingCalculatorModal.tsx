@@ -270,13 +270,13 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
             </div>
 
             {/* Action Buttons */}
-            <div className="pt-2 flex flex-wrap gap-2">
+            <div className="pt-2 flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleCopySummary}
-                className="crm-btn-secondary py-2.5 px-4 text-xs font-semibold rounded-2xl whitespace-nowrap"
+                className="crm-btn-secondary h-10 px-3.5 text-xs font-semibold rounded-xl whitespace-nowrap flex-shrink-0"
               >
-                {copiedSummary ? <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedSummary ? 'Скопійовано!' : 'Скопіювати'}</span>
               </button>
 
@@ -295,7 +295,7 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
                   }
                   onClose();
                 }}
-                className="flex-1 py-2.5 crm-btn-primary text-xs font-bold rounded-2xl flex items-center justify-center gap-2"
+                className="flex-1 h-10 crm-btn-primary text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Застосувати розрахунок до угоди</span>

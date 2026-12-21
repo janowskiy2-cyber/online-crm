@@ -53,7 +53,12 @@ export const DuplicateDealsScannerModal: React.FC<DuplicateDealsScannerModalProp
 
   useEffect(() => {
     fetchDuplicates();
-  }, []);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   const handleMergePair = async (group: DuplicateGroup, targetDealId: string, sourceDealId: string) => {
     setMergingGroupKey(group.phoneKey);
@@ -115,7 +120,11 @@ export const DuplicateDealsScannerModal: React.FC<DuplicateDealsScannerModalProp
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
             <button
+              type="button"
               onClick={onClose}
+              title="Закрити"
+              aria-label="Закрити"
+              data-testid="close-modal"
               className="p-1.5 text-ink-muted hover:text-ink rounded-xl hover:bg-hover transition"
             >
               <X className="w-5 h-5" />

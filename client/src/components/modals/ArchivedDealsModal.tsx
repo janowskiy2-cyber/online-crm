@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Archive, RotateCcw, Building2, User as UserIcon, AlertCircle, Clock, CheckCircle2 } from 'lucide-react';
 import { Deal } from '../../types';
 import { api } from '../../services/api';
+import { stripLeadingEmoji } from '../../utils/cleanText';
 
 interface ArchivedDealsModalProps {
   onClose: () => void;
@@ -31,7 +32,12 @@ export const ArchivedDealsModal: React.FC<ArchivedDealsModalProps> = ({ onClose,
 
   useEffect(() => {
     fetchArchived();
-  }, []);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   const handleRestore = async (deal: Deal) => {
     setRestoringId(deal.id);
@@ -92,7 +98,15 @@ export const ArchivedDealsModal: React.FC<ArchivedDealsModalProps> = ({ onClose,
             </div>
           </div>
 
-          <button onClick={onClose} className="p-2 text-ink-muted hover:text-ink hover:bg-subtle rounded-xl transition">
+          <button
+            type="button"
+            onClick={onClose}
+            title="Закрити"
+            aria-label="Закрити"
+            data-testid="close-modal"
+            data-modal-close="archived-deals"
+            className="crm-btn-ghost w-8 h-8 p-0"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -139,8 +153,8 @@ export const ArchivedDealsModal: React.FC<ArchivedDealsModalProps> = ({ onClose,
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-bold text-xs text-ink truncate">
-                        {deal.title}
+                      <span className="font-semibold text-xs text-ink truncate">
+                        {stripLeadingEmoji(deal.title)}
                       </span>
                       <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
                         {formatCurrency(deal.budget)}
@@ -176,7 +190,7 @@ export const ArchivedDealsModal: React.FC<ArchivedDealsModalProps> = ({ onClose,
                     type="button"
                     onClick={() => handleRestore(deal)}
                     disabled={restoringId === deal.id}
-                    className="px-3.5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-lg shadow-emerald-600/20 flex-shrink-0 active:scale-95"
+                    className="crm-btn-primary h-8 px-3 text-xs flex-shrink-0 disabled:opacity-50"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>{restoringId === deal.id ? 'Відновлення...' : 'Відновити'}</span>

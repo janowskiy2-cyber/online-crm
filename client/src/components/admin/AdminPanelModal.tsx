@@ -223,6 +223,18 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ onClose }) => 
   };
 
   useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (revealedKeyData) setRevealedKeyData(null);
+        else if (isCreateKeyModalOpen) setIsCreateKeyModalOpen(false);
+        else onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, isCreateKeyModalOpen, revealedKeyData]);
+
+  useEffect(() => {
     if (isAdminAuthorized) {
       fetchUsers();
       fetchArchivedUsers();
@@ -445,42 +457,42 @@ ${passwordLine}`;
 
         {/* Navigation Tabs (Only when authorized) */}
         {isAdminAuthorized && (
-          <div className="bg-subtle border-b border-line px-6 py-2.5 flex items-center justify-between flex-shrink-0">
-            <div className="flex items-center gap-2">
+          <div className="bg-surface border-b border-line px-6 py-2 flex items-center justify-between flex-shrink-0">
+            <div className="flex items-center gap-1 bg-subtle border border-line p-0.5 rounded-lg">
               <button
                 type="button"
                 onClick={() => setAdminSection('users')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${
                   adminSection === 'users'
-                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30'
-                    : 'text-ink-muted hover:text-ink hover:bg-subtle'
+                    ? 'bg-surface text-ink shadow-xs'
+                    : 'text-ink-2 hover:text-ink'
                 }`}
               >
-                <Users className="w-4 h-4" />
-                <span>👥 Співробітники та доступи ({userList.length})</span>
+                <Users className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>Співробітники та доступи ({userList.length})</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setAdminSection('api_keys')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition relative ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${
                   adminSection === 'api_keys'
-                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
-                    : 'text-ink-muted hover:text-ink hover:bg-subtle'
+                    ? 'bg-surface text-ink shadow-xs'
+                    : 'text-ink-2 hover:text-ink'
                 }`}
               >
-                <Bot className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-                <span>🤖 AI-Агенти та API-Ключі</span>
-                <span className="text-[9px] bg-gradient-to-r from-cyan-500 to-blue-500 text-ink px-2 py-0.5 rounded-full font-bold uppercase tracking-wider shadow-sm">
-                  Full God-Mode
+                <Bot className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>AI-Агенти та API-Ключі</span>
+                <span className="text-[10px] bg-subtle border border-line text-ink-2 px-1.5 py-0.5 rounded font-mono uppercase">
+                  Full API
                 </span>
               </button>
             </div>
 
             <div className="flex items-center gap-2 text-xs text-ink-muted">
-              <span className="flex items-center gap-1.5 px-3 py-1 bg-surface border border-line rounded-lg text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>REST API v1 • Active</span>
+              <span className="flex items-center gap-1.5 px-2.5 py-1 bg-subtle border border-line rounded-md text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>REST API v1 · Active</span>
               </span>
             </div>
           </div>
@@ -615,14 +627,15 @@ ${passwordLine}`;
 
                   {activeUserTab === 'active' && (
                     <button
+                      type="button"
                       onClick={() => {
                         setEditingUserId(null);
                         setIsCreating(true);
                       }}
-                      className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-md shadow-blue-600/20"
+                      className="crm-btn-primary h-8 px-3 text-xs"
                     >
                       <UserPlus className="w-3.5 h-3.5" />
-                      <span>+ Створити працівника</span>
+                      <span>Створити працівника</span>
                     </button>
                   )}
                 </div>
@@ -981,7 +994,7 @@ ${passwordLine}`;
 
                   <button
                     type="submit"
-                    className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold transition shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2"
+                    className="crm-btn-primary w-full h-10 justify-center text-xs"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>{editingUserId ? 'Зберегти зміни' : 'Створити працівника та видати доступ'}</span>
@@ -1043,7 +1056,7 @@ ${passwordLine}`;
                 <button
                   type="button"
                   onClick={() => setIsCreateKeyModalOpen(true)}
-                  className="px-5 py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-2xl font-bold text-xs transition shadow-lg shadow-indigo-600/30 flex items-center gap-2 border border-indigo-400/30"
+                  className="crm-btn-primary h-10 px-4 text-xs"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Створити новий API-ключ</span>
@@ -1052,38 +1065,38 @@ ${passwordLine}`;
             </div>
 
             {/* Keys Table & List */}
-            <div className="bg-surface border border-line rounded-3xl p-5 shadow-xl flex-1 flex flex-col min-h-0">
-              <div className="flex items-center justify-between pb-4 border-b border-line mb-4">
+            <div className="bg-surface border border-line rounded-2xl p-5 flex-1 flex flex-col min-h-0">
+              <div className="flex items-center justify-between pb-3 border-b border-line mb-3">
                 <div className="flex items-center gap-2">
-                  <Key className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                  <h4 className="text-sm font-bold text-ink">Активні API-Ключі для AI ({apiKeys.length})</h4>
+                  <Key className="w-4 h-4 text-ink-muted" strokeWidth={1.75} />
+                  <h4 className="text-sm font-semibold text-ink">Активні API-Ключі для AI ({apiKeys.length})</h4>
                 </div>
                 <button
                   type="button"
                   onClick={fetchApiKeys}
                   disabled={isLoadingKeys}
-                  className="text-xs text-ink-muted hover:text-ink px-3 py-1.5 rounded-xl bg-surface border border-line transition flex items-center gap-1.5"
+                  className="crm-btn-secondary h-8 px-3 text-xs"
                 >
-                  <RotateCcw className={`w-3.5 h-3.5 ${isLoadingKeys ? 'animate-spin text-indigo-600 dark:text-indigo-400' : ''}`} />
+                  <RotateCcw className={`w-3.5 h-3.5 ${isLoadingKeys ? 'animate-spin' : ''}`} />
                   <span>Оновити список</span>
                 </button>
               </div>
 
               <div className="flex-1 overflow-y-auto space-y-3 pr-1">
                 {isLoadingKeys && apiKeys.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-16 text-ink-muted gap-3">
-                    <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
+                  <div className="flex flex-col items-center justify-center py-8 text-ink-muted gap-2.5">
+                    <Loader2 className="w-6 h-6 animate-spin text-ink-muted" />
                     <span className="text-xs font-mono">Завантаження списку ключів...</span>
                   </div>
                 ) : apiKeys.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-16 text-center space-y-3">
-                    <div className="w-14 h-14 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/20">
-                      <Key className="w-7 h-7" />
+                  <div className="flex flex-col items-center justify-center py-6 text-center space-y-2">
+                    <div className="w-11 h-11 rounded-xl bg-subtle text-ink-2 flex items-center justify-center border border-line">
+                      <Key className="w-5 h-5" strokeWidth={1.7} />
                     </div>
                     <div className="space-y-1">
-                      <p className="text-sm font-bold text-ink">Немає жодного активного ключа</p>
+                      <p className="text-sm font-semibold text-ink">Немає жодного активного ключа</p>
                       <p className="text-xs text-ink-muted max-w-md">
-                        Натисніть кнопку «Створити новий API-ключ» вище, щоб згенерувати токен для підключення вашого ШІ-агента.
+                        Натисніть «Створити новий API-ключ» вище, щоб згенерувати персональний токен доступу для ШІ-агента.
                       </p>
                     </div>
                   </div>
@@ -1180,7 +1193,7 @@ ${passwordLine}`;
   -H "Content-Type: application/json"`}
                   </pre>
                   <p className="text-[11px] text-ink-muted">
-                    💡 <strong>ШІ-Команди:</strong> Надсилайте запити в <code className="text-indigo-700 dark:text-indigo-300">POST /api/agent/command</code> із параметрами <code className="text-indigo-700 dark:text-indigo-300">&#123; "action": "create_deal" | "send_message" | "create_task" | "search_deals", "payload": ... &#125;</code> для повної автоматизації.
+                    <strong className="text-ink-2">ШІ-Команди:</strong> Надсилайте запити в <code className="text-ink font-mono">POST /api/agent/command</code> із параметрами <code className="text-ink font-mono">&#123; "action": "create_deal" | "send_message" | "create_task" | "search_deals", "payload": ... &#125;</code> для повної автоматизації.
                   </p>
                 </div>
               </div>

@@ -447,6 +447,8 @@ export const CandidatesView: React.FC = () => {
                     <th className="py-2.5 pl-4 pr-2 w-9">
                       <button
                         type="button"
+                        aria-label="Вибрати всіх кандидатів"
+                        title="Вибрати всіх кандидатів"
                         onClick={() => toggleSelectAll(filteredCandidates.map(c => c.id))}
                         className={`w-4 h-4 rounded border flex items-center justify-center transition ${
                           filteredCandidates.length > 0 && filteredCandidates.every(c => selectedIds.has(c.id))
@@ -485,6 +487,8 @@ export const CandidatesView: React.FC = () => {
                         <td className="py-2.5 pl-4 pr-2" onClick={(e) => e.stopPropagation()}>
                           <button
                             type="button"
+                            aria-label={`Вибрати кандидата ${cand.name}`}
+                            title="Вибрати кандидата"
                             onClick={() => toggleSelectCandidate(cand.id)}
                             className={`w-4 h-4 rounded border flex items-center justify-center transition ${
                               isSelected ? 'bg-blue-600 border-blue-600 text-white' : 'bg-surface border-line-strong'
@@ -596,6 +600,8 @@ export const CandidatesView: React.FC = () => {
                     <div className="flex items-center gap-2.5 min-w-0">
                       <button
                         type="button"
+                        aria-label={`Вибрати кандидата ${cand.name}`}
+                        title="Вибрати кандидата"
                         onClick={(e) => { e.stopPropagation(); toggleSelectCandidate(cand.id); }}
                         className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 ${
                           selectedIds.has(cand.id) ? 'bg-blue-600 border-blue-600 text-white' : 'bg-surface border-line-strong'

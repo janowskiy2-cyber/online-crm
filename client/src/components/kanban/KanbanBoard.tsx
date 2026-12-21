@@ -53,7 +53,7 @@ type DealFilterId = 'all' | 'pinned' | 'future_tasks' | 'no_tasks' | 'overdue' |
 type GroupByMode = 'stage' | 'responsible' | 'task_status';
 
 const cleanLabel = (raw?: string) =>
-  (raw || '').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]+\s*/gu, '').trim() || raw || '';
+  (raw || '').replace(/^[\u{1F300}-\u{1FAFF}\u{2300}-\u{27BF}\uFE0F\u200D]+\s*/gu, '').trim() || raw || '';
 
 export const KanbanBoard: React.FC<KanbanBoardProps> = ({
   pipeline,
@@ -1004,6 +1004,8 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                           <td className="py-2.5 pl-4 pr-2" onClick={(e) => e.stopPropagation()}>
                             <button
                               type="button"
+                              aria-label="Вибрати угоду"
+                              title="Вибрати угоду"
                               onClick={(e) => handleToggleSelectDeal(deal.id, e)}
                               className={`w-4 h-4 rounded border flex items-center justify-center transition ${
                                 isSelected ? 'bg-blue-600 border-blue-600 text-white' : 'border-line-strong hover:border-blue-500 bg-surface'
@@ -1086,8 +1088,10 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                           </td>
 
                           <td className="py-2.5 px-3">
-                            <div className="text-ink-2 truncate max-w-[160px]">{deal.contact?.name || '—'}</div>
-                            {deal.contact?.phone && <div className="font-mono text-[11px] text-ink-muted">{deal.contact.phone}</div>}
+                            <div className="text-ink-2 truncate max-w-[165px]">{deal.contact?.name || deal.contact?.phone || '—'}</div>
+                            {deal.contact?.phone && deal.contact.phone !== deal.contact.name && (
+                              <div className="font-mono text-[11px] text-ink-muted">{deal.contact.phone}</div>
+                            )}
                           </td>
 
                           <td className="py-2.5 px-3">
