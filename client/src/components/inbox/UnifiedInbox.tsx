@@ -2230,10 +2230,10 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                 type="button"
                 onClick={handleCreateDealFromChat}
                 disabled={isCreatingDeal}
-                className="w-full py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-blue-600/30 active:scale-95 disabled:opacity-50"
+                className="crm-btn-primary w-full h-10 justify-center text-xs disabled:opacity-50"
               >
                 <Plus className="w-4 h-4" />
-                <span>{isCreatingDeal ? 'Створення угоди...' : '⚡ Створити картку клієнта'}</span>
+                <span>{isCreatingDeal ? 'Створення угоди...' : 'Створити картку клієнта'}</span>
               </button>
             </div>
           )}

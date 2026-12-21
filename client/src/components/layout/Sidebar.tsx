@@ -305,7 +305,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <aside
         className={`
           fixed md:static inset-y-0 left-0 z-40
-          ${isCollapsed ? 'md:w-[60px]' : 'md:w-[248px]'} w-[256px]
+          ${isCollapsed ? 'md:w-[60px]' : 'md:w-[260px]'} w-[260px]
           bitrix-glass-sidebar flex flex-col justify-between flex-shrink-0 select-none font-sans
           transform transition-all duration-200 ease-spring
           ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
@@ -329,7 +329,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </svg>
                 </div>
                 <div className={`min-w-0 flex-1 ${isCollapsed ? 'md:hidden' : ''}`}>
-                  <div className="font-display text-[13.5px] font-bold text-ink tracking-tight truncate leading-none">
+                  <div className="font-display text-[13px] font-bold text-ink tracking-tight truncate leading-none">
                     Recruiter I Club
                   </div>
                   <div className="flex items-center gap-1.5 mt-1">

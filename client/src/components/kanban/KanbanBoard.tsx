@@ -1102,7 +1102,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                             </button>
                           </td>
 
-                          <td className="py-2.5 px-3 max-w-[280px]">
+                          <td className="py-2.5 px-2.5 max-w-[225px]">
                             <div className="flex items-center gap-1.5 min-w-0">
                               <button
                                 type="button"
@@ -1127,14 +1127,14 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                             </div>
                           </td>
 
-                          <td className="py-2.5 px-2.5" onClick={(e) => e.stopPropagation()}>
-                            <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-line bg-surface max-w-[165px]">
+                          <td className="py-2.5 px-2" onClick={(e) => e.stopPropagation()}>
+                            <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-line bg-surface max-w-[148px]">
                               <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: stage?.color || '#3b82f6' }} />
                               <select
                                 value={deal.stageId}
                                 aria-label="Змінити етап"
                                 onChange={(e) => handleMoveDealStage(deal.id, e.target.value)}
-                                className="bg-transparent text-xs font-medium text-ink focus:outline-none cursor-pointer truncate max-w-[135px]"
+                                className="bg-transparent text-xs font-medium text-ink focus:outline-none cursor-pointer truncate max-w-[120px]"
                               >
                                 {stagesList.map(s => (
                                   <option key={s.id} value={s.id} className="bg-surface text-ink">
@@ -1220,7 +1220,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                             )}
                           </td>
 
-                          <td className="py-2.5 px-3 text-ink-2 truncate max-w-[140px]">
+                          <td className="py-2.5 px-2.5 text-ink-2 truncate max-w-[118px]">
                             {deal.responsible?.name || '—'}
                           </td>
 
