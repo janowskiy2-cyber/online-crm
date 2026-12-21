@@ -92,10 +92,15 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
-      <div className="bg-[#0b101b] border border-indigo-500/40 rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95">
+    <div className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-150">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="relative bg-[#0a0f1c]/95 border border-indigo-400/25 rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95"
+      >
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent pointer-events-none" />
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-gradient-to-r from-indigo-950/60 to-purple-950/60 flex-shrink-0">
+        <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between bg-gradient-to-r from-indigo-500/[0.12] to-purple-500/[0.08] flex-shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/30">
               <Cpu className="w-4 h-4 animate-pulse" />

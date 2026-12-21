@@ -81,9 +81,12 @@ export const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
       onClick={onClose}
     >
       <div 
-        className="bg-[#0e1424]/95 border border-white/15 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden backdrop-blur-2xl text-white animate-in zoom-in-95 duration-200"
+        role="dialog"
+        aria-modal="true"
+        className="relative bg-[#0a0f1c]/95 border border-white/[0.12] rounded-3xl w-full max-w-md shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden backdrop-blur-2xl text-white animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/55 to-transparent pointer-events-none z-20" />
         {/* Cover Banner with Bitrix24 Glass Accent */}
         <div className="relative h-28 bg-gradient-to-r from-blue-600/40 via-indigo-600/30 to-purple-600/40 border-b border-white/10 p-4 flex items-start justify-between">
           <div className="flex items-center gap-2">

@@ -311,7 +311,7 @@ export const LiveFeedView: React.FC = () => {
         {posts.map(post => (
           <div 
             key={post.id}
-            className="bitrix-widget-card p-5 space-y-4 transition hover:border-white/20"
+            className="bitrix-widget-card p-5 space-y-4 transition hover:border-white/[0.16] specular-rim"
           >
             {/* Header: Author & Recipient */}
             <div className="flex items-center justify-between">

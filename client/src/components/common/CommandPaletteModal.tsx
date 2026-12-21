@@ -22,7 +22,9 @@ import {
   Loader2,
   X,
   Briefcase,
-  Lock
+  Lock,
+  Keyboard,
+  Star
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
@@ -38,6 +40,7 @@ interface CommandPaletteModalProps {
   onOpenObjections: () => void;
   onOpenQRModal: () => void;
   onOpenAdminPanel: () => void;
+  onOpenShortcuts?: () => void;
 }
 
 interface PaletteAction {
@@ -63,6 +66,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   onOpenObjections,
   onOpenQRModal,
   onOpenAdminPanel,
+  onOpenShortcuts,
 }) => {
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
@@ -201,6 +205,31 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         onSelect: () => {
           onClose();
           onOpenAdminPanel();
+        },
+      },
+      {
+        id: 'act-pinned',
+        group: 'quick',
+        label: 'Обрані угоди (VIP)',
+        subtitle: 'Швидкий перехід до закріплених контрактів у воронці',
+        icon: Star,
+        iconClass: 'text-amber-400 bg-amber-500/15 border-amber-500/25',
+        onSelect: () => {
+          navigate('/deals?filter=pinned');
+          onClose();
+        },
+      },
+      {
+        id: 'act-shortcuts',
+        group: 'quick',
+        label: 'Гарячі клавіші CRM (?)',
+        subtitle: 'Повний довідник швидких команд клавіатури',
+        shortcut: '?',
+        icon: Keyboard,
+        iconClass: 'text-cyan-400 bg-cyan-500/15 border-cyan-500/25',
+        onSelect: () => {
+          onClose();
+          onOpenShortcuts?.();
         },
       },
       // Navigation

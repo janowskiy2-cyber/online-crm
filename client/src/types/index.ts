@@ -60,12 +60,15 @@ export interface Contact {
   id: string;
   name: string;
   phone?: string;
+  phone2?: string;
   email?: string;
   whatsapp?: string;
   telegram?: string;
   position?: string;
+  avatar?: string;
   companyId?: string;
   company?: Company;
+  deals?: Deal[];
   type?: 'employer' | 'candidate' | 'agency_partner' | 'logistician' | string;
   country?: string;
   profession?: string;
@@ -81,6 +84,8 @@ export interface Contact {
   bio?: string;
   birthDate?: string;
   citizenship?: string;
+  isDeleted?: boolean;
+  deletedAt?: string;
 }
 
 export interface Company {
@@ -92,6 +97,11 @@ export interface Company {
   address?: string;
   industry?: string;
   type?: 'client_enterprise' | 'donor_agency' | 'logistics_partner';
+  contacts?: Contact[];
+  deals?: Deal[];
+  _count?: { deals?: number; contacts?: number };
+  isDeleted?: boolean;
+  deletedAt?: string;
 }
 
 export interface Deal {
@@ -106,9 +116,12 @@ export interface Deal {
   contact?: Contact;
   companyId?: string;
   company?: Company;
+  lossReason?: string;
   tags?: string;
   customFields?: string;
   projectId?: ProjectCategory;
+  isDeleted?: boolean;
+  deletedAt?: string;
   createdAt?: string;
   updatedAt?: string;
   notes?: DealNote[];
@@ -139,6 +152,7 @@ export interface Task {
   text: string;
   dueDate: string;
   isCompleted: boolean;
+  isDeleted?: boolean;
   createdAt?: string;
 }
 
@@ -146,8 +160,11 @@ export interface ChatMessage {
   id: string;
   dealId?: string;
   contactId?: string;
-  channel: 'whatsapp' | 'telegram';
+  channel: 'whatsapp' | 'telegram' | 'internal';
   direction: 'incoming' | 'outgoing';
+  isOutgoing?: boolean;
+  isFromUser?: boolean;
+  type?: string;
   senderName?: string;
   senderPhone?: string;
   senderTgId?: string;
@@ -160,6 +177,7 @@ export interface ChatMessage {
     id: string;
     name: string;
     phone?: string;
+    telegram?: string;
   };
   deal?: {
     id: string;

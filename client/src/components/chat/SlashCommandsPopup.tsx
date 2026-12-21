@@ -53,7 +53,7 @@ export const SlashCommandsPopup: React.FC<SlashCommandsPopupProps> = ({
   if (filtered.length === 0) return null;
 
   return (
-    <div className="absolute bottom-full mb-2 left-0 right-0 max-w-xl z-50 bitrix-glass bg-slate-950/95 border border-emerald-500/40 rounded-2xl shadow-2xl p-2 backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-2">
+    <div className="absolute bottom-full mb-2 left-0 right-0 max-w-xl z-50 bg-[#0a0f1c]/95 border border-emerald-400/30 rounded-2xl shadow-[0_24px_60px_-12px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.1)] p-2 backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-2">
       <div className="px-3 py-1.5 border-b border-white/10 flex items-center justify-between text-[11px] text-slate-400">
         <div className="flex items-center gap-1.5 font-bold text-emerald-400">
           <Command className="w-3.5 h-3.5" />

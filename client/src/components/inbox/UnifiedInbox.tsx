@@ -411,7 +411,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
       dialogsMap.set(key, {
         key,
         senderName: resolvedName,
-        channel: msg.channel,
+    channel: msg.channel === 'internal' ? 'whatsapp' : msg.channel,
         phoneOrId: msg.senderPhone || msg.senderTgId || '',
         lastMessage: msg,
         messages: [msg],
@@ -1211,18 +1211,18 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
               )}
 
               {activeDeal && currentPipeline && (
-                <div className="px-4 sm:px-6 py-2 bg-[#0c101c] border-t border-slate-800/80 flex items-center gap-1.5 overflow-x-auto">
-                  <span className="text-[10px] text-slate-500 uppercase font-bold mr-1">Етап:</span>
+                <div className="px-4 sm:px-6 py-2 bg-[#080c16]/90 border-t border-white/[0.07] flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+                  <span className="text-[10px] text-slate-500 uppercase font-bold mr-1 flex-shrink-0">Етап:</span>
                   {(currentPipeline?.stages || []).map((stg) => {
                     const isCurrent = activeDeal.stageId === stg.id;
                     return (
                       <button
                         key={stg.id}
                         onClick={() => handleStageChange(stg.id)}
-                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1 transition whitespace-nowrap ${
+                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1 transition whitespace-nowrap flex-shrink-0 ${
                           isCurrent
-                            ? 'bg-blue-600 text-white shadow-sm'
-                            : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800'
+                            ? 'bg-blue-600/90 text-white shadow-[0_0_12px_rgba(59,130,246,0.35)] border border-blue-400/40'
+                            : 'bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 border border-white/[0.07]'
                         }`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: stg.color }} />
@@ -2175,7 +2175,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
         <ErrorBoundary fallbackTitle="Помилка відкриття картки клієнта" onClose={() => setModalDealId(null)}>
           <DealDetailModal
             dealId={modalDealId}
-            pipeline={currentPipeline || pipelines[0] || { id: 'default', name: 'Воронка', stages: [] }}
+            pipeline={currentPipeline || pipelines[0] || { id: 'default', name: 'Воронка', sortOrder: 0, stages: [] }}
             onClose={() => {
               setModalDealId(null);
               if (activeDeal?.id) {

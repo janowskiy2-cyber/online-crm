@@ -397,12 +397,15 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
   const displayEmail = company?.email || contact?.email || '';
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/35 backdrop-blur-xl flex items-center justify-center p-2 sm:p-4 md:p-6 font-[-apple-system,BlinkMacSystemFont,'SF_Pro_Display','Inter',sans-serif]">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xl flex items-center justify-center p-2 sm:p-4 md:p-6 font-sans">
       <div 
-        className="relative flex flex-col w-full h-full sm:max-w-[1500px] 2xl:max-w-[1750px] sm:h-[95vh] rounded-3xl shadow-[0_24px_70px_rgba(0,0,0,0.18)] overflow-hidden border border-black/[0.08] dark:border-white/10 bg-[#F5F5F7] dark:bg-[#1C1C1E] animate-in fade-in zoom-in-95 duration-200"
+        role="dialog"
+        aria-modal="true"
+        className="relative flex flex-col w-full h-full sm:max-w-[1500px] 2xl:max-w-[1750px] sm:h-[95vh] rounded-3xl shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden border border-white/[0.12] bg-[#0a0f1c]/95 backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-200"
       >
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/55 to-transparent pointer-events-none z-20" />
         {/* Top Header Bar */}
-        <div className="h-16 px-4 sm:px-6 border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between bg-white/80 dark:bg-black/40 backdrop-blur-xl flex-shrink-0">
+        <div className="h-16 px-4 sm:px-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02] backdrop-blur-xl flex-shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0071E3]/20 border border-[#0071E3]/20 flex items-center justify-center text-[#0071E3] dark:text-blue-400 flex-shrink-0 shadow-sm">
               <Building2 className="w-5 h-5" />

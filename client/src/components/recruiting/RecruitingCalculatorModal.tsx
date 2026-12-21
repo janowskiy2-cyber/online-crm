@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Calculator, Download, Send, CheckCircle2, FileText, Globe2, Users, DollarSign } from 'lucide-react';
+import { X, Calculator, Download, Send, CheckCircle2, FileText, Globe2, Users, DollarSign, Copy, Check } from 'lucide-react';
 
 interface RecruitingCalculatorModalProps {
   onClose: () => void;
@@ -15,6 +15,7 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
   const [headcount, setHeadcount] = useState(5);
   const [salaryPerWorker, setSalaryPerWorker] = useState(900); // in EUR
   const [contractMonths, setContractMonths] = useState(12);
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   // Pricing formula based on tariff grid
   let pricePerWorker = 1000;
@@ -37,6 +38,21 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
 
   const formatEUR = (val: number) => `€${new Intl.NumberFormat('ru-RU').format(val)}`;
 
+  const handleCopySummary = () => {
+    const text = [
+      `📊 Розрахунок міжнародного найму персоналу`,
+      `• Профіль: ${profileType === 'russian' ? 'Російськомовні (Центральна Азія)' : 'Англомовні (Індія / Азія / Африка)'}`,
+      `• Країна: ${country}`,
+      `• Кількість: ${headcount} осіб`,
+      `• Ставка за 1 працівника: ${formatEUR(pricePerWorker)}`,
+      `• Загальний бюджет: ${formatEUR(totalRecruitingCost)} (~${formatEUR(costPerMonthPerPlace)}/міс за робоче місце)`,
+      `• Графік 4×25%: 4 транші по ${formatEUR(milestonePayment)}`
+    ].join('\n');
+    navigator.clipboard.writeText(text).catch(() => {});
+    setCopiedSummary(true);
+    setTimeout(() => setCopiedSummary(false), 2200);
+  };
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -49,21 +65,26 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 font-['Inter',sans-serif]"
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="bg-[#111827] border border-slate-700/80 rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="relative bg-[#0a0f1c]/95 border border-white/[0.12] rounded-3xl w-full max-w-3xl shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+      >
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent pointer-events-none" />
         
         {/* Header */}
-        <div className="h-16 px-6 border-b border-slate-800 flex items-center justify-between bg-[#141b2d]">
+        <div className="h-16 px-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center border border-amber-500/30">
+            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center border border-amber-400/30 shadow-[0_0_20px_-4px_rgba(245,158,11,0.3)]">
               <Calculator className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <h2 className="font-display text-base font-bold text-white flex items-center gap-2">
                 <span>Калькулятор міжнародного найму персоналу</span>
-                <span className="text-[10px] bg-blue-500/20 text-blue-400 font-bold px-2 py-0.5 rounded-full">Тарифна сітка</span>
+                <span className="text-[10px] font-mono bg-blue-500/15 text-blue-300 border border-blue-400/25 font-bold px-2 py-0.5 rounded-full">Тарифна сітка</span>
               </h2>
               <p className="text-xs text-slate-400">
                 Розрахунок вартості залучення робітників з Азії, Африки та Центральної Азії
@@ -78,7 +99,7 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
             aria-label="Закрити"
             data-testid="close-modal"
             data-modal-close="calculator"
-            className="p-2 text-slate-400 hover:text-white rounded-xl transition hover:bg-slate-800"
+            className="p-2 text-slate-400 hover:text-white rounded-xl transition hover:bg-white/[0.08]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -266,7 +287,16 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
             </div>
 
             {/* Action Buttons */}
-            <div className="pt-2 flex gap-2">
+            <div className="pt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleCopySummary}
+                className="crm-btn-secondary py-2.5 px-4 text-xs font-semibold rounded-2xl whitespace-nowrap"
+              >
+                {copiedSummary ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                <span>{copiedSummary ? 'Скопійовано!' : 'Скопіювати'}</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => {
@@ -282,7 +312,7 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
                   }
                   onClose();
                 }}
-                className="flex-1 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-2xl flex items-center justify-center gap-2 transition shadow-md shadow-blue-600/30"
+                className="flex-1 py-2.5 crm-btn-primary text-xs font-bold rounded-2xl flex items-center justify-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Застосувати розрахунок до угоди</span>

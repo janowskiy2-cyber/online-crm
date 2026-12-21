@@ -110,12 +110,13 @@ export const NotificationsPopover: React.FC<NotificationsPopoverProps> = ({
   return (
     <div 
       ref={popoverRef}
-      className="absolute right-0 top-12 w-80 sm:w-96 bg-slate-900/95 border border-white/15 rounded-2xl shadow-2xl backdrop-blur-2xl p-0 z-50 animate-in fade-in zoom-in-95 font-['Inter',sans-serif] overflow-hidden"
+      className="absolute right-0 top-12 w-80 sm:w-96 bg-[#0a0f1c]/95 border border-white/[0.12] rounded-2xl shadow-[0_28px_70px_-14px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl p-0 z-50 animate-in fade-in zoom-in-95 font-sans overflow-hidden"
     >
       {/* Header */}
-      <div className="p-3.5 border-b border-white/10 flex items-center justify-between bg-white/[0.04]">
+      <div className="relative p-3.5 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.025]">
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/45 to-transparent pointer-events-none" />
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30">
+          <div className="w-7 h-7 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center border border-blue-400/25">
             <Bell className="w-4 h-4" />
           </div>
           <div>

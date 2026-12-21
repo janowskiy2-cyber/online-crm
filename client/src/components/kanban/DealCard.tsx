@@ -22,13 +22,15 @@ import {
   Send,
   Sparkles,
   Flame,
-  CheckSquare
+  CheckSquare,
+  Star
 } from 'lucide-react';
 import { Deal, Stage } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { DEFAULT_ADMIN_AVATAR } from '../../constants/defaultAvatar';
 import { api } from '../../services/api';
 import { soundService } from '../../services/sound.service';
+import { getPinnedDealIds, togglePinnedDealId } from '../../utils/pinnedDeals';
 
 interface DealCardProps {
   deal: Deal;
@@ -57,6 +59,19 @@ export const DealCard: React.FC<DealCardProps> = ({
 }) => {
   const { currentUser, users } = useAuth();
   const [copiedLink, setCopiedLink] = useState(false);
+  const [isPinned, setIsPinned] = useState<boolean>(() => getPinnedDealIds().has(deal.id));
+
+  useEffect(() => {
+    const syncPin = () => setIsPinned(getPinnedDealIds().has(deal.id));
+    window.addEventListener('crm:pins-changed', syncPin);
+    return () => window.removeEventListener('crm:pins-changed', syncPin);
+  }, [deal.id]);
+
+  const handleTogglePin = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const next = togglePinnedDealId(deal.id);
+    setIsPinned(next.has(deal.id));
+  };
   const [isStagePickerOpen, setIsStagePickerOpen] = useState(false);
   
   // Expandable Mini-Card Drawer State
@@ -463,8 +478,21 @@ export const DealCard: React.FC<DealCardProps> = ({
           </h4>
         </div>
 
-        {/* Top Right: Expand Drawer Button & Copy Link */}
+        {/* Top Right: Pin Star, Expand Drawer Button & Copy Link */}
         <div className="flex items-center gap-1 flex-shrink-0">
+          <button
+            type="button"
+            onClick={handleTogglePin}
+            className={`p-1 rounded-full border transition-all flex items-center justify-center active:scale-95 ${
+              isPinned
+                ? 'opacity-100 bg-amber-500/15 text-amber-400 border-amber-400/35 shadow-[0_0_10px_rgba(251,191,36,0.25)]'
+                : 'opacity-0 group-hover:opacity-100 bg-white/[0.04] text-slate-400 hover:text-amber-300 border-white/[0.06]'
+            }`}
+            title={isPinned ? "Прибрати з обраних" : "Закріпити у вибраних"}
+          >
+            <Star className={`w-3 h-3 ${isPinned ? 'fill-amber-400 text-amber-400' : ''}`} />
+          </button>
+
           <button
             type="button"
             onClick={(e) => {

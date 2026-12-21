@@ -4816,11 +4816,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
       {/* KP Generator Modal */}
       {isKPModalOpen && (
         <KPGeneratorModal
-          dealId={deal.id}
-          dealTitle={deal.title}
-          contactName={deal.contact?.name || 'Керівник підприємства'}
-          companyName={deal.company?.name || 'ТОВ "Підприємство"'}
+          deal={deal}
           onClose={() => setIsKPModalOpen(false)}
+          onSendToWhatsApp={(text) => {
+            setChatMessageText(text);
+            setActiveTab('chat');
+            setIsKPModalOpen(false);
+          }}
         />
       )}
 
@@ -4828,7 +4830,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
       {isObjectionsModalOpen && (
         <ObjectionsCheatSheetModal
           onClose={() => setIsObjectionsModalOpen(false)}
-          onApplyScript={(scriptText) => {
+          onSendToChat={(scriptText: string) => {
             setChatMessageText(scriptText);
             setActiveTab('chat');
             setIsObjectionsModalOpen(false);

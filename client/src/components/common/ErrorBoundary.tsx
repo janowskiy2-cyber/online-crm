@@ -47,8 +47,9 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-['Inter',sans-serif]">
-          <div className="bg-[#0f172a] border border-rose-500/30 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl space-y-5 animate-in fade-in zoom-in-95 text-white">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans">
+          <div className="relative overflow-hidden bg-[#0a0f1c]/95 border border-rose-500/30 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl space-y-5 animate-in fade-in zoom-in-95 text-white">
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-rose-400/55 to-transparent pointer-events-none" />
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-6 h-6 text-rose-400" />

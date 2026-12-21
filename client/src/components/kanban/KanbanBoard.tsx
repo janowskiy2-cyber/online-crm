@@ -20,10 +20,14 @@ import {
   ArrowUpDown,
   Phone,
   MessageSquare,
-  ExternalLink
+  ExternalLink,
+  Star,
+  EyeOff,
+  Columns3
 } from 'lucide-react';
 import { Deal, Pipeline } from '../../types';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { getPinnedDealIds, togglePinnedDealId } from '../../utils/pinnedDeals';
 import { api, socket } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { soundService } from '../../services/sound.service';
@@ -56,11 +60,26 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
   openCreateDeal,
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { currentUser, users } = useAuth();
   const [deals, setDeals] = useState<Deal[]>([]);
   const [pendingLossDeal, setPendingLossDeal] = useState<{ id: string; title: string; targetStageId: string } | null>(null);
   const [pendingPauseDeal, setPendingPauseDeal] = useState<{ id: string; title: string; targetStageId: string } | null>(null);
-  const [activeFilter, setActiveFilter] = useState<'all' | 'future_tasks' | 'no_tasks' | 'overdue' | 'my_deals' | 'deferred'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'pinned' | 'future_tasks' | 'no_tasks' | 'overdue' | 'my_deals' | 'deferred'>('all');
+  const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => getPinnedDealIds());
+  const [hideEmptyStages, setHideEmptyStages] = useState<boolean>(false);
+
+  useEffect(() => {
+    const syncPins = () => setPinnedIds(getPinnedDealIds());
+    window.addEventListener('crm:pins-changed', syncPins);
+    return () => window.removeEventListener('crm:pins-changed', syncPins);
+  }, []);
+
+  useEffect(() => {
+    if (location.search.includes('filter=pinned')) {
+      setActiveFilter('pinned');
+    }
+  }, [location.search]);
   const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
   const [isDuplicatesModalOpen, setIsDuplicatesModalOpen] = useState(false);
@@ -101,6 +120,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
 
   const isTaskDeleted = (t: any) => Boolean(t?.isDeleted);
 
+  const pinnedCount = deals.filter(d => pinnedIds.has(d.id)).length;
   const futureTaskCount = deals.filter(d => {
     const active = (d.tasks || []).filter(t => !t.isCompleted && !isTaskDeleted(t));
     return active.length > 0 && active.every(t => new Date(t.dueDate).getTime() >= Date.now());
@@ -134,6 +154,9 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         if (recentlyMovedDealId && d.id === recentlyMovedDealId) {
           return true;
         }
+        if (activeFilter === 'pinned') {
+          return pinnedIds.has(d.id);
+        }
         if (activeFilter === 'future_tasks') {
           const active = (d.tasks || []).filter(t => !t.isCompleted && !isTaskDeleted(t));
           return active.length > 0 && active.every(t => new Date(t.dueDate).getTime() >= Date.now());
@@ -157,7 +180,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         }
         return true;
       });
-  }, [deals, stagesList, activeFilter, recentlyMovedDealId, currentUserId]);
+  }, [deals, stagesList, activeFilter, recentlyMovedDealId, currentUserId, pinnedIds]);
 
   const sortedTableDeals = useMemo(() => {
     const arr = [...filteredDeals];
@@ -559,20 +582,36 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
             </button>
           </div>
 
-          {/* Density Toggle */}
+          {/* Density & Empty-Stage Collapse Toggles */}
           {viewMode === 'kanban' && (
-            <button
-              type="button"
-              onClick={handleToggleDensity}
-              title={density === 'comfortable' ? 'Увімкнути компактний режим карток' : 'Увімкнути комфортний режим карток'}
-              className={`h-9 px-2.5 rounded-xl border text-[11px] font-medium flex items-center gap-1.5 transition ${
-                density === 'compact'
-                  ? 'bg-blue-500/15 text-blue-300 border-blue-400/30'
-                  : 'bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 border-white/[0.08]'
-              }`}
-            >
-              <Rows3 className="w-3.5 h-3.5" />
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleToggleDensity}
+                title={density === 'comfortable' ? 'Увімкнути компактний режим карток' : 'Увімкнути комфортний режим карток'}
+                className={`h-9 px-2.5 rounded-xl border text-[11px] font-medium flex items-center gap-1.5 transition ${
+                  density === 'compact'
+                    ? 'bg-blue-500/15 text-blue-300 border-blue-400/30'
+                    : 'bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 border-white/[0.08]'
+                }`}
+              >
+                <Rows3 className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setHideEmptyStages(prev => !prev)}
+                title={hideEmptyStages ? 'Показати всі етапи воронки' : 'Приховати порожні колонки без угод'}
+                className={`h-9 px-2.5 rounded-xl border text-[11px] font-medium flex items-center gap-1.5 transition whitespace-nowrap ${
+                  hideEmptyStages
+                    ? 'bg-indigo-500/15 text-indigo-300 border-indigo-400/35'
+                    : 'bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 border-white/[0.08]'
+                }`}
+              >
+                {hideEmptyStages ? <Columns3 className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                <span className="hidden 2xl:inline">{hideEmptyStages ? 'Показати всі етапи' : 'Приховати порожні'}</span>
+              </button>
+            </>
           )}
 
           <button
@@ -652,6 +691,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
       <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-2.5 flex-shrink-0 text-[11px]">
         {[
           { id: 'all', label: 'Всі угоди', count: deals.length, activeClass: 'bg-white/[0.12] text-white border-white/20', badgeClass: 'bg-white/15 text-white' },
+          { id: 'pinned', label: 'Обрані', count: pinnedCount, icon: Star, iconClass: 'text-amber-400 fill-amber-400', activeClass: 'bg-amber-500/15 text-amber-300 border-amber-400/35', badgeClass: 'bg-amber-500/20 text-amber-300' },
           { id: 'future_tasks', label: 'З задачами', count: futureTaskCount, dot: 'bg-emerald-400', activeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35', badgeClass: 'bg-emerald-500/20 text-emerald-300' },
           { id: 'no_tasks', label: 'Без задач', count: noTaskCount, icon: AlertTriangle, iconClass: 'text-amber-400', activeClass: 'bg-amber-500/15 text-amber-300 border-amber-400/35', badgeClass: 'bg-amber-500/20 text-amber-300' },
           { id: 'overdue', label: 'Прострочені', count: overdueCount, icon: Flame, iconClass: 'text-rose-400', activeClass: 'bg-rose-500/15 text-rose-300 border-rose-400/35', badgeClass: 'bg-rose-500/20 text-rose-300' },
@@ -779,9 +819,24 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                         </button>
                       </td>
                       <td className="py-2.5 px-3 max-w-[280px]">
-                        <h4 className="font-semibold text-white group-hover:text-blue-300 transition truncate">{deal.title}</h4>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPinnedIds(new Set(togglePinnedDealId(deal.id)));
+                            }}
+                            title={pinnedIds.has(deal.id) ? 'Прибрати з обраних' : 'Закріпити у вибраних'}
+                            className={`p-0.5 rounded transition flex-shrink-0 ${
+                              pinnedIds.has(deal.id) ? 'text-amber-400' : 'text-slate-600 opacity-0 group-hover:opacity-100 hover:text-amber-300'
+                            }`}
+                          >
+                            <Star className={`w-3.5 h-3.5 ${pinnedIds.has(deal.id) ? 'fill-amber-400' : ''}`} />
+                          </button>
+                          <h4 className="font-semibold text-white group-hover:text-blue-300 transition truncate">{deal.title}</h4>
+                        </div>
                         {deal.company?.name && (
-                          <div className="text-[10px] text-slate-400 truncate mt-0.5">{deal.company.name}</div>
+                          <div className="text-[10px] text-slate-400 truncate mt-0.5 pl-5">{deal.company.name}</div>
                         )}
                       </td>
                       <td className="py-2.5 px-3" onClick={(e) => e.stopPropagation()}>
@@ -851,10 +906,14 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         <div className="flex-1 overflow-x-auto overflow-y-hidden snap-x snap-mandatory scroll-smooth touch-pan-x">
           <DragDropContext onDragEnd={onDragEnd}>
             <div className="flex gap-3 h-full min-w-max pb-2 px-0.5">
-              {stagesList.map((stage) => {
-                const stageDeals = filteredDeals.filter((d) => d && d.stageId === stage.id);
-                const totalStageBudget = stageDeals.reduce((sum, d) => sum + (Number(d.budget) || 0), 0);
-                const stageColor = stage.color || '#3b82f6';
+              {(() => {
+                const visibleStages = hideEmptyStages
+                  ? stagesList.filter((stg, idx) => filteredDeals.some(d => d && d.stageId === stg.id) || (filteredDeals.length === 0 && idx === 0))
+                  : stagesList;
+                return visibleStages.map((stage) => {
+                  const stageDeals = filteredDeals.filter((d) => d && d.stageId === stage.id);
+                  const totalStageBudget = stageDeals.reduce((sum, d) => sum + (Number(d.budget) || 0), 0);
+                  const stageColor = stage.color || '#3b82f6';
 
                 return (
                   <div
@@ -965,7 +1024,8 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                     )}
                   </div>
                 );
-              })}
+                });
+              })()}
             </div>
           </DragDropContext>
         </div>

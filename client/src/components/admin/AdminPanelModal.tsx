@@ -402,13 +402,18 @@ ${passwordLine}`;
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 font-['Inter',sans-serif]"
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="bg-[#0e131f] border border-slate-700/80 rounded-3xl w-full max-w-5xl h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="relative bg-[#0a0f1c]/95 border border-white/[0.12] rounded-3xl w-full max-w-5xl h-[90vh] flex flex-col shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+      >
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-rose-400/55 to-transparent pointer-events-none" />
         
         {/* Top Header */}
-        <div className="h-16 px-6 border-b border-slate-800 flex items-center justify-between bg-[#131929] flex-shrink-0">
+        <div className="h-16 px-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02] flex-shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30 shadow-lg shadow-rose-500/10">
               <ShieldAlert className="w-5 h-5" />
@@ -440,7 +445,7 @@ ${passwordLine}`;
 
         {/* Navigation Tabs (Only when authorized) */}
         {isAdminAuthorized && (
-          <div className="bg-[#101626] border-b border-slate-800/80 px-6 py-2.5 flex items-center justify-between flex-shrink-0">
+          <div className="bg-white/[0.015] border-b border-white/[0.07] px-6 py-2.5 flex items-center justify-between flex-shrink-0">
             <div className="flex items-center gap-2">
               <button
                 type="button"

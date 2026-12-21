@@ -10,6 +10,7 @@ import { LoginPage } from './components/auth/LoginPage';
 import { CallModal } from './components/telephony/CallModal';
 import { CommandPaletteModal } from './components/common/CommandPaletteModal';
 import { FocusBriefingModal } from './components/common/FocusBriefingModal';
+import { ShortcutsModal } from './components/common/ShortcutsModal';
 import { useAuth } from './context/AuthContext';
 import { api, socket } from './services/api';
 import { Pipeline, ProjectCategory } from './types';
@@ -78,6 +79,19 @@ export function App() {
   const [createDealStageId, setCreateDealStageId] = useState<string | undefined>(undefined);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isFocusBriefingOpen, setIsFocusBriefingOpen] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+
+  const handleSelectPipeline = (pipeId: string) => {
+    setActivePipelineId(pipeId);
+    const p = pipelines.find(x => x.id === pipeId);
+    if (p) {
+      const n = (p.name || '').toLowerCase();
+      if (p.id === 'pipe-visas-logistics' || n.includes('віз')) setCurrentWorkspace('legal_logistics');
+      else if (p.id === 'pipe-agencies-network' || n.includes('агенц')) setCurrentWorkspace('agencies');
+      else if (p.id === 'pipe-candidates-funnel' || n.includes('кандидат')) setCurrentWorkspace('candidates');
+      else setCurrentWorkspace('employers');
+    }
+  };
 
   const handleOpenCreateDeal = (stageId?: string) => {
     setCreateDealStageId(stageId);
@@ -140,11 +154,37 @@ export function App() {
       } else if (e.altKey && e.key.toLowerCase() === 'f') {
         e.preventDefault();
         setIsFocusBriefingOpen(prev => !prev);
+      } else if (e.altKey && e.key === '1') {
+        e.preventDefault();
+        setCurrentTab('deals');
+        navigate('/deals');
+      } else if (e.altKey && e.key === '2') {
+        e.preventDefault();
+        setCurrentTab('inbox');
+        navigate('/inbox');
+      } else if (e.altKey && e.key === '3') {
+        e.preventDefault();
+        setCurrentTab('tasks');
+        navigate('/tasks');
+      } else if (e.altKey && e.key === '4') {
+        e.preventDefault();
+        setCurrentTab('candidates');
+        navigate('/candidates');
+      } else if (e.altKey && e.key === '5') {
+        e.preventDefault();
+        setCurrentTab('analytics');
+        navigate('/analytics');
+      } else if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const anyModalOpen = isCreateDealOpen || isCommandPaletteOpen || isFocusBriefingOpen || isAdminPanelOpen || isUserSwitcherOpen || isCalcOpen || isObjectionsOpen || isQROpen || Boolean(selectedColleague) || Boolean(activeCallSession);
+        if (!anyModalOpen || isShortcutsOpen) {
+          e.preventDefault();
+          setIsShortcutsOpen(prev => !prev);
+        }
       }
     };
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-  }, [isAuthenticated]);
+  }, [isAuthenticated, navigate, isCreateDealOpen, isCommandPaletteOpen, isFocusBriefingOpen, isAdminPanelOpen, isUserSwitcherOpen, isCalcOpen, isObjectionsOpen, isQROpen, selectedColleague, activeCallSession, isShortcutsOpen]);
 
   // Deep linking: URL match for /deals/:dealId
   const dealMatch = useMatch('/deals/:dealId');
@@ -303,7 +343,7 @@ export function App() {
                     <KanbanBoard
                       pipeline={activePipeline}
                       pipelines={pipelines}
-                      onSelectPipeline={setActivePipelineId}
+                      onSelectPipeline={handleSelectPipeline}
                       projectId={currentWorkspace}
                       searchQuery={searchQuery}
                       refreshTrigger={refreshTrigger}
@@ -318,7 +358,7 @@ export function App() {
                     <KanbanBoard
                       pipeline={activePipeline}
                       pipelines={pipelines}
-                      onSelectPipeline={setActivePipelineId}
+                      onSelectPipeline={handleSelectPipeline}
                       projectId={currentWorkspace}
                       searchQuery={searchQuery}
                       refreshTrigger={refreshTrigger}
@@ -448,6 +488,13 @@ export function App() {
         onOpenObjections={() => setIsObjectionsOpen(true)}
         onOpenQRModal={() => handleOpenQRModal()}
         onOpenAdminPanel={() => setIsAdminPanelOpen(true)}
+        onOpenShortcuts={() => setIsShortcutsOpen(true)}
+      />
+
+      {/* Keyboard Shortcuts Cheat-Sheet Modal (?) */}
+      <ShortcutsModal
+        isOpen={isShortcutsOpen}
+        onClose={() => setIsShortcutsOpen(false)}
       />
 
       {/* Executive Focus Briefing Modal (Alt+F) */}

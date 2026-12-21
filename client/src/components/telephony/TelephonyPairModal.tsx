@@ -62,12 +62,16 @@ export const TelephonyPairModal: React.FC<TelephonyPairModalProps> = ({ onClose 
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 font-['Inter',sans-serif] animate-in fade-in">
-      <div className="relative overflow-hidden bg-[#0a0f1d] border border-blue-500/30 rounded-3xl w-full max-w-lg shadow-[0_0_35px_rgba(59,130,246,0.25)] backdrop-blur-2xl text-slate-100">
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 to-transparent" />
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="relative overflow-hidden bg-[#0a0f1c]/95 border border-blue-400/25 rounded-3xl w-full max-w-lg shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl text-slate-100"
+      >
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/55 to-transparent pointer-events-none" />
 
         {/* Header */}
-        <div className="h-16 px-6 border-b border-white/[0.08] flex items-center justify-between bg-blue-950/20">
+        <div className="h-16 px-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30 shadow-[0_0_12px_rgba(59,130,246,0.3)]">
               <Smartphone className="w-5 h-5" />

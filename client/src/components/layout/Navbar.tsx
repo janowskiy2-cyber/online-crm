@@ -94,6 +94,8 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   currentWorkspace,
   setCurrentWorkspace,
+  pipelines,
+  setActivePipelineId,
   searchQuery,
   setSearchQuery,
   openCreateDeal,
@@ -312,13 +314,27 @@ export const Navbar: React.FC<NavbarProps> = ({
               const isActive = currentWorkspace === proj.id;
               const handleWorkspaceSelect = () => {
                 setCurrentWorkspace(proj.id);
-                if (proj.id === 'candidates') {
-                  navigate('/candidates');
-                } else if (proj.id === 'employers') {
+                const findPipeline = (id: string, keyword: string, fallbackDefault = false) =>
+                  pipelines.find(p => p.id === id) ||
+                  pipelines.find(p => (p.name || '').toLowerCase().includes(keyword)) ||
+                  (fallbackDefault ? (pipelines.find(p => p.isDefault) || pipelines[0]) : undefined);
+
+                let matched: Pipeline | undefined;
+                if (proj.id === 'employers') {
+                  matched = findPipeline('pipe-employers-sales', 'роботодав', true);
+                  if (matched) setActivePipelineId(matched.id);
                   navigate('/deals');
+                } else if (proj.id === 'candidates') {
+                  matched = findPipeline('pipe-candidates-funnel', 'кандидат');
+                  if (matched) setActivePipelineId(matched.id);
+                  navigate('/candidates');
                 } else if (proj.id === 'agencies') {
+                  matched = findPipeline('pipe-agencies-network', 'агенц');
+                  if (matched) setActivePipelineId(matched.id);
                   navigate('/contacts');
                 } else if (proj.id === 'legal_logistics') {
+                  matched = findPipeline('pipe-visas-logistics', 'віз');
+                  if (matched) setActivePipelineId(matched.id);
                   navigate('/deals');
                 }
               };

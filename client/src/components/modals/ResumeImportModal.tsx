@@ -362,11 +362,16 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto font-['Inter',sans-serif]">
-      <div className="bitrix-glass w-full max-w-2xl rounded-2xl border border-white/15 shadow-2xl overflow-hidden animate-in fade-in my-8">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto font-sans animate-in fade-in duration-150">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="relative bg-[#0a0f1c]/95 w-full max-w-2xl rounded-3xl border border-white/[0.12] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl overflow-hidden animate-in fade-in my-8"
+      >
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-purple-400/55 to-transparent pointer-events-none" />
         
         {/* Header */}
-        <div className="p-6 border-b border-white/10 flex items-center justify-between bg-slate-900/60">
+        <div className="p-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-purple-300">
               <Sparkles className="w-5 h-5" />

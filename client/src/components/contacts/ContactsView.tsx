@@ -292,7 +292,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
               placeholder={activeTab === 'employers' ? "Пошук роботодавця за назвою, містом..." : "Пошук контактної особи за ПІБ, телефоном..."}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-slate-900/80 border border-white/10 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 transition"
+              className="w-full bg-white/[0.04] border border-white/[0.09] rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/15 transition"
             />
           </div>
 
