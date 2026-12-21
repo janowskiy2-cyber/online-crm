@@ -66,6 +66,8 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
   openQRModal
 }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(true);
+  const [failedImageIds, setFailedImageIds] = useState<Set<string>>(new Set());
   const [selectedChatKey, setSelectedChatKey] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
   const [search, setSearch] = useState('');
@@ -271,6 +273,8 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
       }
     } catch (e) {
       console.warn('Inbox fetch:', e);
+    } finally {
+      setIsLoadingMessages(false);
     }
   };
 
@@ -1021,7 +1025,19 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
 
         {/* Dialogs Stream */}
         <div className="flex-1 overflow-y-auto divide-y divide-line/70">
-          {filteredDialogs.length === 0 ? (
+          {isLoadingMessages && filteredDialogs.length === 0 ? (
+            <div className="p-3 space-y-3">
+              {[1, 2, 3, 4, 5].map(n => (
+                <div key={n} className="flex items-center gap-2.5 animate-pulse">
+                  <div className="w-9 h-9 rounded-full bg-subtle flex-shrink-0" />
+                  <div className="flex-1 space-y-1.5">
+                    <div className="h-3 w-28 bg-subtle rounded" />
+                    <div className="h-2.5 w-44 bg-subtle/70 rounded" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : filteredDialogs.length === 0 ? (
             <div className="p-8 text-center text-ink-muted text-xs space-y-2">
               <MessageSquare className="w-7 h-7 text-ink-muted mx-auto" strokeWidth={1.5} />
               <p className="font-medium text-ink-2">Немає активних діалогів</p>
@@ -1318,14 +1334,26 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         </div>
                       </div>
                     ) : isImage && m.mediaUrl ? (
-                      <div
-                        onClick={() => setViewingMedia({ url: resolveMediaUrl(m.mediaUrl), type: 'image', title: 'Фото', messageId: m.id, channel: m.channel })}
-                        className="cursor-pointer max-w-xs rounded-2xl overflow-hidden border border-line shadow-lg hover:opacity-90 transition"
-                      >
-                        <img src={resolveMediaUrl(m.mediaUrl)} alt="Зображення" className="w-full object-cover max-h-48" />
-                      </div>
+                      failedImageIds.has(m.id) ? (
+                        <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface border border-line text-xs text-ink-muted">
+                          <ImageIcon className="w-4 h-4 flex-shrink-0" />
+                          <span>Медіафайл архівовано</span>
+                        </div>
+                      ) : (
+                        <div
+                          onClick={() => setViewingMedia({ url: resolveMediaUrl(m.mediaUrl), type: 'image', title: 'Фото', messageId: m.id, channel: m.channel })}
+                          className="cursor-pointer max-w-xs rounded-2xl overflow-hidden border border-line shadow-sm hover:opacity-90 transition"
+                        >
+                          <img
+                            src={resolveMediaUrl(m.mediaUrl)}
+                            alt="Зображення"
+                            onError={() => setFailedImageIds(prev => new Set(prev).add(m.id))}
+                            className="w-full object-cover max-h-48"
+                          />
+                        </div>
+                      )
                     ) : (
-                      <div className={`flex items-center gap-1.5 max-w-[88%] sm:max-w-xl ${isOut ? 'flex-row-reverse' : 'flex-row'}`}>
+                      <div className={`flex items-center gap-1.5 max-w-[88%] sm:max-w-xl min-w-0 ${isOut ? 'flex-row-reverse' : 'flex-row'}`}>
                         <div
                           onClick={() => {
                             if (isFile && m.mediaUrl) {
@@ -1338,14 +1366,14 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                               });
                             }
                           }}
-                          className={`p-3 rounded-2xl text-xs leading-relaxed select-text cursor-text shadow-xs ${
+                          className={`p-3 rounded-2xl text-xs leading-relaxed select-text cursor-text shadow-xs min-w-0 max-w-full overflow-hidden ${
                             isOut
                               ? 'bg-blue-600 text-white rounded-tr-sm'
                               : 'bg-surface text-ink border border-line rounded-tl-sm'
                           } ${isFile ? 'border-2 border-amber-400/50 font-semibold cursor-pointer hover:bg-subtle transition flex items-center gap-2' : ''}`}
                         >
                           {isFile && <FileText className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />}
-                          <p className="select-text whitespace-pre-wrap">{m.text}</p>
+                          <p className="select-text whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{m.text}</p>
                           <div className={`flex items-center justify-end gap-1 mt-1.5 text-[10px] font-mono ${
                             isOut ? 'text-white/75' : 'text-ink-muted'
                           }`}>
