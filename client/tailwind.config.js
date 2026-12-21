@@ -13,8 +13,10 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
+        shell: 'var(--shell-frame)',
         canvas: 'var(--bg-canvas)',
         rail: 'var(--bg-rail)',
+        tray: 'var(--bg-tray)',
         surface: 'var(--bg-surface)',
         subtle: 'var(--bg-subtle)',
         hover: 'var(--bg-hover)',
@@ -39,7 +41,8 @@ export default {
         'popover': 'var(--shadow-popover)',
       },
       transitionTimingFunction: {
-        'spring': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'spring': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'apple': 'cubic-bezier(0.16, 1, 0.3, 1)',
       },
     },
   },

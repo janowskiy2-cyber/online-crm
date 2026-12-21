@@ -58,10 +58,11 @@ const MiniSparkline: React.FC<{ points: number[]; color: string; id: string }> =
       <polyline
         fill="none"
         stroke={color}
-        strokeWidth="2"
+        strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
         points={line}
+        className="crm-spark-draw"
       />
     </svg>
   );
@@ -216,9 +217,9 @@ export const TodayView: React.FC<TodayViewProps> = ({
   const ringOffset = ringCircumference - (pulsePct / 100) * ringCircumference;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 crm-flagship-canvas overflow-hidden">
-      {/* Crisp 52px Executive Header */}
-      <header className="h-13 py-2 px-4 sm:px-6 border-b border-line bg-surface/90 backdrop-blur-md flex items-center justify-between gap-3 flex-shrink-0">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+      {/* Sculpted Open Executive Header (Zero boxy borders) */}
+      <header className="px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-3 flex-shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <h1 className="hidden md:block font-display text-sm font-bold text-ink tracking-tight">Сьогодні</h1>
           <span className="hidden md:inline-block w-1 h-1 rounded-full bg-line-strong" />
@@ -226,14 +227,14 @@ export const TodayView: React.FC<TodayViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={onOpenQuickCall} className="crm-btn-secondary h-8.5">
-            <Phone className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" strokeWidth={1.85} />
+          <button type="button" onClick={onOpenQuickCall} className="crm-btn-secondary h-9">
+            <Phone className="w-3.5 h-3.5 text-brand" strokeWidth={1.85} />
             <span className="hidden sm:inline">Швидкий виклик</span>
           </button>
-          <button type="button" onClick={loadAll} className="crm-btn-secondary h-8.5 w-8.5 p-0" title="Оновити">
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-indigo-600' : ''}`} strokeWidth={1.8} />
+          <button type="button" onClick={loadAll} className="crm-btn-secondary h-9 w-9 !p-0" title="Оновити">
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-brand' : ''}`} strokeWidth={1.8} />
           </button>
-          <button type="button" onClick={onOpenCreateDeal} className="hidden sm:inline-flex crm-btn-primary h-8.5">
+          <button type="button" onClick={onOpenCreateDeal} className="hidden sm:inline-flex crm-btn-primary h-9">
             <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
             <span>Нова угода</span>
           </button>
@@ -241,61 +242,66 @@ export const TodayView: React.FC<TodayViewProps> = ({
       </header>
 
       {/* Main Executive Workspace */}
-      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 sm:py-6">
-        <div className="max-w-6xl mx-auto space-y-6">
-          {/* Executive Greeting Hero Banner with Live Radial Pulse Ring */}
-          <div className="relative overflow-hidden bg-surface border border-line rounded-2xl p-5 sm:p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-indigo-500/[0.08] dark:bg-indigo-500/[0.15] blur-2xl" />
-            <div className="relative z-10 space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30 text-[11px] font-semibold">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5">
+        <div className="max-w-6xl mx-auto space-y-5">
+          {/* Signature Luxury Metallic Hero Card (28px rounded) */}
+          <div className="crm-hero-metal crm-stagger-1 relative overflow-hidden rounded-[28px] p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="relative z-10 space-y-1.5">
+              <div
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold"
+                style={{ background: 'rgba(255,255,255,0.09)', color: 'var(--hero-accent)' }}
+              >
                 <Sparkles className="w-3 h-3" />
                 <span>Центр керування днем</span>
               </div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-tight pt-0.5">
+              <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight pt-0.5" style={{ color: 'var(--hero-text)' }}>
                 {greeting}, {currentUser?.name?.startsWith('Головний') ? currentUser.name : (currentUser?.name?.split(' ')[0] || 'Команда')}
               </h2>
-              <p className="text-xs sm:text-[13px] text-ink-2">
-                У роботі <strong className="text-ink font-semibold">{deals.length}</strong> активних угод на{' '}
-                <strong className="text-indigo-600 dark:text-indigo-400 font-semibold font-mono">{formatMoney(totalPipeline)}</strong> ·{' '}
+              <p className="text-xs sm:text-[13px]" style={{ color: 'var(--hero-muted)' }}>
+                У роботі <strong style={{ color: 'var(--hero-text)' }}>{deals.length}</strong> активних угод на{' '}
+                <strong className="font-mono" style={{ color: 'var(--hero-accent)' }}>{formatMoney(totalPipeline)}</strong> ·{' '}
                 {overdueTasks.length > 0 ? `${overdueTasks.length} задач потребують уваги` : 'усі дедлайни під контролем'}
               </p>
             </div>
 
             {/* Radial Company Pulse Ring */}
-            <div className="relative z-10 flex items-center gap-3.5 bg-subtle/70 border border-line rounded-2xl px-4 py-3 flex-shrink-0">
+            <div
+              className="relative z-10 flex items-center gap-3.5 rounded-[22px] px-4 py-3 flex-shrink-0"
+              style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.11)' }}
+            >
               <div className="relative w-14 h-14 flex items-center justify-center">
                 <svg className="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
-                  <circle cx="28" cy="28" r={ringRadius} fill="none" stroke="currentColor" strokeWidth="4.5" className="text-line-strong/40" />
+                  <circle cx="28" cy="28" r={ringRadius} fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth="4.5" />
                   <circle
                     cx="28"
                     cy="28"
                     r={ringRadius}
                     fill="none"
-                    stroke="#4F46E5"
+                    stroke="var(--hero-accent)"
                     strokeWidth="4.5"
                     strokeLinecap="round"
                     strokeDasharray={ringCircumference}
                     strokeDashoffset={ringOffset}
-                    className="transition-all duration-700"
+                    className="transition-all duration-1000 ease-spring"
                   />
                 </svg>
-                <span className="absolute font-mono text-xs font-bold text-ink">{pulsePct}%</span>
+                <span className="absolute font-mono text-xs font-bold" style={{ color: 'var(--hero-text)' }}>{pulsePct}%</span>
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-ink">Пульс компанії</div>
-                <div className="text-[11px] text-ink-muted mt-0.5">
+                <div className="text-xs font-semibold" style={{ color: 'var(--hero-text)' }}>Пульс компанії</div>
+                <div className="text-[11px] mt-0.5" style={{ color: 'var(--hero-muted)' }}>
                   Штат: {pulseStats.activeEmployees || 0} · Рейтинг #{pulseStats.rank || 1}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* 4 Stripe-grade Elevated KPI Cards with Live Mini Sparklines */}
+          {/* 4 Sculpted Luxury KPI Cards (24px) with Animated Sparklines */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div className="bg-surface border border-line hover:border-indigo-300/70 dark:hover:border-indigo-500/40 rounded-2xl p-4 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between gap-3">
+            <div className="crm-card-luxury crm-stagger-2 rounded-[24px] p-4.5 p-4 flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-ink-2">Активний пайплайн</span>
-                <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-brand-soft text-brand flex items-center justify-center">
                   <Wallet className="w-4 h-4" strokeWidth={1.85} />
                 </div>
               </div>
@@ -304,18 +310,18 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   <div className="font-display tabular-nums text-xl font-bold text-ink tracking-tight">
                     {formatMoney(totalPipeline)}
                   </div>
-                  <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">
+                  <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium mt-0.5">
                     {deals.length} угод у воронці
                   </div>
                 </div>
-                <MiniSparkline points={[18, 24, 21, 31, 29, 38, Math.max(deals.length, 40)]} color="#4F46E5" id="spk-pipe" />
+                <MiniSparkline points={[18, 24, 21, 31, 29, 38, Math.max(deals.length, 40)]} color="#1F6F54" id="spk-pipe" />
               </div>
             </div>
 
-            <div className="bg-surface border border-line hover:border-rose-300/70 dark:hover:border-rose-500/40 rounded-2xl p-4 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between gap-3">
+            <div className="crm-card-luxury crm-stagger-3 rounded-[24px] p-4 flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-ink-2">Прострочено задач</span>
-                <div className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-400 flex items-center justify-center">
                   <AlertCircle className="w-4 h-4" strokeWidth={1.85} />
                 </div>
               </div>
@@ -324,18 +330,18 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   <div className="font-display tabular-nums text-xl font-bold text-ink tracking-tight">
                     {overdueTasks.length}
                   </div>
-                  <div className="text-[11px] text-rose-600 dark:text-rose-400 font-medium mt-0.5">
+                  <div className="text-[11px] text-rose-700 dark:text-rose-400 font-medium mt-0.5">
                     {overdueTasks.length > 0 ? 'Потребують реакції' : 'Все виконано вчасно'}
                   </div>
                 </div>
-                <MiniSparkline points={[12, 19, 15, 22, 18, 25, Math.max(overdueTasks.length, 8)]} color="#E11D48" id="spk-overdue" />
+                <MiniSparkline points={[12, 19, 15, 22, 18, 25, Math.max(overdueTasks.length, 8)]} color="#B84A4A" id="spk-overdue" />
               </div>
             </div>
 
-            <div className="bg-surface border border-line hover:border-amber-300/70 dark:hover:border-amber-500/40 rounded-2xl p-4 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between gap-3">
+            <div className="crm-card-luxury crm-stagger-4 rounded-[24px] p-4 flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-ink-2">Угод без задачі</span>
-                <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                   <Clock className="w-4 h-4" strokeWidth={1.85} />
                 </div>
               </div>
@@ -344,18 +350,18 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   <div className="font-display tabular-nums text-xl font-bold text-ink tracking-tight">
                     {dealsWithoutTask.length}
                   </div>
-                  <div className="text-[11px] text-amber-600 dark:text-amber-400 font-medium mt-0.5">
+                  <div className="text-[11px] text-amber-700 dark:text-amber-400 font-medium mt-0.5">
                     Призначте наступний крок
                   </div>
                 </div>
-                <MiniSparkline points={[6, 9, 8, 11, 14, 10, Math.max(dealsWithoutTask.length, 5)]} color="#D97706" id="spk-notask" />
+                <MiniSparkline points={[6, 9, 8, 11, 14, 10, Math.max(dealsWithoutTask.length, 5)]} color="#B08030" id="spk-notask" />
               </div>
             </div>
 
-            <div className="bg-surface border border-line hover:border-emerald-300/70 dark:hover:border-emerald-500/40 rounded-2xl p-4 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between gap-3">
+            <div className="crm-card-luxury crm-stagger-5 rounded-[24px] p-4 flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-ink-2">Активність тижня</span>
-                <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                   <Activity className="w-4 h-4" strokeWidth={1.85} />
                 </div>
               </div>
@@ -364,11 +370,11 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   <div className="font-display tabular-nums text-xl font-bold text-ink tracking-tight">
                     {pulsePct}%
                   </div>
-                  <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">
+                  <div className="text-[11px] text-brand font-medium mt-0.5">
                     Індекс команди · #{pulseStats.rank || 1}
                   </div>
                 </div>
-                <MiniSparkline points={[45, 52, 58, 54, 63, 68, Math.max(pulsePct, 65)]} color="#10B981" id="spk-pulse" />
+                <MiniSparkline points={[45, 52, 58, 54, 63, 68, Math.max(pulsePct, 65)]} color="#9E7843" id="spk-pulse" />
               </div>
             </div>
           </div>
@@ -378,21 +384,21 @@ export const TodayView: React.FC<TodayViewProps> = ({
             {/* Left Queue (7 cols) */}
             <div className="lg:col-span-7 space-y-5">
               {/* Priority 1: Overdue Tasks */}
-              <section className="bg-surface border border-line rounded-2xl overflow-hidden shadow-card">
-                <div className="px-5 py-3.5 border-b border-line flex items-center justify-between bg-surface">
+              <section className="bg-surface border border-line rounded-[26px] overflow-hidden shadow-card">
+                <div className="px-5 py-4 border-b border-line flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-6 h-6 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-400 flex items-center justify-center">
                       <AlertCircle className="w-3.5 h-3.5" strokeWidth={2} />
                     </div>
                     <h3 className="font-display text-xs font-bold text-ink">Прострочені завдання</h3>
-                    <span className="text-[11px] font-mono font-semibold tabular-nums text-rose-700 dark:text-rose-300 px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/15 border border-rose-200/70 dark:border-rose-500/25">
+                    <span className="text-[11px] font-mono font-semibold tabular-nums text-rose-700 dark:text-rose-300 px-2.5 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/20">
                       {overdueTasks.length}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={onNavigateTasks}
-                    className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline transition"
+                    className="text-xs font-semibold text-brand hover:underline transition"
                   >
                     Усі завдання →
                   </button>
@@ -457,7 +463,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
               </section>
 
               {/* Deals without next step */}
-              <section className="bg-surface border border-line rounded-2xl overflow-hidden shadow-card">
+              <section className="bg-surface border border-line rounded-[26px] overflow-hidden shadow-card">
                 <div className="px-5 py-3.5 border-b border-line flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className="w-6 h-6 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
@@ -524,7 +530,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
             <div className="lg:col-span-5 space-y-5">
               {/* Pinned Announcements */}
               {currentAnnounce && (
-                <section className="bg-surface border border-line rounded-2xl overflow-hidden shadow-card">
+                <section className="bg-surface border border-line rounded-[26px] overflow-hidden shadow-card">
                   <div className="px-5 py-3.5 border-b border-line flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="w-6 h-6 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
@@ -585,29 +591,29 @@ export const TodayView: React.FC<TodayViewProps> = ({
               )}
 
               {/* Tasks Summary Breakdown */}
-              <section className="bg-surface border border-line rounded-2xl p-5 shadow-card space-y-3.5">
+              <section className="bg-surface border border-line rounded-[26px] p-5 shadow-card space-y-3.5">
                 <div className="flex items-center justify-between">
                   <h3 className="font-display text-xs font-bold text-ink">Мої завдання за ролями</h3>
                   <button
                     type="button"
                     onClick={onNavigateTasks}
-                    className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline transition"
+                    className="text-xs font-semibold text-brand hover:underline transition"
                   >
                     Відкрити
                   </button>
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
                   {[
-                    { label: 'Виконую', value: taskCounts.doing, dot: 'bg-indigo-500', tint: 'hover:border-indigo-300 dark:hover:border-indigo-500/40' },
-                    { label: 'Допомагаю', value: taskCounts.helping, dot: 'bg-emerald-500', tint: 'hover:border-emerald-300 dark:hover:border-emerald-500/40' },
-                    { label: 'Доручив', value: taskCounts.assigned, dot: 'bg-violet-500', tint: 'hover:border-violet-300 dark:hover:border-violet-500/40' },
-                    { label: 'Спостерігаю', value: taskCounts.observing, dot: 'bg-amber-500', tint: 'hover:border-amber-300 dark:hover:border-amber-500/40' },
+                    { label: 'Виконую', value: taskCounts.doing, dot: 'bg-brand', tint: 'hover:border-line-strong' },
+                    { label: 'Допомагаю', value: taskCounts.helping, dot: 'bg-emerald-600', tint: 'hover:border-line-strong' },
+                    { label: 'Доручив', value: taskCounts.assigned, dot: 'bg-sky-600', tint: 'hover:border-line-strong' },
+                    { label: 'Спостерігаю', value: taskCounts.observing, dot: 'bg-amber-600', tint: 'hover:border-line-strong' },
                   ].map(item => (
                     <button
                       key={item.label}
                       type="button"
                       onClick={onNavigateTasks}
-                      className={`p-3 rounded-xl bg-subtle/60 hover:bg-surface border border-line ${item.tint} text-left transition shadow-xs`}
+                      className={`p-3.5 rounded-[18px] bg-tray hover:bg-subtle border border-line ${item.tint} text-left transition-all duration-200 active:scale-[0.98]`}
                     >
                       <div className="flex items-center gap-1.5 text-[11px] font-medium text-ink-2">
                         <span className={`w-2 h-2 rounded-full ${item.dot}`} />
@@ -622,7 +628,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
               </section>
 
               {/* Top Deals / Hot Orders */}
-              <section className="bg-surface border border-line rounded-2xl overflow-hidden shadow-card">
+              <section className="bg-surface border border-line rounded-[26px] overflow-hidden shadow-card">
                 <div className="px-5 py-3.5 border-b border-line flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">

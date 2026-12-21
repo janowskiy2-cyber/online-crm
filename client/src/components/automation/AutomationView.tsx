@@ -80,15 +80,15 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ pipelines }) => 
   const pipelineRules = rules.filter(r => r.pipelineId === selectedPipelineId);
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-canvas overflow-hidden font-sans">
-      <header className="h-12 px-4 bg-surface border-b border-line flex items-center justify-between gap-3 flex-shrink-0">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden font-sans">
+      <header className="px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-3 flex-shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <h1 className="font-display text-sm font-semibold text-ink tracking-tight">Автоворонка</h1>
+          <h1 className="font-display text-sm font-bold text-ink tracking-tight">Автоворонка</h1>
           <select
             value={selectedPipelineId}
             onChange={(e) => setSelectedPipelineId(e.target.value)}
             aria-label="Обрати воронку"
-            className="crm-input h-8 w-auto text-xs"
+            className="crm-input h-9 rounded-full w-auto text-xs px-4"
           >
             {pipelines.map(p => (
               <option key={p.id} value={p.id}>
@@ -98,13 +98,13 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ pipelines }) => 
           </select>
         </div>
 
-        <button type="button" onClick={() => setIsCreating(true)} className="crm-btn-primary h-8">
+        <button type="button" onClick={() => setIsCreating(true)} className="crm-btn-primary h-9">
           <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
           <span>Створити автодію</span>
         </button>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
         <div className="max-w-4xl mx-auto space-y-4">
           {isCreating && (
             <form onSubmit={handleCreateRule} className="bg-surface border border-line rounded-xl p-5 shadow-xs space-y-4 text-xs">
@@ -172,7 +172,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ pipelines }) => 
 
           {pipelineRules.length === 0 ? (
             <div className="space-y-4">
-              <div className="bg-surface border border-line rounded-xl p-10 text-center">
+              <div className="bg-surface border border-line rounded-[26px] p-10 text-center shadow-card">
                 <Zap className="w-7 h-7 text-ink-muted mx-auto mb-2" strokeWidth={1.5} />
                 <div className="text-sm font-semibold text-ink">Автоматичних правил поки немає</div>
                 <p className="text-xs text-ink-muted mt-1 max-w-md mx-auto">

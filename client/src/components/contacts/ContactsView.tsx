@@ -174,17 +174,17 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
   const totalQuota = companies.reduce((acc, c) => acc + (c.quota || 10), 0);
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-canvas overflow-hidden font-sans">
-      {/* Slim 48px Data-First Header */}
-      <header className="h-12 px-4 bg-surface border-b border-line flex items-center justify-between gap-3 flex-shrink-0">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden font-sans">
+      {/* Sculpted Open Header */}
+      <header className="px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-3 flex-shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <h1 className="font-display text-sm font-semibold text-ink tracking-tight">Роботодавці</h1>
+          <h1 className="font-display text-sm font-bold text-ink tracking-tight">Роботодавці</h1>
 
-          <div className="flex items-center p-0.5 bg-subtle border border-line rounded-lg h-8 text-xs">
+          <div className="flex items-center p-1 bg-tray border border-line rounded-full h-9 text-xs">
             <button
               type="button"
               onClick={() => setActiveTab('employers')}
-              className={`h-full px-2.5 rounded-md font-medium transition ${
+              className={`h-full px-3 rounded-full font-semibold transition-all duration-200 ${
                 activeTab === 'employers' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
               }`}
             >
@@ -193,7 +193,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
             <button
               type="button"
               onClick={() => setActiveTab('representatives')}
-              className={`h-full px-2.5 rounded-md font-medium transition ${
+              className={`h-full px-3 rounded-full font-semibold transition-all duration-200 ${
                 activeTab === 'representatives' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
               }`}
             >
@@ -211,27 +211,27 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
 
         <div className="flex items-center gap-1.5 flex-shrink-0">
           <div className="hidden md:flex items-center relative">
-            <Search className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 pointer-events-none" strokeWidth={1.7} />
+            <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 pointer-events-none" strokeWidth={1.7} />
             <input
               type="text"
               placeholder={activeTab === 'employers' ? 'Пошук підприємства...' : 'Пошук контакту...'}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-8 w-48 pl-8 pr-6 rounded-lg bg-subtle/70 border border-line focus:border-line-strong focus:bg-surface text-xs text-ink placeholder:text-ink-muted focus:outline-none transition"
+              className="h-9 w-48 pl-8 pr-6 rounded-full bg-surface border border-line focus:border-line-strong text-xs text-ink placeholder:text-ink-muted focus:outline-none transition shadow-xs"
             />
             {search && (
-              <button type="button" onClick={() => setSearch('')} className="absolute right-1.5 text-ink-muted hover:text-ink">
+              <button type="button" onClick={() => setSearch('')} className="absolute right-2 text-ink-muted hover:text-ink">
                 <X className="w-3 h-3" />
               </button>
             )}
           </div>
 
-          <div className="hidden sm:flex items-center p-0.5 bg-subtle border border-line rounded-lg h-8">
+          <div className="hidden sm:flex items-center p-1 bg-tray border border-line rounded-full h-9">
             <button
               type="button"
               onClick={() => setViewMode('table')}
               title="Таблиця"
-              className={`h-full w-7 rounded-md flex items-center justify-center transition ${
+              className={`h-full w-7 rounded-full flex items-center justify-center transition ${
                 viewMode === 'table' ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -241,7 +241,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
               type="button"
               onClick={() => setViewMode('cards')}
               title="Картки"
-              className={`h-full w-7 rounded-md flex items-center justify-center transition ${
+              className={`h-full w-7 rounded-full flex items-center justify-center transition ${
                 viewMode === 'cards' ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -249,15 +249,15 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
             </button>
           </div>
 
-          <button type="button" onClick={handleExportCsv} className="crm-btn-secondary h-8" title="Експорт у CSV">
+          <button type="button" onClick={handleExportCsv} className="crm-btn-secondary h-9" title="Експорт у CSV">
             <Download className="w-3.5 h-3.5" strokeWidth={1.7} />
             <span className="hidden lg:inline">CSV</span>
           </button>
-          <button type="button" onClick={() => setIsImportModalOpen(true)} className="crm-btn-secondary h-8" title="Імпорт CSV">
+          <button type="button" onClick={() => setIsImportModalOpen(true)} className="crm-btn-secondary h-9" title="Імпорт CSV">
             <Upload className="w-3.5 h-3.5" strokeWidth={1.7} />
             <span className="hidden lg:inline">Імпорт</span>
           </button>
-          <button type="button" onClick={() => setIsAddEmployerOpen(true)} className="crm-btn-primary h-8">
+          <button type="button" onClick={() => setIsAddEmployerOpen(true)} className="crm-btn-primary h-9">
             <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
             <span className="hidden sm:inline">Додати роботодавця</span>
           </button>

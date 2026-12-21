@@ -427,13 +427,13 @@ ${passwordLine}`;
         {/* Top Header */}
         <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-surface flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-200/70 dark:border-indigo-500/30">
+            <div className="w-10 h-10 rounded-full bg-brand-soft text-brand flex items-center justify-center border border-line">
               <ShieldAlert className="w-5 h-5" strokeWidth={1.85} />
             </div>
             <div>
               <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
                 <span>Панель Адміністратора</span>
-                <span className="text-[10px] bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold px-2 py-0.5 rounded-full border border-indigo-200/80 dark:border-indigo-500/30 font-mono">
+                <span className="text-[10px] bg-brand-soft text-brand font-bold px-2.5 py-0.5 rounded-full border border-line font-mono">
                   MASTER ADMIN
                 </span>
               </h2>
@@ -457,12 +457,12 @@ ${passwordLine}`;
 
         {/* Navigation Tabs (Only when authorized) */}
         {isAdminAuthorized && (
-          <div className="bg-surface border-b border-line px-6 py-2 flex items-center justify-between flex-shrink-0">
-            <div className="flex items-center gap-1 bg-subtle border border-line p-0.5 rounded-lg">
+          <div className="bg-surface border-b border-line px-6 py-2.5 flex items-center justify-between flex-shrink-0">
+            <div className="flex items-center gap-1 bg-tray border border-line p-1 rounded-full">
               <button
                 type="button"
                 onClick={() => setAdminSection('users')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
                   adminSection === 'users'
                     ? 'bg-surface text-ink shadow-xs'
                     : 'text-ink-2 hover:text-ink'
@@ -475,7 +475,7 @@ ${passwordLine}`;
               <button
                 type="button"
                 onClick={() => setAdminSection('api_keys')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
                   adminSection === 'api_keys'
                     ? 'bg-surface text-ink shadow-xs'
                     : 'text-ink-2 hover:text-ink'
@@ -483,7 +483,7 @@ ${passwordLine}`;
               >
                 <Bot className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>AI-Агенти та API-Ключі</span>
-                <span className="text-[10px] bg-subtle border border-line text-ink-2 px-1.5 py-0.5 rounded font-mono uppercase">
+                <span className="text-[10px] bg-subtle border border-line text-ink-2 px-1.5 py-0.5 rounded-full font-mono uppercase">
                   Full API
                 </span>
               </button>
@@ -555,13 +555,13 @@ ${passwordLine}`;
                 )}
 
                 {/* Lead Distribution Engine Toggle Card */}
-                <div className="p-4 bg-subtle/60 border border-line rounded-2xl space-y-2.5">
+                <div className="p-4 bg-tray border border-line rounded-[22px] space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-ink flex items-center gap-2">
-                      <Bot className="w-4 h-4 text-indigo-600 dark:text-indigo-400" strokeWidth={1.85} />
+                      <Bot className="w-4 h-4 text-brand" strokeWidth={1.85} />
                       <span>Розумний розподіл вхідних лідів</span>
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30 font-mono font-bold">
+                    <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-brand-soft text-brand border border-line font-mono font-bold">
                       {autoDistribute ? 'ROUND-ROBIN' : 'MANUAL'}
                     </span>
                   </div>

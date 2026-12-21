@@ -304,17 +304,17 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 crm-flagship-canvas overflow-hidden font-sans">
-      {/* Slim 48px Linear Header */}
-      <header className="h-12 px-4 bg-surface border-b border-line flex items-center justify-between gap-3 flex-shrink-0">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden font-sans">
+      {/* Sculpted Open Header */}
+      <header className="px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-3 flex-shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <h1 className="font-display text-sm font-semibold text-ink tracking-tight">Завдання</h1>
+          <h1 className="font-display text-sm font-bold text-ink tracking-tight">Завдання</h1>
 
-          <div className="flex items-center p-0.5 bg-subtle border border-line rounded-lg h-8 text-xs">
+          <div className="flex items-center p-1 bg-tray border border-line rounded-full h-9 text-xs">
             <button
               type="button"
               onClick={() => setRoleFilter('my')}
-              className={`h-full px-2.5 rounded-md font-medium transition ${
+              className={`h-full px-3 rounded-full font-semibold transition-all duration-200 ${
                 roleFilter === 'my' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
               }`}
             >
@@ -323,7 +323,7 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
             <button
               type="button"
               onClick={() => setRoleFilter('all')}
-              className={`h-full px-2.5 rounded-md font-medium transition ${
+              className={`h-full px-3 rounded-full font-semibold transition-all duration-200 ${
                 roleFilter === 'all' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
               }`}
             >
@@ -332,13 +332,13 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
             <button
               type="button"
               onClick={() => setRoleFilter('without_task')}
-              className={`h-full px-2.5 rounded-md font-medium transition flex items-center gap-1.5 ${
+              className={`h-full px-3 rounded-full font-semibold transition-all duration-200 flex items-center gap-1.5 ${
                 roleFilter === 'without_task' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
               }`}
             >
               <span>Без задач</span>
               {scopedDealsWithoutTasks.length > 0 && (
-                <span className="font-mono text-[10.5px] text-amber-600 dark:text-amber-400">
+                <span className="font-mono text-[10.5px] text-amber-700 dark:text-amber-400">
                   {scopedDealsWithoutTasks.length}
                 </span>
               )}
@@ -346,18 +346,18 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 flex-shrink-0">
+        <div className="flex items-center gap-2 flex-shrink-0">
           <div className="hidden md:flex items-center relative">
-            <Search className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 pointer-events-none" strokeWidth={1.7} />
+            <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 pointer-events-none" strokeWidth={1.7} />
             <input
               type="text"
               placeholder="Пошук завдання або клієнта..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-8 w-52 pl-8 pr-6 rounded-lg bg-subtle/70 border border-line focus:border-line-strong focus:bg-surface text-xs text-ink placeholder:text-ink-muted focus:outline-none transition"
+              className="h-9 w-52 pl-8 pr-6 rounded-full bg-surface border border-line focus:border-line-strong text-xs text-ink placeholder:text-ink-muted focus:outline-none transition shadow-xs"
             />
             {search && (
-              <button type="button" onClick={() => setSearch('')} className="absolute right-1.5 text-ink-muted hover:text-ink">
+              <button type="button" onClick={() => setSearch('')} className="absolute right-2 text-ink-muted hover:text-ink">
                 <X className="w-3 h-3" />
               </button>
             )}
@@ -369,7 +369,7 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
               setModalDealId('');
               setIsModalOpen(true);
             }}
-            className="crm-btn-primary h-8"
+            className="crm-btn-primary h-9"
           >
             <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
             <span className="hidden sm:inline">Створити завдання</span>
@@ -377,14 +377,14 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-3 sm:p-4">
-        <div className="max-w-6xl mx-auto space-y-3">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-3 sm:py-4">
+        <div className="max-w-6xl mx-auto space-y-4">
           {/* Quick Inline Add Bar + Period Tabs */}
           {roleFilter !== 'without_task' && (
             <>
               <form
                 onSubmit={handleQuickCreate}
-                className="bg-surface border border-line rounded-xl px-3 py-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shadow-xs"
+                className="bg-surface border border-line rounded-[24px] px-4 py-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shadow-card"
               >
                 <div className="flex items-center gap-2 flex-1 min-w-0">
                   <Plus className="w-4 h-4 text-ink-muted flex-shrink-0" strokeWidth={1.8} />

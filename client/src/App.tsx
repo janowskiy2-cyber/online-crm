@@ -303,8 +303,8 @@ export function App() {
   const mobileTitle = ROUTE_TITLES[currentSegment] || 'Recruiter I Club';
 
   return (
-    <div className="flex h-dvh w-screen overflow-hidden bg-canvas text-ink font-sans">
-      {/* SINGLE-RAIL LINEAR / ATTIO SIDEBAR */}
+    <div className="flex h-dvh w-screen overflow-hidden crm-outer-shell text-ink font-sans md:p-2.5 md:gap-2.5">
+      {/* FLOATING ARCHITECTURAL SIDEBAR (24px) */}
       <Sidebar
         currentTab={currentTab}
         setCurrentTab={setCurrentTab}
@@ -325,16 +325,16 @@ export function App() {
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
       />
 
-      {/* 100% MAIN CONTENT CANVAS */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative bg-canvas">
+      {/* SCULPTED FLOATING WORKSPACE (28px rounded sheet) */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative crm-flagship-canvas md:rounded-[28px] md:crm-floating-canvas">
         {/* Slim Mobile-Only Header (hidden on desktop) */}
-        <header className="md:hidden h-12 px-3 bg-surface border-b border-line flex items-center justify-between gap-2 flex-shrink-0">
+        <header className="md:hidden h-12 px-3 bg-surface/95 backdrop-blur-xl border-b border-line flex items-center justify-between gap-2 flex-shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setIsMobileSidebarOpen(true)}
               aria-label="Меню"
-              className="w-8 h-8 rounded-lg hover:bg-hover text-ink-2 flex items-center justify-center"
+              className="w-8 h-8 rounded-full hover:bg-hover text-ink-2 flex items-center justify-center transition active:scale-95"
             >
               <Menu className="w-4 h-4" strokeWidth={1.8} />
             </button>
@@ -346,7 +346,7 @@ export function App() {
               type="button"
               onClick={() => setIsCommandPaletteOpen(true)}
               aria-label="Пошук"
-              className="w-8 h-8 rounded-lg border border-line bg-surface text-ink-2 flex items-center justify-center"
+              className="w-8 h-8 rounded-full border border-line bg-surface text-ink-2 flex items-center justify-center transition active:scale-95"
             >
               <Search className="w-4 h-4" strokeWidth={1.75} />
             </button>
@@ -354,7 +354,7 @@ export function App() {
               type="button"
               onClick={() => handleOpenCreateDeal()}
               aria-label="Нова угода"
-              className="w-8 h-8 rounded-lg bg-brand text-brand-fg flex items-center justify-center"
+              className="w-8 h-8 rounded-full crm-btn-primary !p-0 flex items-center justify-center"
             >
               <Plus className="w-4 h-4" strokeWidth={2} />
             </button>
@@ -366,6 +366,7 @@ export function App() {
             isMobileChatActive ? 'pb-0' : 'pb-[calc(3.75rem+env(safe-area-inset-bottom,0px))]'
           } md:pb-0`}
         >
+          <div key={currentSegment} className="flex-1 flex flex-col min-h-0 overflow-hidden crm-page-enter">
           <Suspense fallback={<ViewLoader />}>
             <Routes>
               <Route path="/" element={<Navigate to="/deals" replace />} />
@@ -440,11 +441,12 @@ export function App() {
               <Route path="*" element={<Navigate to="/deals" replace />} />
             </Routes>
           </Suspense>
+          </div>
         </main>
 
         {/* Clean Semantic Mobile Bottom Navigation Bar */}
         {!isMobileChatActive && (
-          <nav className="md:hidden fixed bottom-0 left-0 right-0 h-[calc(3.75rem+env(safe-area-inset-bottom,0px))] pb-[env(safe-area-inset-bottom,0px)] bg-surface/95 backdrop-blur-md border-t border-line z-40 flex items-center justify-around px-1.5 select-none">
+          <nav className="md:hidden fixed bottom-0 left-0 right-0 h-[calc(3.85rem+env(safe-area-inset-bottom,0px))] pb-[env(safe-area-inset-bottom,0px)] bg-surface/95 backdrop-blur-xl border-t border-line rounded-t-[24px] shadow-popover z-40 flex items-center justify-around px-2 select-none">
             {[
               { id: 'today', label: 'Сьогодні', icon: Sparkles },
               { id: 'deals', label: 'Угоди', icon: Kanban },
@@ -461,8 +463,8 @@ export function App() {
                     setCurrentTab(item.id);
                     navigate(`/${item.id}`);
                   }}
-                  className={`flex flex-col items-center justify-center gap-0.5 flex-1 py-1.5 rounded-xl transition ${
-                    isActive ? 'bg-subtle text-ink font-semibold' : 'text-ink-muted hover:text-ink'
+                  className={`flex flex-col items-center justify-center gap-0.5 flex-1 py-1.5 rounded-full transition-all duration-200 active:scale-95 ${
+                    isActive ? 'bg-subtle text-ink font-semibold shadow-xs' : 'text-ink-muted hover:text-ink'
                   }`}
                 >
                   <Icon className="w-[18px] h-[18px]" strokeWidth={isActive ? 2.1 : 1.65} />
@@ -473,7 +475,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setIsMobileSidebarOpen(true)}
-              className="flex flex-col items-center justify-center gap-0.5 flex-1 py-1.5 rounded-xl text-ink-muted hover:text-ink transition"
+              className="flex flex-col items-center justify-center gap-0.5 flex-1 py-1.5 rounded-full text-ink-muted hover:text-ink transition active:scale-95"
             >
               <Menu className="w-[18px] h-[18px]" strokeWidth={1.65} />
               <span className="text-[10px]">Меню</span>

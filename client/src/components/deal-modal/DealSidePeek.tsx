@@ -318,14 +318,14 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
         aria-modal="true"
         aria-label="Швидкий перегляд угоди"
         data-testid="deal-side-peek"
-        className="w-full sm:w-[560px] max-w-full h-full bg-surface border-l border-line shadow-sheet flex flex-col animate-in slide-in-from-right duration-200 font-sans"
+        className="w-full sm:w-[560px] max-w-full h-full bg-surface sm:rounded-l-[28px] border-l border-line shadow-sheet flex flex-col crm-drawer-enter font-sans overflow-hidden"
       >
-        {/* Top 52px Header */}
-        <div className="h-13 py-2 px-4 border-b border-line bg-surface flex items-center justify-between gap-2 flex-shrink-0">
+        {/* Top Header */}
+        <div className="h-14 py-2 px-5 border-b border-line bg-surface flex items-center justify-between gap-2 flex-shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             {stages.length > 0 && deal && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-subtle border border-line max-w-[235px]">
-                <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: currentStage?.color || '#4F46E5' }} />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-tray border border-line max-w-[240px]">
+                <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: currentStage?.color || 'var(--accent)' }} />
                 <select
                   value={deal.stageId}
                   onChange={(e) => handleStageChange(e.target.value)}

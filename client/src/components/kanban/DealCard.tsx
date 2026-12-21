@@ -314,15 +314,20 @@ export const DealCard: React.FC<DealCardProps> = ({
   return (
     <div
       onClick={onClick}
-      style={{ borderLeftColor: stageColor || '#4F46E5' }}
-      className={`group relative rounded-2xl border border-l-[3px] transition-all duration-150 cursor-pointer select-none ${
-        compact ? 'p-2.5' : 'p-3.5'
+      className={`group relative rounded-[20px] border transition-all duration-300 ease-spring cursor-pointer select-none overflow-hidden active:scale-[0.988] ${
+        compact ? 'p-3' : 'p-3.5'
       } ${
         isSelected
-          ? 'bg-indigo-50/70 dark:bg-indigo-500/10 border-indigo-500/60 ring-2 ring-indigo-500/20'
-          : 'bg-surface border-line hover:border-indigo-300/80 dark:hover:border-indigo-500/40 shadow-card hover:shadow-card-hover hover:-translate-y-0.5'
+          ? 'bg-subtle border-line-strong ring-2 ring-brand/25 shadow-card-hover'
+          : 'crm-card-luxury'
       }`}
     >
+      {/* Inset Sculpted Stage Accent Bar */}
+      <div
+        className="absolute left-0 top-3.5 bottom-3.5 w-[3.5px] rounded-r-full transition-all duration-300 group-hover:top-2.5 group-hover:bottom-2.5"
+        style={{ backgroundColor: stageColor || 'var(--accent)' }}
+      />
+      <div className="pl-1.5">
       {/* Top Meta Row: Source Channel Pill + Hover Pin/Copy */}
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-1.5 min-w-0">
@@ -331,10 +336,10 @@ export const DealCard: React.FC<DealCardProps> = ({
               type="button"
               onClick={(e) => { e.stopPropagation(); onToggleSelect?.(deal.id, e); }}
               title={isSelected ? 'Зняти виділення' : 'Вибрати угоду'}
-              className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition ${
+              className={`w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 transition ${
                 isSelected
-                  ? 'bg-indigo-600 border-indigo-600 text-white'
-                  : 'bg-surface border-line-strong hover:border-indigo-500'
+                  ? 'bg-brand border-brand text-brand-fg'
+                  : 'bg-surface border-line-strong hover:border-brand'
               }`}
             >
               {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -344,7 +349,7 @@ export const DealCard: React.FC<DealCardProps> = ({
               type="button"
               onClick={(e) => { e.stopPropagation(); onToggleSelect?.(deal.id, e); }}
               title="Вибрати для масових дій"
-              className="hidden group-hover:flex w-4 h-4 rounded border border-line-strong bg-surface hover:border-indigo-500 items-center justify-center flex-shrink-0 transition"
+              className="hidden group-hover:flex w-4 h-4 rounded-full border border-line-strong bg-surface hover:border-brand items-center justify-center flex-shrink-0 transition"
             />
           )}
 
@@ -646,6 +651,7 @@ export const DealCard: React.FC<DealCardProps> = ({
           )}
         </div>
       )}
+      </div>
     </div>
   );
 };

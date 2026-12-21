@@ -608,19 +608,19 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
   const pipelineOptions = pipelines.length > 0 ? pipelines : pipeline ? [pipeline] : [];
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-canvas overflow-hidden font-sans">
-      {/* SINGLE 48px ATTIO / LINEAR VIEW BAR */}
-      <header className="h-12 px-3 sm:px-4 bg-surface border-b border-line flex items-center justify-between gap-2 flex-shrink-0">
-        {/* Left: Pipeline Select + Muted Telemetry + Segmented Board|Table Switcher */}
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden font-sans">
+      {/* SCULPTED FLOATING VIEW BAR (Zero boxy dividers) */}
+      <header className="px-4 sm:px-5 pt-3.5 pb-2 flex items-center justify-between gap-2.5 flex-shrink-0">
+        {/* Left: Pipeline Pill + Segmented Capsule Switcher */}
         <div className="flex items-center gap-2.5 min-w-0">
           {pipelineOptions.length > 0 && (
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="w-2 h-2 rounded-full bg-blue-600 flex-shrink-0" />
+            <div className="flex items-center gap-2 px-3.5 h-9 rounded-full bg-surface border border-line shadow-xs min-w-0">
+              <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--accent)' }} />
               <select
                 value={pipeline?.id}
                 onChange={(e) => onSelectPipeline?.(e.target.value)}
                 aria-label="Активна воронка"
-                className="bg-transparent font-display text-sm font-semibold text-ink tracking-tight focus:outline-none cursor-pointer max-w-[160px] sm:max-w-[240px] truncate"
+                className="bg-transparent font-display text-[13px] font-semibold text-ink tracking-tight focus:outline-none cursor-pointer max-w-[155px] sm:max-w-[235px] truncate"
               >
                 {pipelineOptions.map(p => (
                   <option key={p.id} value={p.id} className="bg-surface text-ink">
@@ -631,59 +631,50 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
             </div>
           )}
 
-          <div className="hidden xl:flex items-center gap-1.5 text-xs text-ink-muted font-mono tabular-nums flex-shrink-0">
-            <span className="text-line-strong">·</span>
-            <span>{filteredDeals.length}</span>
-            <span className="text-line-strong">·</span>
-            <span>{formatCurrency(totalPipelineValue)}</span>
-          </div>
-
-          <div className="h-4 w-px bg-line hidden sm:block" />
-
-          {/* Segmented Switcher */}
-          <div className="flex items-center p-0.5 bg-subtle border border-line rounded-lg h-8 flex-shrink-0">
+          {/* Segmented Capsule Switcher */}
+          <div className="flex items-center p-1 bg-tray border border-line rounded-full h-9 flex-shrink-0">
             <button
               type="button"
               onClick={() => handleSetViewMode('kanban')}
-              className={`h-full px-2 sm:px-2.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition ${
+              className={`h-full px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 ${
                 viewMode === 'kanban' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
               }`}
               title="Дошка Канбан"
             >
-              <LayoutGrid className="w-3.5 h-3.5" strokeWidth={1.7} />
+              <LayoutGrid className="w-3.5 h-3.5" strokeWidth={1.75} />
               <span className="hidden sm:inline">Дошка</span>
             </button>
             <button
               type="button"
               onClick={() => handleSetViewMode('table')}
-              className={`h-full px-2 sm:px-2.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition ${
+              className={`h-full px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 ${
                 viewMode === 'table' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
               }`}
               title="Таблиця угод"
             >
-              <Table2 className="w-3.5 h-3.5" strokeWidth={1.7} />
+              <Table2 className="w-3.5 h-3.5" strokeWidth={1.75} />
               <span className="hidden sm:inline">Таблиця</span>
             </button>
           </div>
         </div>
 
-        {/* Right: Inline Search + Filter Popover + Display Popover + More Menu + Single Primary CTA */}
+        {/* Right: Capsule Search + Filter + Display + More + Luxury CTA */}
         <div className="flex items-center gap-1.5 flex-shrink-0">
-          {/* Compact Inline Search */}
+          {/* Compact Capsule Search */}
           <div className="hidden lg:flex items-center relative">
-            <Search className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 pointer-events-none" strokeWidth={1.7} />
+            <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 pointer-events-none" strokeWidth={1.7} />
             <input
               type="text"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
               placeholder="Пошук у воронці..."
-              className="h-8 w-40 focus:w-52 transition-all pl-8 pr-6 rounded-lg bg-subtle/70 border border-line focus:border-line-strong focus:bg-surface text-xs text-ink placeholder:text-ink-muted focus:outline-none"
+              className="h-9 w-40 focus:w-52 transition-all duration-300 ease-spring pl-8.5 pl-8 pr-7 rounded-full bg-surface border border-line focus:border-line-strong text-xs text-ink placeholder:text-ink-muted focus:outline-none shadow-xs"
             />
             {localSearch && (
               <button
                 type="button"
                 onClick={() => setLocalSearch('')}
-                className="absolute right-1.5 p-0.5 text-ink-muted hover:text-ink"
+                className="absolute right-2 p-0.5 text-ink-muted hover:text-ink"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -918,8 +909,8 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         </div>
       )}
 
-      {/* Pipeline Quick-Insights & Channel Ribbon (Desktop) */}
-      <div className="hidden sm:flex items-center justify-between gap-3 px-4 py-2 bg-surface/85 backdrop-blur-sm border-b border-line flex-shrink-0">
+      {/* Pipeline Quick-Insights & Channel Capsule Ribbon (Desktop) */}
+      <div className="hidden sm:flex items-center justify-between gap-3 px-4 sm:px-5 py-1.5 flex-shrink-0">
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
           {(
             [
@@ -940,14 +931,19 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                 key={ch.id}
                 type="button"
                 onClick={() => setChannelFilter(ch.id)}
-                className={`h-7 px-2.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 border transition whitespace-nowrap ${
+                style={
                   active
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                    : 'bg-surface hover:bg-subtle text-ink-2 border-line'
+                    ? { background: 'var(--pill-active-bg)', color: 'var(--pill-active-fg)', borderColor: 'transparent' }
+                    : undefined
+                }
+                className={`h-8 px-3.5 rounded-full text-[11.5px] font-semibold flex items-center gap-1.5 border transition-all duration-200 active:scale-95 whitespace-nowrap ${
+                  active
+                    ? 'shadow-sm'
+                    : 'bg-surface hover:bg-subtle text-ink-2 border-line shadow-xs'
                 }`}
               >
                 <span>{ch.label}</span>
-                <span className={`font-mono text-[10px] ${active ? 'text-indigo-100' : 'text-ink-muted'}`}>
+                <span className={`font-mono text-[10.5px] ${active ? 'opacity-75' : 'text-ink-muted'}`}>
                   {count}
                 </span>
               </button>
@@ -955,8 +951,8 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
           })}
         </div>
 
-        <div className="hidden lg:flex items-center gap-2.5 text-[11px] font-medium text-ink-2 flex-shrink-0">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25 font-mono tabular-nums">
+        <div className="hidden lg:flex items-center gap-2 text-[11.5px] font-medium text-ink-2 flex-shrink-0">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 font-mono tabular-nums">
             <span>Пайплайн:</span>
             <strong>{formatCurrency(totalPipelineValue)}</strong>
           </span>
@@ -969,10 +965,10 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveFilter(activeFilter === 'overdue' ? 'all' : 'overdue')}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border transition font-mono tabular-nums ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 active:scale-95 font-mono tabular-nums ${
                       activeFilter === 'overdue'
-                        ? 'bg-rose-600 text-white border-rose-600'
-                        : 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200/70 dark:border-rose-500/25 hover:opacity-90'
+                        ? 'bg-rose-700 text-white border-rose-700 shadow-xs'
+                        : 'bg-rose-500/10 text-rose-800 dark:text-rose-300 border-rose-500/20 hover:bg-rose-500/15'
                     }`}
                   >
                     <span className={`w-1.5 h-1.5 rounded-full ${activeFilter === 'overdue' ? 'bg-white' : 'bg-rose-500'}`} />
@@ -983,10 +979,10 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveFilter(activeFilter === 'no_tasks' ? 'all' : 'no_tasks')}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border transition font-mono tabular-nums ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-200 active:scale-95 font-mono tabular-nums ${
                       activeFilter === 'no_tasks'
-                        ? 'bg-amber-600 text-white border-amber-600'
-                        : 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200/70 dark:border-amber-500/25 hover:opacity-90'
+                        ? 'bg-amber-700 text-white border-amber-700 shadow-xs'
+                        : 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/20 hover:bg-amber-500/18'
                     }`}
                   >
                     <span className={`w-1.5 h-1.5 rounded-full ${activeFilter === 'no_tasks' ? 'bg-white' : 'bg-amber-500'}`} />
@@ -1022,8 +1018,8 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
 
       {/* MAIN CONTENT: Table OR Kanban */}
       {viewMode === 'table' ? (
-        <div className="flex-1 overflow-auto p-3 sm:p-4">
-          <div className="bg-surface border border-line rounded-xl overflow-hidden shadow-xs">
+        <div className="flex-1 overflow-auto px-4 sm:px-5 pb-4 pt-2">
+          <div className="bg-surface border border-line rounded-[26px] overflow-hidden shadow-card">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead className="sticky top-0 z-10 bg-subtle border-b border-line text-[11px] font-medium text-ink-muted">
@@ -1266,45 +1262,43 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
           </div>
         </div>
       ) : (
-        <div className="flex-1 crm-flagship-canvas overflow-x-auto overflow-y-hidden p-3 sm:p-4 snap-x snap-mandatory scroll-smooth touch-pan-x">
+        <div className="flex-1 overflow-x-auto overflow-y-hidden px-4 sm:px-5 pb-4 pt-2 snap-x snap-mandatory scroll-smooth touch-pan-x">
           <DragDropContext onDragEnd={onDragEnd}>
             <div className="flex gap-3.5 h-full min-w-max pb-1">
-              {kanbanColumns.map(col => {
+              {kanbanColumns.map((col, colIdx) => {
                 const colBudget = col.deals.reduce((sum, d) => sum + (Number(d.budget) || 0), 0);
+                const staggerCls = colIdx < 6 ? `crm-stagger-${colIdx + 1}` : '';
                 return (
                   <div
                     key={col.id}
                     id={`kanban-col-${col.id}`}
-                    className="w-[86vw] max-w-[310px] sm:w-[300px] snap-center flex-shrink-0 flex flex-col bg-surface/65 dark:bg-surface/45 border border-line rounded-2xl overflow-hidden shadow-xs"
+                    className={`w-[86vw] max-w-[316px] sm:w-[306px] snap-center flex-shrink-0 flex flex-col crm-tray p-2.5 overflow-hidden ${staggerCls}`}
                   >
-                    {/* 3px Colored Stage Accent Top Bar */}
-                    <div className="h-[3px] w-full flex-shrink-0" style={{ backgroundColor: col.color }} />
-
-                    {/* Elevated Stage Header */}
-                    <div className="px-3.5 py-2.5 bg-surface/90 border-b border-line/70 flex items-center justify-between gap-2 flex-shrink-0">
+                    {/* Sculpted Tray Header (No harsh dividers) */}
+                    <div className="px-2 pt-1 pb-2.5 flex items-center justify-between gap-2 flex-shrink-0">
                       <div className="flex items-center gap-2 min-w-0">
                         {isSelectionMode && col.deals.length > 0 && (
                           <button
                             type="button"
                             onClick={() => handleToggleSelectColumn(col.deals)}
                             title="Вибрати всі в колонці"
-                            className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition ${
+                            className={`w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0 transition ${
                               col.deals.every(d => selectedDealIds.has(d.id))
-                                ? 'bg-indigo-600 border-indigo-600 text-white'
+                                ? 'bg-brand border-brand text-brand-fg'
                                 : 'bg-surface border-line-strong'
                             }`}
                           >
                             {col.deals.every(d => selectedDealIds.has(d.id)) && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                           </button>
                         )}
-                        <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 ring-2 ring-white/60 dark:ring-black/30" style={{ backgroundColor: col.color }} />
-                        <h3 className="font-display text-xs font-bold text-ink truncate tracking-tight">{col.title}</h3>
-                        <span className="px-1.5 py-0.5 rounded-full bg-subtle border border-line text-[10.5px] font-mono font-semibold tabular-nums text-ink-2 flex-shrink-0">
+                        <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: col.color }} />
+                        <h3 className="font-display text-[13px] font-semibold text-ink truncate tracking-tight">{col.title}</h3>
+                        <span className="px-2 py-0.5 rounded-full bg-surface border border-line text-[10.5px] font-mono font-semibold tabular-nums text-ink-2 flex-shrink-0">
                           {col.deals.length}
                         </span>
                       </div>
 
-                      <span className="text-[11px] font-mono font-semibold tabular-nums text-ink-2 flex-shrink-0">
+                      <span className="text-[11px] font-mono font-semibold tabular-nums text-ink-muted flex-shrink-0">
                         {formatCurrency(colBudget)}
                       </span>
                     </div>
@@ -1315,12 +1309,12 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                         <div
                           ref={provided.innerRef}
                           {...provided.droppableProps}
-                          className={`flex-1 p-2.5 overflow-y-auto ${
-                            density === 'compact' ? 'space-y-2' : 'space-y-2.5'
-                          } transition-colors ${snapshot.isDraggingOver ? 'bg-indigo-500/[0.08]' : ''}`}
+                          className={`flex-1 px-0.5 py-0.5 overflow-y-auto scrollbar-none ${
+                            density === 'compact' ? 'space-y-2' : 'space-y-3'
+                          } transition-colors rounded-[20px] ${snapshot.isDraggingOver ? 'bg-brand-soft' : ''}`}
                         >
                           {col.deals.length === 0 && !snapshot.isDraggingOver && (
-                            <div className="py-10 px-3 text-center rounded-xl border border-dashed border-line-strong/60 bg-surface/40 text-xs text-ink-muted">
+                            <div className="py-12 px-4 text-center rounded-[20px] border border-dashed border-line-strong/60 bg-surface/35 text-xs text-ink-muted">
                               Перетягніть угоду сюди
                             </div>
                           )}
@@ -1331,7 +1325,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                                   ref={provided.innerRef}
                                   {...provided.draggableProps}
                                   {...provided.dragHandleProps}
-                                  className={snapshot.isDragging ? 'shadow-popover ring-2 ring-blue-500/40 rounded-xl' : ''}
+                                  className={snapshot.isDragging ? 'shadow-popover ring-2 ring-brand/40 rounded-[20px] scale-[1.02] transition-transform' : ''}
                                 >
                                   <DealCard
                                     deal={deal}
@@ -1356,13 +1350,13 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                       )}
                     </Droppable>
 
-                    {/* Subtle Add Deal Footer */}
+                    {/* Sculpted Pill Add Deal Footer */}
                     {openCreateDeal && col.canAdd && (
-                      <div className="p-1.5 border-t border-line/70">
+                      <div className="pt-2.5">
                         <button
                           type="button"
                           onClick={() => openCreateDeal(col.id)}
-                          className="w-full h-7 rounded-lg text-ink-muted hover:text-ink hover:bg-hover text-xs font-medium flex items-center justify-center gap-1 transition"
+                          className="w-full h-9 rounded-full bg-surface/80 hover:bg-surface border border-line text-ink-2 hover:text-ink text-xs font-medium flex items-center justify-center gap-1.5 transition-all duration-200 active:scale-[0.98] shadow-xs"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Додати угоду</span>

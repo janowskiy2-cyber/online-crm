@@ -944,31 +944,31 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
   };
 
   return (
-    <div className="flex-1 flex overflow-hidden bg-canvas font-sans w-full">
+    <div className="flex-1 flex overflow-hidden font-sans w-full md:p-3.5 md:gap-3">
       
-      {/* Dialogs List (Hidden on mobile if chat is active) */}
+      {/* Dialogs Floating Tray Pane (Zero rigid 90-degree walls) */}
       <div className={`
-        w-full md:w-[300px] border-r border-line flex flex-col justify-between bg-rail flex-shrink-0
+        w-full md:w-[310px] flex flex-col justify-between bg-tray md:rounded-[26px] md:border md:border-line overflow-hidden flex-shrink-0
         ${activeDialog ? 'hidden md:flex' : 'flex'}
       `}>
-        <div className="border-b border-line bg-surface">
-          <div className="h-12 px-3.5 flex items-center justify-between border-b border-line/70">
+        <div className="p-3 pb-2 space-y-2.5">
+          <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-2 min-w-0">
               <h2 className="font-display text-sm font-semibold text-ink tracking-tight truncate">
                 Вхідні
               </h2>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-subtle text-ink-muted border border-line">
+              <span className="text-[10.5px] font-mono px-2 py-0.5 rounded-full bg-surface text-ink-muted border border-line">
                 {filteredDialogs.length}
               </span>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setSoundEnabled(soundService.toggle())}
                 title={soundEnabled ? 'Звук увімкнено' : 'Звук вимкнено'}
-                className={`w-7 h-7 rounded-lg border flex items-center justify-center transition ${
+                className={`w-7.5 h-7.5 w-7 h-7 rounded-full border flex items-center justify-center transition ${
                   soundEnabled
-                    ? 'bg-subtle border-line text-ink hover:bg-hover'
+                    ? 'bg-surface border-line text-ink hover:bg-hover shadow-xs'
                     : 'bg-transparent border-transparent text-ink-muted hover:bg-hover hover:text-ink'
                 }`}
               >
@@ -978,45 +978,46 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
               <button
                 type="button"
                 onClick={() => openQRModal()}
-                className="crm-btn-secondary h-7 px-2.5 text-[11px]"
+                className="crm-btn-secondary h-7.5 px-3 text-[11px]"
               >
-                <QrCode className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
+                <QrCode className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" strokeWidth={1.75} />
                 <span>Шлюз</span>
               </button>
             </div>
           </div>
 
-          <div className="p-2.5 space-y-2 bg-rail">
+          <div className="space-y-2">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.7} />
+              <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.7} />
               <input
                 type="text"
                 placeholder="Пошук діалогів..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full h-8 bg-surface border border-line rounded-lg pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-line-strong transition"
+                className="w-full h-9 bg-surface border border-line rounded-full pl-8.5 pl-8 pr-3.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-line-strong transition shadow-xs"
               />
             </div>
 
-            <div className="flex gap-0.5 bg-subtle border border-line p-0.5 rounded-lg text-[11px] font-medium">
+            <div className="flex gap-1 bg-surface border border-line p-1 rounded-full text-[11px] font-semibold">
               <button
                 type="button"
                 onClick={() => setFilterChannel('all')}
-                className={`flex-1 py-1 rounded-md transition ${filterChannel === 'all' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'}`}
+                style={filterChannel === 'all' ? { background: 'var(--pill-active-bg)', color: 'var(--pill-active-fg)' } : undefined}
+                className={`flex-1 py-1 rounded-full transition-all duration-200 ${filterChannel === 'all' ? 'shadow-xs' : 'text-ink-2 hover:text-ink'}`}
               >
                 Всі
               </button>
               <button
                 type="button"
                 onClick={() => setFilterChannel('whatsapp')}
-                className={`flex-1 py-1 rounded-md transition ${filterChannel === 'whatsapp' ? 'bg-emerald-600 text-white shadow-xs' : 'text-ink-2 hover:text-ink'}`}
+                className={`flex-1 py-1 rounded-full transition-all duration-200 ${filterChannel === 'whatsapp' ? 'bg-emerald-700 text-white shadow-xs' : 'text-ink-2 hover:text-ink'}`}
               >
                 WhatsApp
               </button>
               <button
                 type="button"
                 onClick={() => setFilterChannel('telegram')}
-                className={`flex-1 py-1 rounded-md transition ${filterChannel === 'telegram' ? 'bg-sky-600 text-white shadow-xs' : 'text-ink-2 hover:text-ink'}`}
+                className={`flex-1 py-1 rounded-full transition-all duration-200 ${filterChannel === 'telegram' ? 'bg-sky-700 text-white shadow-xs' : 'text-ink-2 hover:text-ink'}`}
               >
                 Telegram
               </button>
@@ -1025,7 +1026,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
         </div>
 
         {/* Dialogs Stream */}
-        <div className="flex-1 overflow-y-auto divide-y divide-line/70">
+        <div className="flex-1 overflow-y-auto px-2.5 pb-3 space-y-1.5 scrollbar-none">
           {isLoadingMessages && filteredDialogs.length === 0 ? (
             <div className="p-3 space-y-3">
               {[1, 2, 3, 4, 5].map(n => (
@@ -1059,10 +1060,10 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                 <div
                   key={d.key}
                   onClick={() => setSelectedChatKey(d.key)}
-                  className={`px-3 py-2.5 cursor-pointer transition flex items-start gap-2.5 relative group ${
+                  className={`px-3 py-2.5 rounded-[20px] cursor-pointer transition-all duration-200 flex items-start gap-2.5 relative group active:scale-[0.985] ${
                     isActive
-                      ? 'bg-indigo-50/90 dark:bg-indigo-500/15 border-l-[3px] border-indigo-600 dark:border-indigo-400'
-                      : 'hover:bg-subtle/70 border-l-[3px] border-transparent'
+                      ? 'bg-surface border border-line shadow-card'
+                      : 'border border-transparent hover:bg-surface/65'
                   }`}
                 >
                   <div className="relative flex-shrink-0 mt-0.5">
@@ -1070,8 +1071,8 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                       {initials || <UserIcon className="w-4 h-4" strokeWidth={1.85} />}
                     </div>
                     <span
-                      className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-black text-white ring-2 ring-rail ${
-                        isWA ? 'bg-emerald-500' : 'bg-sky-500'
+                      className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-black text-white ring-2 ring-surface ${
+                        isWA ? 'bg-emerald-600' : 'bg-sky-600'
                       }`}
                       title={isWA ? 'WhatsApp' : 'Telegram'}
                     >
@@ -1081,7 +1082,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1.5">
-                      <h4 className={`text-xs truncate ${isActive ? 'font-bold text-indigo-900 dark:text-indigo-200' : 'font-semibold text-ink'}`}>
+                      <h4 className={`text-xs truncate ${isActive ? 'font-bold text-ink' : 'font-semibold text-ink'}`}>
                         {cleanName}
                       </h4>
                       <div className="flex items-center gap-1 flex-shrink-0">
@@ -1112,9 +1113,9 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
         </div>
       </div>
 
-      {/* Central Chat Room (Full Width on Mobile when active) */}
+      {/* Central Sculpted Chat Sheet (Floating rounded-[26px]) */}
       <div className={`
-        flex-1 flex-col justify-between overflow-hidden bg-canvas border-r border-line w-full min-w-0
+        flex-1 flex-col justify-between overflow-hidden bg-surface md:rounded-[26px] md:border md:border-line md:shadow-card w-full min-w-0
         ${activeDialog ? 'flex' : 'hidden md:flex'}
       `}>
         {activeDialog ? (
@@ -1380,9 +1381,10 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                               });
                             }
                           }}
-                          className={`p-3 rounded-2xl text-xs leading-relaxed select-text cursor-text min-w-0 max-w-full overflow-hidden ${
+                          style={isOut ? { background: 'var(--bubble-out-bg)', color: 'var(--bubble-out-fg)' } : undefined}
+                          className={`p-3.5 rounded-[20px] text-xs leading-relaxed select-text cursor-text min-w-0 max-w-full overflow-hidden ${
                             isOut
-                              ? 'bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded-tr-sm shadow-sm'
+                              ? 'rounded-tr-[6px] shadow-sm'
                               : 'bg-surface text-ink border border-line rounded-tl-sm shadow-card'
                           } ${isFile ? 'border-2 border-amber-400/50 font-semibold cursor-pointer hover:bg-subtle transition flex items-center gap-2' : ''}`}
                         >
@@ -1696,11 +1698,11 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
         )}
       </div>
 
-      {/* Right In-Messenger Client & Deal Workspace Panel (Collapsible / Full editing) */}
+      {/* Right Floating Client & Deal Workspace Tray */}
       {activeDialog && isDealPanelOpen && (
-        <div className="fixed inset-0 md:relative md:inset-auto z-50 md:z-20 w-full md:w-80 lg:w-[340px] border-l border-line bg-surface flex flex-col justify-between h-full overflow-hidden text-xs flex-shrink-0">
+        <div className="fixed inset-0 md:relative md:inset-auto z-50 md:z-20 w-full md:w-80 lg:w-[340px] md:rounded-[26px] md:border md:border-line bg-tray flex flex-col justify-between h-full overflow-hidden text-xs flex-shrink-0">
           {/* Panel Header */}
-          <div className="h-12 px-3.5 border-b border-line flex items-center justify-between bg-surface flex-shrink-0">
+          <div className="h-12 px-4 border-b border-line flex items-center justify-between flex-shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"

@@ -45,14 +45,14 @@ export const TeamDrawer: React.FC<TeamDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/25 dark:bg-black/50 backdrop-blur-[2px] flex justify-end animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-black/35 dark:bg-black/60 backdrop-blur-[6px] flex justify-end crm-backdrop-enter"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Команда та телефонія"
-        className="w-full max-w-sm h-full bg-surface border-l border-line shadow-sheet flex flex-col animate-in slide-in-from-right duration-200"
+        className="w-full max-w-sm h-full bg-surface sm:rounded-l-[28px] border-l border-line shadow-sheet flex flex-col crm-drawer-enter overflow-hidden"
       >
         <div className="h-12 px-4 border-b border-line flex items-center justify-between">
           <div className="flex items-center gap-2">

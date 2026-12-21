@@ -70,23 +70,23 @@ export const IntegrationsView: React.FC = () => {
 </div>`;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-canvas overflow-hidden font-sans">
-      <header className="h-12 px-4 bg-surface border-b border-line flex items-center justify-between gap-3 flex-shrink-0">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden font-sans">
+      <header className="px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-3 flex-shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <h1 className="font-display text-sm font-semibold text-ink tracking-tight">Інтеграції та вебхуки</h1>
+          <h1 className="font-display text-sm font-bold text-ink tracking-tight">Інтеграції та вебхуки</h1>
           <span className="text-xs text-ink-muted hidden sm:inline">Facebook Lead Ads, Tilda, сайти та форми</span>
         </div>
 
-        <button type="button" onClick={handleSendTestLead} disabled={loadingTest} className="crm-btn-primary h-8">
+        <button type="button" onClick={handleSendTestLead} disabled={loadingTest} className="crm-btn-primary h-9">
           <Send className="w-3.5 h-3.5" />
           <span>{loadingTest ? 'Надсилання...' : 'Надіслати тестовий лід'}</span>
         </button>
       </header>
 
-      <div className="flex-1 crm-flagship-canvas overflow-y-auto p-4 sm:p-5">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
         <div className="max-w-5xl mx-auto space-y-5">
           {/* Webhook Box */}
-          <section className="bg-surface border border-line rounded-2xl p-5 shadow-card space-y-4">
+          <section className="bg-surface border border-line rounded-[26px] p-5 sm:p-6 shadow-card space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-ink">Універсальний Webhook URL</h2>

@@ -288,11 +288,11 @@ export const CandidatesView: React.FC = () => {
   const reserveCount = candidates.length - assignedCount;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-canvas overflow-hidden font-sans">
-      {/* Slim 48px View Header */}
-      <header className="h-12 px-4 bg-surface border-b border-line flex items-center justify-between gap-2 flex-shrink-0">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden font-sans">
+      {/* Sculpted Open View Header */}
+      <header className="px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-2 flex-shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <h1 className="font-display text-sm font-semibold text-ink tracking-tight">Кандидати</h1>
+          <h1 className="font-display text-sm font-bold text-ink tracking-tight">Кандидати</h1>
           <div className="hidden lg:flex items-center gap-2 text-xs text-ink-muted font-mono tabular-nums">
             <span>{candidates.length} анкет</span>
             <span className="text-line-strong">·</span>
@@ -303,12 +303,12 @@ export const CandidatesView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-1.5 flex-shrink-0">
-          <div className="hidden sm:flex items-center p-0.5 bg-subtle border border-line rounded-lg h-8">
+          <div className="hidden sm:flex items-center p-1 bg-tray border border-line rounded-full h-9">
             <button
               type="button"
               onClick={() => setViewMode('table')}
               title="Таблиця"
-              className={`h-full w-7 rounded-md flex items-center justify-center transition ${
+              className={`h-full w-7 rounded-full flex items-center justify-center transition ${
                 viewMode === 'table' ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -318,7 +318,7 @@ export const CandidatesView: React.FC = () => {
               type="button"
               onClick={() => setViewMode('cards')}
               title="Картки"
-              className={`h-full w-7 rounded-md flex items-center justify-center transition ${
+              className={`h-full w-7 rounded-full flex items-center justify-center transition ${
                 viewMode === 'cards' ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -326,11 +326,11 @@ export const CandidatesView: React.FC = () => {
             </button>
           </div>
 
-          <button type="button" onClick={handleExportCsv} className="crm-btn-secondary h-8" title="Експорт CSV">
+          <button type="button" onClick={handleExportCsv} className="crm-btn-secondary h-9" title="Експорт CSV">
             <Download className="w-3.5 h-3.5" strokeWidth={1.7} />
             <span className="hidden xl:inline">CSV</span>
           </button>
-          <button type="button" onClick={() => setIsImportModalOpen(true)} className="crm-btn-secondary h-8" title="Імпорт CSV">
+          <button type="button" onClick={() => setIsImportModalOpen(true)} className="crm-btn-secondary h-9" title="Імпорт CSV">
             <Upload className="w-3.5 h-3.5" strokeWidth={1.7} />
             <span className="hidden xl:inline">Імпорт</span>
           </button>

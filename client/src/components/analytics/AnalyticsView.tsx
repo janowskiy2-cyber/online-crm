@@ -283,32 +283,32 @@ export const AnalyticsView: React.FC = () => {
       value: formatUAH(summary.totalBudget),
       sub: `${summary.totalDeals} угод за період`,
       icon: Wallet,
-      iconBg: 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
-      bar: 'from-indigo-500 to-violet-500'
+      iconBg: 'bg-brand-soft text-brand',
+      bar: 'from-amber-600/80 to-amber-400/70'
     },
     {
       title: 'Реалізовано (Won)',
       value: formatUAH(summary.wonBudget),
       sub: `${summary.wonDeals} закритих контрактів`,
       icon: Target,
-      iconBg: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
-      bar: 'from-emerald-500 to-teal-500'
+      iconBg: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400',
+      bar: 'from-emerald-700/80 to-teal-500/70'
     },
     {
       title: 'Середній чек',
       value: formatUAH(summary.avgCheck),
       sub: 'на активний контракт',
       icon: TrendingUp,
-      iconBg: 'bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400',
-      bar: 'from-sky-500 to-blue-500'
+      iconBg: 'bg-sky-500/12 text-sky-700 dark:text-sky-400',
+      bar: 'from-sky-700/80 to-slate-500/70'
     },
     {
       title: 'Конверсія (Win Rate)',
       value: `${summary.winRate}%`,
       sub: `${summary.inProgressDeals} угод у роботі`,
       icon: Award,
-      iconBg: 'bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400',
-      bar: 'from-amber-500 to-orange-500'
+      iconBg: 'bg-amber-500/12 text-amber-700 dark:text-amber-400',
+      bar: 'from-amber-700/80 to-orange-400/70'
     }
   ];
 
@@ -322,8 +322,8 @@ export const AnalyticsView: React.FC = () => {
   const totalChannels = channelSeries.reduce((s, c) => s + c.value, 0) || 1;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 crm-flagship-canvas overflow-hidden font-sans">
-      <header className="h-13 py-2 px-4 sm:px-6 bg-surface/90 backdrop-blur-md border-b border-line flex items-center justify-between gap-3 flex-shrink-0">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden font-sans">
+      <header className="px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-3 flex-shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <h1 className="font-display text-sm font-bold text-ink tracking-tight">Аналітика</h1>
           <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-line-strong" />
@@ -331,15 +331,20 @@ export const AnalyticsView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center p-0.5 bg-subtle border border-line rounded-xl h-8.5 text-xs">
+          <div className="flex items-center p-1 bg-tray border border-line rounded-full h-9 text-xs">
             {periods.map(p => (
               <button
                 key={p.key}
                 type="button"
                 onClick={() => setPeriod(p.key)}
-                className={`h-full px-3 rounded-lg font-medium transition ${
+                style={
                   period === p.key
-                    ? 'bg-surface text-indigo-700 dark:text-indigo-300 font-semibold shadow-xs'
+                    ? { background: 'var(--pill-active-bg)', color: 'var(--pill-active-fg)' }
+                    : undefined
+                }
+                className={`h-full px-3.5 rounded-full font-semibold transition-all duration-200 ${
+                  period === p.key
+                    ? 'shadow-xs'
                     : 'text-ink-2 hover:text-ink'
                 }`}
               >
@@ -348,27 +353,27 @@ export const AnalyticsView: React.FC = () => {
             ))}
           </div>
 
-          <button type="button" onClick={fetchAnalytics} className="crm-btn-secondary h-8.5 w-8.5 p-0" title="Оновити">
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-indigo-600' : ''}`} strokeWidth={1.8} />
+          <button type="button" onClick={fetchAnalytics} className="crm-btn-secondary h-9 w-9 !p-0" title="Оновити">
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-brand' : ''}`} strokeWidth={1.8} />
           </button>
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5">
         <div className="max-w-6xl mx-auto space-y-5">
-          {/* 4 Stripe-grade KPI Cards */}
+          {/* 4 Sculpted Luxury KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {kpis.map((kpi, i) => {
               const Icon = kpi.icon;
               return (
                 <div
                   key={i}
-                  className="relative overflow-hidden bg-surface border border-line rounded-2xl p-4.5 p-4 shadow-card hover:shadow-card-hover transition-all space-y-3"
+                  className={`crm-card-luxury crm-stagger-${i + 1} relative overflow-hidden rounded-[24px] p-4.5 p-4 space-y-3`}
                 >
-                  <div className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${kpi.bar} opacity-85`} />
+                  <div className={`absolute inset-x-6 top-0 h-[2.5px] rounded-b-full bg-gradient-to-r ${kpi.bar} opacity-80`} />
                   <div className="flex items-center justify-between text-xs font-medium text-ink-2">
                     <span>{kpi.title}</span>
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${kpi.iconBg}`}>
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${kpi.iconBg}`}>
                       <Icon className="w-4 h-4" strokeWidth={1.85} />
                     </div>
                   </div>
@@ -386,10 +391,10 @@ export const AnalyticsView: React.FC = () => {
           {/* Row 1: REAL Interactive Recharts — Activity AreaChart + Channels Donut */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* AreaChart: Pipeline & Deal Velocity */}
-            <section className="lg:col-span-7 bg-surface border border-line rounded-2xl p-5 shadow-card space-y-4">
+            <section className="lg:col-span-7 bg-surface border border-line rounded-[26px] p-5 shadow-card space-y-4 crm-stagger-5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-brand-soft text-brand flex items-center justify-center">
                     <BarChart3 className="w-4 h-4" strokeWidth={1.85} />
                   </div>
                   <div>
@@ -398,12 +403,12 @@ export const AnalyticsView: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center p-0.5 bg-subtle border border-line rounded-lg text-[11px]">
+                <div className="flex items-center p-1 bg-tray border border-line rounded-full text-[11px]">
                   <button
                     type="button"
                     onClick={() => setChartMetric('count')}
-                    className={`px-2.5 py-1 rounded-md font-medium transition ${
-                      chartMetric === 'count' ? 'bg-surface text-indigo-700 dark:text-indigo-300 shadow-xs' : 'text-ink-2 hover:text-ink'
+                    className={`px-3 py-1 rounded-full font-semibold transition ${
+                      chartMetric === 'count' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
                     }`}
                   >
                     Угоди
@@ -411,8 +416,8 @@ export const AnalyticsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setChartMetric('budget')}
-                    className={`px-2.5 py-1 rounded-md font-medium transition ${
-                      chartMetric === 'budget' ? 'bg-surface text-indigo-700 dark:text-indigo-300 shadow-xs' : 'text-ink-2 hover:text-ink'
+                    className={`px-3 py-1 rounded-full font-semibold transition ${
+                      chartMetric === 'budget' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
                     }`}
                   >
                     Бюджет (₴)
@@ -424,20 +429,20 @@ export const AnalyticsView: React.FC = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={timelineSeries} margin={{ top: 8, right: 12, left: -14, bottom: 0 }}>
                     <defs>
-                      <linearGradient id="crmIndigoArea" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.28} />
-                        <stop offset="95%" stopColor="#4F46E5" stopOpacity={0.01} />
+                      <linearGradient id="crmLuxuryArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="var(--chart-fill)" stopOpacity={0.34} />
+                        <stop offset="95%" stopColor="var(--chart-fill)" stopOpacity={0.01} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(100,116,139,0.16)" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(120,115,105,0.16)" vertical={false} />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 11, fill: '#64748B' }}
+                      tick={{ fontSize: 11, fill: '#7C756A' }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
-                      tick={{ fontSize: 11, fill: '#64748B' }}
+                      tick={{ fontSize: 11, fill: '#7C756A' }}
                       axisLine={false}
                       tickLine={false}
                       allowDecimals={false}
@@ -446,7 +451,7 @@ export const AnalyticsView: React.FC = () => {
                       contentStyle={{
                         backgroundColor: 'var(--bg-surface)',
                         borderColor: 'var(--border-strong)',
-                        borderRadius: '12px',
+                        borderRadius: '16px',
                         fontSize: '12px',
                         boxShadow: 'var(--shadow-popover)'
                       }}
@@ -459,11 +464,11 @@ export const AnalyticsView: React.FC = () => {
                     <Area
                       type="monotone"
                       dataKey={chartMetric}
-                      stroke="#4F46E5"
+                      stroke="var(--chart-stroke)"
                       strokeWidth={2.5}
                       fillOpacity={1}
-                      fill="url(#crmIndigoArea)"
-                      activeDot={{ r: 5, fill: '#4F46E5', stroke: '#FFFFFF', strokeWidth: 2 }}
+                      fill="url(#crmLuxuryArea)"
+                      activeDot={{ r: 5, fill: 'var(--chart-stroke)', stroke: 'var(--bg-surface)', strokeWidth: 2 }}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -471,7 +476,7 @@ export const AnalyticsView: React.FC = () => {
             </section>
 
             {/* Donut Chart: Lead Source Channels */}
-            <section className="lg:col-span-5 bg-surface border border-line rounded-2xl p-5 shadow-card flex flex-col justify-between gap-4">
+            <section className="lg:col-span-5 bg-surface border border-line rounded-[26px] p-5 shadow-card flex flex-col justify-between gap-4 crm-stagger-6">
               <div className="flex items-center gap-2.5">
                 <div className="w-7 h-7 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center">
                   <PieChartIcon className="w-4 h-4" strokeWidth={1.85} />
@@ -544,10 +549,10 @@ export const AnalyticsView: React.FC = () => {
 
           {/* Row 2: Funnel & Manager Leaderboard */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <section className="lg:col-span-7 bg-surface border border-line rounded-2xl p-5 shadow-card space-y-4">
+            <section className="lg:col-span-7 bg-surface border border-line rounded-[26px] p-5 shadow-card space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-line gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-xl bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-brand-soft text-brand flex items-center justify-center">
                     <Layers className="w-4 h-4" strokeWidth={1.85} />
                   </div>
                   <h2 className="font-display text-xs font-bold text-ink">Розподіл угод за етапами воронки</h2>
@@ -556,7 +561,7 @@ export const AnalyticsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowZeroStages(p => !p)}
-                    className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline transition"
+                    className="text-[11px] font-semibold text-brand hover:underline transition"
                   >
                     {showZeroStages ? 'Сховати порожні' : `Показати всі (${funnel.length})`}
                   </button>
@@ -601,15 +606,15 @@ export const AnalyticsView: React.FC = () => {
               )}
             </section>
 
-            <section className="lg:col-span-5 bg-surface border border-line rounded-2xl p-5 shadow-card space-y-4">
+            <section className="lg:col-span-5 bg-surface border border-line rounded-[26px] p-5 shadow-card space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-line">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                     <UserCheck className="w-4 h-4" strokeWidth={1.85} />
                   </div>
                   <h2 className="font-display text-xs font-bold text-ink">Рейтинг команди</h2>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-mono font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-brand-soft text-brand text-[10px] font-mono font-bold">
                   TOP SALES
                 </span>
               </div>
@@ -662,8 +667,8 @@ export const AnalyticsView: React.FC = () => {
                         </div>
                         <div className="w-full bg-subtle rounded-full h-1.5 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500"
-                            style={{ width: `${barPct}%` }}
+                            className="h-full rounded-full transition-all duration-700 ease-spring"
+                            style={{ width: `${barPct}%`, backgroundColor: 'var(--accent)' }}
                           />
                         </div>
                       </div>
