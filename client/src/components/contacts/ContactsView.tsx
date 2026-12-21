@@ -22,6 +22,7 @@ import { Contact, Company } from '../../types';
 import { ImportCsvModal } from '../modals/ImportCsvModal';
 import { ClientDetailModal } from './ClientDetailModal';
 import { showToast } from '../common/ToastProvider';
+import { getAvatarTone, getContactInitials } from '../../utils/avatarPalette';
 
 interface ExtendedCompany extends Company {
   _count?: {
@@ -278,7 +279,43 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-y-auto p-3 sm:p-4">
+      <div className="flex-1 crm-flagship-canvas overflow-y-auto p-4 sm:p-5 space-y-4">
+        {/* 3-Card Executive Summary Strip */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="bg-surface border border-line rounded-2xl p-4 shadow-card flex items-center justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-medium text-ink-2">Офіційні підприємства</div>
+              <div className="font-display text-xl font-bold text-ink tabular-nums mt-0.5">{companies.length}</div>
+              <div className="text-[11px] text-ink-muted mt-0.5">Загальна квота: {totalQuota} місць</div>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center flex-shrink-0">
+              <Building2 className="w-4.5 h-4.5" strokeWidth={1.85} />
+            </div>
+          </div>
+          <div className="bg-surface border border-line rounded-2xl p-4 shadow-card flex items-center justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-medium text-ink-2">Представники та HR-контакти</div>
+              <div className="font-display text-xl font-bold text-ink tabular-nums mt-0.5">{contacts.length}</div>
+              <div className="text-[11px] text-ink-muted mt-0.5">Прямий зв'язок WA / Telegram</div>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center flex-shrink-0">
+              <Users className="w-4.5 h-4.5" strokeWidth={1.85} />
+            </div>
+          </div>
+          <div className="bg-surface border border-line rounded-2xl p-4 shadow-card flex items-center justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-medium text-ink-2">Закріплено кандидатів</div>
+              <div className="font-display text-xl font-bold text-ink tabular-nums mt-0.5">{stats.assignedCandidates}</div>
+              <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">
+                Вільний резерв: {stats.freeReserveCandidates}
+              </div>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+              <UserCheck className="w-4.5 h-4.5" strokeWidth={1.85} />
+            </div>
+          </div>
+        </div>
+
         {activeTab === 'employers' ? (
           filteredCompanies.length === 0 ? (
             <div className="bg-surface border border-line rounded-xl p-12 text-center max-w-md mx-auto mt-10">
@@ -318,13 +355,19 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
                           onClick={() => setSelectedClientId(comp.id)}
                           className="group cursor-pointer hover:bg-subtle/60 transition-colors"
                         >
-                          <td className="py-2.5 px-4 font-medium text-ink">
-                            <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 rounded-lg bg-subtle border border-line flex items-center justify-center text-ink-2 flex-shrink-0">
-                                <Building2 className="w-3.5 h-3.5" strokeWidth={1.7} />
-                              </div>
-                              <span className="truncate max-w-[240px]">{comp.name}</span>
-                            </div>
+                          <td className="py-3 px-4 font-semibold text-ink">
+                            {(() => {
+                              const tone = getAvatarTone(comp.name);
+                              const initials = getContactInitials(comp.name);
+                              return (
+                                <div className="flex items-center gap-2.5">
+                                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold flex-shrink-0 ring-1 ${tone.bg} ${tone.text} ${tone.ring}`}>
+                                    {initials || <Building2 className="w-4 h-4" strokeWidth={1.8} />}
+                                  </div>
+                                  <span className="truncate max-w-[240px]">{comp.name}</span>
+                                </div>
+                              );
+                            })()}
                           </td>
                           <td className="py-2.5 px-3 text-ink-2">
                             <span className="crm-badge bg-subtle border-line text-ink-2">

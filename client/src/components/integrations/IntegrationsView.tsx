@@ -83,10 +83,10 @@ export const IntegrationsView: React.FC = () => {
         </button>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+      <div className="flex-1 crm-flagship-canvas overflow-y-auto p-4 sm:p-5">
         <div className="max-w-5xl mx-auto space-y-5">
           {/* Webhook Box */}
-          <section className="bg-surface border border-line rounded-xl p-5 shadow-xs space-y-4">
+          <section className="bg-surface border border-line rounded-2xl p-5 shadow-card space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-ink">Універсальний Webhook URL</h2>

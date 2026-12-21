@@ -422,23 +422,23 @@ ${passwordLine}`;
         aria-modal="true"
         className="relative bg-surface border border-line rounded-3xl w-full max-w-5xl h-[90vh] flex flex-col shadow-popover backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
       >
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-rose-400/55 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-500 pointer-events-none" />
         
         {/* Top Header */}
-        <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-subtle flex-shrink-0">
+        <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-surface flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center border border-rose-500/30 shadow-lg shadow-rose-500/10">
-              <ShieldAlert className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-200/70 dark:border-indigo-500/30">
+              <ShieldAlert className="w-5 h-5" strokeWidth={1.85} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-ink flex items-center gap-2">
+              <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
                 <span>Панель Адміністратора</span>
-                <span className="text-[10px] bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold px-2 py-0.5 rounded-full border border-rose-500/30 font-mono">
+                <span className="text-[10px] bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold px-2 py-0.5 rounded-full border border-indigo-200/80 dark:border-indigo-500/30 font-mono">
                   MASTER ADMIN
                 </span>
               </h2>
               <p className="text-xs text-ink-muted">
-                Створення працівників, видача логінів і паролів, розподіл лідів
+                Співробітники, права доступу RBAC, розподіл лідів та ключі ШІ-агентів
               </p>
             </div>
           </div>
@@ -555,32 +555,34 @@ ${passwordLine}`;
                 )}
 
                 {/* Lead Distribution Engine Toggle Card */}
-                <div className="p-4 bg-gradient-to-r from-blue-500/10 to-transparent border border-blue-500/30 rounded-2xl space-y-2">
+                <div className="p-4 bg-subtle/60 border border-line rounded-2xl space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-ink flex items-center gap-1.5">
-                      <Bot className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    <span className="text-xs font-bold text-ink flex items-center gap-2">
+                      <Bot className="w-4 h-4 text-indigo-600 dark:text-indigo-400" strokeWidth={1.85} />
                       <span>Розумний розподіл вхідних лідів</span>
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-700 dark:text-blue-300 font-bold">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30 font-mono font-bold">
                       {autoDistribute ? 'ROUND-ROBIN' : 'MANUAL'}
                     </span>
                   </div>
                   <p className="text-[11px] text-ink-2">
                     Автоматично призначати нові звернення з WhatsApp, Telegram та реклами порівну між менеджерами
                   </p>
-                  <div className="flex items-center gap-3 pt-1">
+                  <div className="flex items-center gap-2 pt-0.5">
                     <button
+                      type="button"
                       onClick={() => handleToggleAutoDistribute(true)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                        autoDistribute ? 'bg-blue-600 text-white shadow-md' : 'bg-subtle text-ink-muted'
+                      className={`h-8 px-3 rounded-xl text-xs font-semibold transition ${
+                        autoDistribute ? 'crm-btn-primary' : 'crm-btn-secondary'
                       }`}
                     >
                       Авто-розподіл (ВКЛ)
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleToggleAutoDistribute(false)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                        !autoDistribute ? 'bg-amber-600 text-white shadow-md' : 'bg-subtle text-ink-muted'
+                      className={`h-8 px-3 rounded-xl text-xs font-semibold transition ${
+                        !autoDistribute ? 'crm-btn-primary' : 'crm-btn-secondary'
                       }`}
                     >
                       Ручний розподіл (Адмін)
@@ -596,14 +598,14 @@ ${passwordLine}`;
                     onChange={handleQuickAvatarSelect}
                     className="hidden"
                   />
-                  <div className="flex items-center gap-1.5 p-1 bg-surface border border-line rounded-xl">
+                  <div className="flex items-center gap-0.5 p-0.5 bg-subtle border border-line rounded-xl">
                     <button
                       type="button"
                       onClick={() => setActiveUserTab('active')}
-                      className={`px-3 py-1 text-xs font-bold rounded-lg transition ${
+                      className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
                         activeUserTab === 'active'
-                          ? 'bg-blue-600 text-white shadow-sm'
-                          : 'text-ink-muted hover:text-ink'
+                          ? 'bg-surface text-indigo-700 dark:text-indigo-300 shadow-xs'
+                          : 'text-ink-2 hover:text-ink'
                       }`}
                     >
                       Активні ({userList.length})
@@ -614,10 +616,10 @@ ${passwordLine}`;
                         setActiveUserTab('archived');
                         fetchArchivedUsers();
                       }}
-                      className={`px-3 py-1 text-xs font-bold rounded-lg flex items-center gap-1.5 transition ${
+                      className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition ${
                         activeUserTab === 'archived'
-                          ? 'bg-amber-600 text-white shadow-sm'
-                          : 'text-ink-muted hover:text-ink'
+                          ? 'bg-surface text-indigo-700 dark:text-indigo-300 shadow-xs'
+                          : 'text-ink-2 hover:text-ink'
                       }`}
                     >
                       <Archive className="w-3 h-3" />
@@ -778,9 +780,9 @@ ${passwordLine}`;
                                   type="button"
                                   onClick={() => handleResetUserPassword(u)}
                                   title="Згенерувати новий пароль"
-                                  className="px-2 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 rounded-lg text-[10px] font-semibold flex items-center gap-1 transition"
+                                  className="crm-btn-secondary h-7 px-2 text-[10.5px]"
                                 >
-                                  <Key className="w-3 h-3" />
+                                  <Key className="w-3 h-3 text-ink-muted" />
                                   <span>Скинути пароль</span>
                                 </button>
 
@@ -788,10 +790,10 @@ ${passwordLine}`;
                                   type="button"
                                   onClick={() => handleToggleUserStatus(u)}
                                   title={u.isActive !== false ? 'Заблокувати доступ' : 'Відновити доступ'}
-                                  className={`px-2 py-1 rounded-lg text-[10px] font-semibold border transition ${
+                                  className={`h-7 px-2.5 rounded-xl text-[10.5px] font-medium border transition ${
                                     u.isActive !== false
-                                      ? 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border-rose-500/30'
-                                      : 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                                      ? 'bg-surface hover:bg-rose-50 dark:hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 border-line hover:border-rose-300'
+                                      : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
                                   }`}
                                 >
                                   {u.isActive !== false ? 'Заблокувати' : 'Розблокувати'}
@@ -850,12 +852,12 @@ ${passwordLine}`;
                           type="button"
                           onClick={() => formAvatarFileRef.current?.click()}
                           disabled={isUploadingAvatar}
-                          className="px-3 py-1.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-700 dark:text-cyan-300 border border-cyan-500/40 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition"
+                          className="crm-btn-secondary h-8 px-3 text-xs"
                         >
                           {isUploadingAvatar ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
                           ) : (
-                            <Camera className="w-3.5 h-3.5" />
+                            <Camera className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                           )}
                           <span>Завантажити фото з комп'ютера</span>
                         </button>

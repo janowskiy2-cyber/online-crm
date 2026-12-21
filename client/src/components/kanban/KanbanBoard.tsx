@@ -36,6 +36,7 @@ import { ArchivedDealsModal } from '../modals/ArchivedDealsModal';
 import { DuplicateDealsScannerModal } from '../modals/DuplicateDealsScannerModal';
 import { DealCard } from './DealCard';
 import { showToast } from '../common/ToastProvider';
+import { detectDealChannel, getAvatarTone, getContactInitials, LeadChannel } from '../../utils/avatarPalette';
 
 interface KanbanBoardProps {
   pipeline: Pipeline;
@@ -75,6 +76,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
   const [pendingLossDeal, setPendingLossDeal] = useState<{ id: string; title: string; targetStageId: string } | null>(null);
   const [pendingPauseDeal, setPendingPauseDeal] = useState<{ id: string; title: string; targetStageId: string } | null>(null);
   const [activeFilter, setActiveFilter] = useState<DealFilterId>('all');
+  const [channelFilter, setChannelFilter] = useState<'all' | LeadChannel>('all');
   const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => getPinnedDealIds());
   const [hideEmptyStages, setHideEmptyStages] = useState<boolean>(false);
   const [groupBy, setGroupBy] = useState<GroupByMode>('stage');
@@ -225,8 +227,12 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
           return n.includes('відкладений') || n.includes('отложенный') || n.includes('пауз');
         }
         return true;
+      })
+      .filter(d => {
+        if (channelFilter === 'all') return true;
+        return detectDealChannel(d).id === channelFilter;
       });
-  }, [deals, stagesList, activeFilter, recentlyMovedDealId, currentUserId, pinnedIds, effectiveSearch]);
+  }, [deals, stagesList, activeFilter, channelFilter, recentlyMovedDealId, currentUserId, pinnedIds, effectiveSearch]);
 
   const sortedTableDeals = useMemo(() => {
     const arr = [...filteredDeals];
@@ -912,6 +918,87 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         </div>
       )}
 
+      {/* Pipeline Quick-Insights & Channel Ribbon (Desktop) */}
+      <div className="hidden sm:flex items-center justify-between gap-3 px-4 py-2 bg-surface/85 backdrop-blur-sm border-b border-line flex-shrink-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+          {(
+            [
+              { id: 'all', label: 'Всі канали' },
+              { id: 'whatsapp', label: 'WhatsApp' },
+              { id: 'telegram', label: 'Telegram' },
+              { id: 'call', label: 'Дзвінки' },
+              { id: 'website', label: 'Сайт' }
+            ] as { id: 'all' | LeadChannel; label: string }[]
+          ).map(ch => {
+            const count =
+              ch.id === 'all'
+                ? deals.length
+                : deals.filter(d => detectDealChannel(d).id === ch.id).length;
+            const active = channelFilter === ch.id;
+            return (
+              <button
+                key={ch.id}
+                type="button"
+                onClick={() => setChannelFilter(ch.id)}
+                className={`h-7 px-2.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 border transition whitespace-nowrap ${
+                  active
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                    : 'bg-surface hover:bg-subtle text-ink-2 border-line'
+                }`}
+              >
+                <span>{ch.label}</span>
+                <span className={`font-mono text-[10px] ${active ? 'text-indigo-100' : 'text-ink-muted'}`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="hidden lg:flex items-center gap-2.5 text-[11px] font-medium text-ink-2 flex-shrink-0">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25 font-mono tabular-nums">
+            <span>Пайплайн:</span>
+            <strong>{formatCurrency(totalPipelineValue)}</strong>
+          </span>
+          {(() => {
+            const ov = deals.filter(d => (d.tasks || []).some(t => !t.isCompleted && !isTaskDeleted(t) && new Date(t.dueDate).getTime() < Date.now())).length;
+            const nt = deals.filter(d => !d.tasks || d.tasks.filter(t => !t.isCompleted && !isTaskDeleted(t)).length === 0).length;
+            return (
+              <>
+                {ov > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveFilter(activeFilter === 'overdue' ? 'all' : 'overdue')}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border transition font-mono tabular-nums ${
+                      activeFilter === 'overdue'
+                        ? 'bg-rose-600 text-white border-rose-600'
+                        : 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200/70 dark:border-rose-500/25 hover:opacity-90'
+                    }`}
+                  >
+                    <span className={`w-1.5 h-1.5 rounded-full ${activeFilter === 'overdue' ? 'bg-white' : 'bg-rose-500'}`} />
+                    <span>Прострочено: {ov}</span>
+                  </button>
+                )}
+                {nt > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveFilter(activeFilter === 'no_tasks' ? 'all' : 'no_tasks')}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border transition font-mono tabular-nums ${
+                      activeFilter === 'no_tasks'
+                        ? 'bg-amber-600 text-white border-amber-600'
+                        : 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200/70 dark:border-amber-500/25 hover:opacity-90'
+                    }`}
+                  >
+                    <span className={`w-1.5 h-1.5 rounded-full ${activeFilter === 'no_tasks' ? 'bg-white' : 'bg-amber-500'}`} />
+                    <span>Без задачі: {nt}</span>
+                  </button>
+                )}
+              </>
+            );
+          })()}
+        </div>
+      </div>
+
       {/* Mobile Stage Quick-Jump Ribbon */}
       {viewMode === 'kanban' && kanbanColumns.length > 0 && (
         <div className="md:hidden px-3 pt-2.5 flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-shrink-0">
@@ -1088,10 +1175,30 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                           </td>
 
                           <td className="py-2.5 px-3">
-                            <div className="text-ink-2 truncate max-w-[165px]">{deal.contact?.name || deal.contact?.phone || '—'}</div>
-                            {deal.contact?.phone && deal.contact.phone !== deal.contact.name && (
-                              <div className="font-mono text-[11px] text-ink-muted">{deal.contact.phone}</div>
-                            )}
+                            {(() => {
+                              const cLabel = deal.contact?.name || deal.contact?.phone || '—';
+                              const tone = getAvatarTone(cLabel);
+                              const initials = getContactInitials(cLabel);
+                              const ch = detectDealChannel(deal);
+                              return (
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ring-1 ${tone.bg} ${tone.text} ${tone.ring}`}>
+                                    {initials || <Phone className="w-3 h-3" />}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="text-ink font-medium truncate max-w-[130px]">{cLabel}</span>
+                                      <span className={`px-1.5 py-0.2 rounded-full border text-[9.5px] font-semibold flex-shrink-0 ${ch.pillClass}`}>
+                                        {ch.shortLabel}
+                                      </span>
+                                    </div>
+                                    {deal.contact?.phone && deal.contact.phone !== deal.contact.name && (
+                                      <div className="font-mono text-[10.5px] text-ink-muted">{deal.contact.phone}</div>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })()}
                           </td>
 
                           <td className="py-2.5 px-3">
@@ -1159,19 +1266,22 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
           </div>
         </div>
       ) : (
-        <div className="flex-1 overflow-x-auto overflow-y-hidden p-3 sm:p-4 snap-x snap-mandatory scroll-smooth touch-pan-x">
+        <div className="flex-1 crm-flagship-canvas overflow-x-auto overflow-y-hidden p-3 sm:p-4 snap-x snap-mandatory scroll-smooth touch-pan-x">
           <DragDropContext onDragEnd={onDragEnd}>
-            <div className="flex gap-3 h-full min-w-max pb-1">
+            <div className="flex gap-3.5 h-full min-w-max pb-1">
               {kanbanColumns.map(col => {
                 const colBudget = col.deals.reduce((sum, d) => sum + (Number(d.budget) || 0), 0);
                 return (
                   <div
                     key={col.id}
                     id={`kanban-col-${col.id}`}
-                    className="w-[86vw] max-w-[300px] sm:w-[288px] snap-center flex-shrink-0 flex flex-col bg-subtle/60 border border-line rounded-xl overflow-hidden"
+                    className="w-[86vw] max-w-[310px] sm:w-[300px] snap-center flex-shrink-0 flex flex-col bg-surface/65 dark:bg-surface/45 border border-line rounded-2xl overflow-hidden shadow-xs"
                   >
-                    {/* Clean Column Header */}
-                    <div className="px-3 py-2.5 flex items-center justify-between gap-2 flex-shrink-0">
+                    {/* 3px Colored Stage Accent Top Bar */}
+                    <div className="h-[3px] w-full flex-shrink-0" style={{ backgroundColor: col.color }} />
+
+                    {/* Elevated Stage Header */}
+                    <div className="px-3.5 py-2.5 bg-surface/90 border-b border-line/70 flex items-center justify-between gap-2 flex-shrink-0">
                       <div className="flex items-center gap-2 min-w-0">
                         {isSelectionMode && col.deals.length > 0 && (
                           <button
@@ -1180,21 +1290,21 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                             title="Вибрати всі в колонці"
                             className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition ${
                               col.deals.every(d => selectedDealIds.has(d.id))
-                                ? 'bg-blue-600 border-blue-600 text-white'
+                                ? 'bg-indigo-600 border-indigo-600 text-white'
                                 : 'bg-surface border-line-strong'
                             }`}
                           >
                             {col.deals.every(d => selectedDealIds.has(d.id)) && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                           </button>
                         )}
-                        <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: col.color }} />
-                        <h3 className="text-xs font-semibold text-ink truncate tracking-tight">{col.title}</h3>
-                        <span className="text-[11px] font-mono tabular-nums text-ink-muted flex-shrink-0">
+                        <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 ring-2 ring-white/60 dark:ring-black/30" style={{ backgroundColor: col.color }} />
+                        <h3 className="font-display text-xs font-bold text-ink truncate tracking-tight">{col.title}</h3>
+                        <span className="px-1.5 py-0.5 rounded-full bg-subtle border border-line text-[10.5px] font-mono font-semibold tabular-nums text-ink-2 flex-shrink-0">
                           {col.deals.length}
                         </span>
                       </div>
 
-                      <span className="text-[11px] font-mono tabular-nums text-ink-2 flex-shrink-0">
+                      <span className="text-[11px] font-mono font-semibold tabular-nums text-ink-2 flex-shrink-0">
                         {formatCurrency(colBudget)}
                       </span>
                     </div>
@@ -1205,13 +1315,13 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                         <div
                           ref={provided.innerRef}
                           {...provided.droppableProps}
-                          className={`flex-1 px-2 pb-2 overflow-y-auto ${
-                            density === 'compact' ? 'space-y-1.5' : 'space-y-2'
-                          } transition-colors ${snapshot.isDraggingOver ? 'bg-blue-500/[0.06]' : ''}`}
+                          className={`flex-1 p-2.5 overflow-y-auto ${
+                            density === 'compact' ? 'space-y-2' : 'space-y-2.5'
+                          } transition-colors ${snapshot.isDraggingOver ? 'bg-indigo-500/[0.08]' : ''}`}
                         >
                           {col.deals.length === 0 && !snapshot.isDraggingOver && (
-                            <div className="py-8 px-3 text-center rounded-lg border border-dashed border-line text-[11px] text-ink-muted">
-                              Порожньо
+                            <div className="py-10 px-3 text-center rounded-xl border border-dashed border-line-strong/60 bg-surface/40 text-xs text-ink-muted">
+                              Перетягніть угоду сюди
                             </div>
                           )}
                           {col.deals.map((deal, index) => (

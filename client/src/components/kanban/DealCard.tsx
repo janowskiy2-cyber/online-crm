@@ -24,6 +24,7 @@ import { api } from '../../services/api';
 import { soundService } from '../../services/sound.service';
 import { getPinnedDealIds, togglePinnedDealId } from '../../utils/pinnedDeals';
 import { showToast } from '../common/ToastProvider';
+import { detectDealChannel, getAvatarTone, getContactInitials } from '../../utils/avatarPalette';
 
 interface DealCardProps {
   deal: Deal;
@@ -40,7 +41,7 @@ interface DealCardProps {
 
 function stripLeadingDecorators(raw: string): string {
   return (raw || '')
-    .replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]+\s*/gu, '')
+    .replace(/^[\u{1F300}-\u{1FAFF}\u{2300}-\u{27BF}\uFE0F\u200D]+\s*/gu, '')
     .trim() || raw || 'Без назви';
 }
 
@@ -48,6 +49,7 @@ export const DealCard: React.FC<DealCardProps> = ({
   deal,
   compact = false,
   onClick,
+  stageColor,
   stages = [],
   onMoveStage,
   onDealUpdated,
@@ -304,29 +306,35 @@ export const DealCard: React.FC<DealCardProps> = ({
     }
   };
 
+  const channelMeta = useMemo(() => detectDealChannel(deal), [deal.title, deal.tags, deal.messages]);
+  const contactSeed = deal.company?.name || deal.contact?.name || deal.title;
+  const avatarTone = useMemo(() => getAvatarTone(contactSeed), [contactSeed]);
+  const contactInitials = useMemo(() => getContactInitials(contactSeed), [contactSeed]);
+
   return (
     <div
       onClick={onClick}
-      className={`group relative rounded-xl border transition-all duration-150 cursor-pointer select-none ${
-        compact ? 'p-2.5' : 'p-3'
+      style={{ borderLeftColor: stageColor || '#4F46E5' }}
+      className={`group relative rounded-2xl border border-l-[3px] transition-all duration-150 cursor-pointer select-none ${
+        compact ? 'p-2.5' : 'p-3.5'
       } ${
         isSelected
-          ? 'bg-blue-500/[0.06] border-blue-500/50 ring-1 ring-blue-500/25'
-          : 'bg-surface border-line hover:border-line-strong shadow-card hover:shadow-card-hover'
+          ? 'bg-indigo-50/70 dark:bg-indigo-500/10 border-indigo-500/60 ring-2 ring-indigo-500/20'
+          : 'bg-surface border-line hover:border-indigo-300/80 dark:hover:border-indigo-500/40 shadow-card hover:shadow-card-hover hover:-translate-y-0.5'
       }`}
     >
-      {/* LINE 1: Clean Title + Subtle Call Icon + Hover Quick Actions */}
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-start gap-1.5 min-w-0 flex-1">
+      {/* Top Meta Row: Source Channel Pill + Hover Pin/Copy */}
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="flex items-center gap-1.5 min-w-0">
           {(isSelectionMode || isSelected) ? (
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); onToggleSelect?.(deal.id, e); }}
               title={isSelected ? 'Зняти виділення' : 'Вибрати угоду'}
-              className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition ${
+              className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition ${
                 isSelected
-                  ? 'bg-blue-600 border-blue-600 text-white'
-                  : 'bg-surface border-line-strong hover:border-blue-500'
+                  ? 'bg-indigo-600 border-indigo-600 text-white'
+                  : 'bg-surface border-line-strong hover:border-indigo-500'
               }`}
             >
               {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -336,116 +344,125 @@ export const DealCard: React.FC<DealCardProps> = ({
               type="button"
               onClick={(e) => { e.stopPropagation(); onToggleSelect?.(deal.id, e); }}
               title="Вибрати для масових дій"
-              className="hidden group-hover:flex mt-0.5 w-4 h-4 rounded border border-line-strong bg-surface hover:border-blue-500 items-center justify-center flex-shrink-0 transition"
+              className="hidden group-hover:flex w-4 h-4 rounded border border-line-strong bg-surface hover:border-indigo-500 items-center justify-center flex-shrink-0 transition"
             />
           )}
 
-          {hasCallRecord && (
-            <span className="mt-0.5 flex-shrink-0" title={callTimeLabel ? `Дзвінок о ${callTimeLabel}` : 'Дзвінок'}>
-              {callDirection === 'missed' ? (
-                <PhoneMissed className="w-3.5 h-3.5 text-rose-500" strokeWidth={1.8} />
-              ) : callDirection === 'inbound' ? (
-                <PhoneIncoming className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.8} />
-              ) : (
-                <PhoneOutgoing className="w-3.5 h-3.5 text-ink-muted" strokeWidth={1.8} />
-              )}
-            </span>
-          )}
+          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-semibold ${channelMeta.pillClass}`}>
+            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: channelMeta.dotColor }} />
+            <span>{channelMeta.shortLabel}</span>
+          </span>
 
-          <h4 className="text-[13px] font-medium text-ink leading-snug line-clamp-2 tracking-[-0.01em] break-words">
-            {cleanTitle}
-          </h4>
+          {callTimeLabel && (
+            <span className="font-mono text-[10px] text-ink-muted">{callTimeLabel}</span>
+          )}
         </div>
 
-        {/* Right: Pin (persistent if pinned, hover-only otherwise) + Copy Link (hover-only) */}
+        {/* Right: Pin + Copy Link */}
         <div className="flex items-center gap-0.5 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
           <button
             type="button"
             onClick={handleTogglePin}
             title={isPinned ? 'Прибрати з обраних' : 'Закріпити в обраних'}
-            className={`w-6 h-6 rounded-md flex items-center justify-center transition ${
+            className={`w-6 h-6 rounded-lg flex items-center justify-center transition ${
               isPinned
-                ? 'opacity-100 text-amber-500'
+                ? 'opacity-100 text-amber-500 bg-amber-50 dark:bg-amber-500/15'
                 : 'opacity-0 group-hover:opacity-100 text-ink-muted hover:text-amber-500 hover:bg-hover'
             }`}
           >
-            <Star className={`w-3.5 h-3.5 ${isPinned ? 'fill-amber-500' : ''}`} strokeWidth={1.7} />
+            <Star className={`w-3.5 h-3.5 ${isPinned ? 'fill-amber-500' : ''}`} strokeWidth={1.75} />
           </button>
           <button
             type="button"
             onClick={handleCopyLink}
             title="Скопіювати посилання"
-            className="opacity-0 group-hover:opacity-100 w-6 h-6 rounded-md text-ink-muted hover:text-ink hover:bg-hover flex items-center justify-center transition"
+            className="opacity-0 group-hover:opacity-100 w-6 h-6 rounded-lg text-ink-muted hover:text-ink hover:bg-hover flex items-center justify-center transition"
           >
-            {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Link2 className="w-3.5 h-3.5" strokeWidth={1.7} />}
+            {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Link2 className="w-3.5 h-3.5" strokeWidth={1.75} />}
           </button>
         </div>
       </div>
 
-      {/* LINE 2: Contact / Company + Budget & Quiet AI Health Dot */}
-      <div className={`flex items-center justify-between gap-2 ${compact ? 'mt-1.5' : 'mt-2'}`}>
-        <div className="flex items-center gap-1.5 min-w-0 text-xs text-ink-2">
-          {subtitleText ? (
-            <>
-              {deal.company?.name ? (
-                <Building2 className="w-3 h-3 text-ink-muted flex-shrink-0" strokeWidth={1.65} />
-              ) : (
-                <UserIcon className="w-3 h-3 text-ink-muted flex-shrink-0" strokeWidth={1.65} />
-              )}
-              <span className="truncate">{subtitleText}</span>
-            </>
-          ) : callTimeLabel ? (
-            <span className="font-mono text-[11px] text-ink-muted">{callTimeLabel}</span>
+      {/* LINE 1: Colored Avatar + Bold Deal Title */}
+      <div className="flex items-start gap-2.5 min-w-0">
+        <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-[11px] font-bold flex-shrink-0 ring-1 mt-0.5 ${avatarTone.bg} ${avatarTone.text} ${avatarTone.ring}`}>
+          {hasCallRecord ? (
+            callDirection === 'missed' ? (
+              <PhoneMissed className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" strokeWidth={2} />
+            ) : callDirection === 'inbound' ? (
+              <PhoneIncoming className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={2} />
+            ) : (
+              <PhoneOutgoing className="w-3.5 h-3.5" strokeWidth={2} />
+            )
+          ) : contactInitials ? (
+            contactInitials
+          ) : deal.company?.name ? (
+            <Building2 className="w-3.5 h-3.5" strokeWidth={1.85} />
           ) : (
-            <span className="text-[11px] text-ink-muted truncate">{deal.contact?.phone || 'Контакт не вказано'}</span>
+            <UserIcon className="w-3.5 h-3.5" strokeWidth={1.85} />
           )}
         </div>
-
-        <div className="flex items-center gap-1.5 flex-shrink-0">
-          <span
-            className={`font-mono tabular-nums text-xs ${
-              (deal.budget || 0) > 0 ? 'font-semibold text-ink' : 'text-ink-muted'
-            }`}
-          >
-            {formatCurrency(deal.budget || 0)}
-          </span>
-          <span
-            className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${aiDotClass}`}
-            title={`AI-оцінка здоров'я угоди: ${aiScore}%`}
-          />
+        <div className="min-w-0 flex-1">
+          <h4 className="font-display text-[13px] font-semibold text-ink leading-snug line-clamp-2 tracking-[-0.01em] break-words group-hover:text-indigo-700 dark:group-hover:text-indigo-300 transition-colors">
+            {cleanTitle}
+          </h4>
+          {(subtitleText || deal.contact?.phone) && (
+            <div className="text-[11px] text-ink-2 truncate mt-0.5 flex items-center gap-1">
+              <span className="truncate">{subtitleText || deal.contact?.phone}</span>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* LINE 3: Quiet Task Status + Hover-only Quick Comms/Stage + Manager Avatar */}
-      <div className={`${compact ? 'mt-2 pt-2' : 'mt-2.5 pt-2'} border-t border-line flex items-center justify-between gap-2`}>
+      {/* LINE 2: Budget Pill & Quiet AI Health Indicator */}
+      <div className={`flex items-center justify-between gap-2 ${compact ? 'mt-2' : 'mt-2.5'}`}>
+        <span
+          className={`inline-flex items-center px-2 py-0.5 rounded-lg font-mono tabular-nums text-[11.5px] font-semibold border ${
+            (deal.budget || 0) > 0
+              ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/25'
+              : 'bg-subtle text-ink-muted border-line'
+          }`}
+        >
+          {formatCurrency(deal.budget || 0)}
+        </span>
+
+        <span
+          className="inline-flex items-center gap-1 text-[10px] font-mono text-ink-muted"
+          title={`AI-оцінка здоров'я угоди: ${aiScore}%`}
+        >
+          <span className={`w-1.5 h-1.5 rounded-full ${aiDotClass}`} />
+          <span>AI {aiScore}%</span>
+        </span>
+      </div>
+
+      {/* LINE 3: Semantic Task Status Pill + Hover Quick Actions + Manager Avatar */}
+      <div className={`${compact ? 'mt-2 pt-2' : 'mt-2.5 pt-2.5'} border-t border-line/80 flex items-center justify-between gap-2`}>
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             setIsTaskPlateOpen(prev => !prev);
           }}
-          className="flex items-center gap-1.5 text-[11px] min-w-0 text-left hover:underline underline-offset-2 transition"
+          className="min-w-0 text-left transition"
           title="Натисніть, щоб керувати завданням"
         >
           {taskStatus === 'overdue' && activeTask && (
-            <>
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-500/25 text-[10.5px] font-semibold max-w-full">
               <span className="w-1.5 h-1.5 rounded-full bg-rose-500 flex-shrink-0" />
-              <span className="text-rose-600 dark:text-rose-400 font-medium truncate">
-                Прострочено · {formatTaskTime(activeTask.dueDate)}
-              </span>
-            </>
+              <span className="truncate">Прострочено · {formatTaskTime(activeTask.dueDate)}</span>
+            </span>
           )}
           {taskStatus === 'no_task' && (
-            <>
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/25 text-[10.5px] font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0" />
-              <span className="text-amber-600 dark:text-amber-400 font-medium truncate">Без задачі</span>
-            </>
+              <span>Без задачі</span>
+            </span>
           )}
           {taskStatus === 'future' && activeTask && (
-            <>
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/25 text-[10.5px] font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
-              <span className="text-ink-muted truncate">{formatTaskTime(activeTask.dueDate)}</span>
-            </>
+              <span className="truncate">{formatTaskTime(activeTask.dueDate)}</span>
+            </span>
           )}
         </button>
 

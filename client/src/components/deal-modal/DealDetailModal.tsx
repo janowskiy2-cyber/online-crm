@@ -1738,16 +1738,16 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             )}
           </div>
 
-          {/* Ergonomic Top Bar: Primary Call + High-Frequency B2B Tools + Actions Menu + Window Controls */}
+          {/* Ergonomic Top Bar: Flagship Cohesive Actions */}
           <div className="flex items-center gap-1.5">
             {/* Direct KP (PDF) Quick Tool */}
             <button
               type="button"
               onClick={() => setIsKPModalOpen(true)}
-              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 bg-subtle hover:bg-blue-500/15 text-ink hover:text-blue-200 border border-line hover:border-blue-400/35 rounded-xl text-[11px] font-semibold transition active:scale-95"
+              className="hidden xl:inline-flex crm-btn-secondary h-8.5 px-2.5 text-[11.5px]"
               title="Створити комерційну пропозицію (PDF)"
             >
-              <FileText className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <FileText className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" strokeWidth={1.8} />
               <span>КП (PDF)</span>
             </button>
 
@@ -1755,10 +1755,10 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             <button
               type="button"
               onClick={() => setIsCalcModalOpen(true)}
-              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 bg-subtle hover:bg-amber-500/15 text-ink hover:text-amber-200 border border-line hover:border-amber-400/35 rounded-xl text-[11px] font-semibold transition active:scale-95"
+              className="hidden xl:inline-flex crm-btn-secondary h-8.5 px-2.5 text-[11.5px]"
               title="Калькулятор маржинальності найму"
             >
-              <Calculator className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+              <Calculator className="w-3.5 h-3.5 text-ink-2" strokeWidth={1.8} />
               <span>Калькулятор</span>
             </button>
 
@@ -1766,10 +1766,10 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             <button
               type="button"
               onClick={handleOpenCallModal}
-              className="px-3 sm:px-3.5 py-1.5 bg-gradient-to-b from-emerald-500/25 to-emerald-600/20 hover:from-emerald-500/35 hover:to-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-400/35 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_14px_rgba(16,185,129,0.2)]"
+              className="crm-btn-accent h-8.5 px-3 text-xs"
               title="Зателефонувати клієнту"
             >
-              <Phone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={2.2} />
+              <Phone className="w-3.5 h-3.5" strokeWidth={2} />
               <span>Зателефонувати</span>
             </button>
 
@@ -1778,10 +1778,10 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsActionsMenuOpen(!isActionsMenuOpen)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border active:scale-95 ${
-                  isActionsMenuOpen 
-                    ? 'bg-blue-600 text-white border-blue-500 shadow-md' 
-                    : 'bg-subtle hover:bg-hover text-ink border-line'
+                className={`h-8.5 px-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition border ${
+                  isActionsMenuOpen
+                    ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-500/40'
+                    : 'bg-surface hover:bg-subtle text-ink border-line shadow-xs'
                 }`}
                 title="Додаткові дії та інструменти"
               >
@@ -2949,61 +2949,66 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
           <div className={`flex flex-col min-h-0 h-full bg-canvas md:order-1 flex-1 min-w-0 transition-all duration-200 relative ${
             activeMobileTab === 'chat' ? 'flex w-full' : 'hidden md:flex'
           }`}>
-            {/* Timeline Filter tabs */}
-            <div className="p-2 sm:p-2.5 border-b border-line flex items-center justify-between gap-2 overflow-x-auto scrollbar-none bg-canvas backdrop-blur-md flex-shrink-0">
-              <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-line flex-shrink-0">
+            {/* Timeline Filter tabs — Unified Flagship Segmented Control */}
+            <div className="p-2.5 sm:px-4 border-b border-line flex items-center justify-between gap-2 overflow-x-auto scrollbar-none bg-surface flex-shrink-0">
+              <div className="flex items-center gap-0.5 bg-subtle p-0.5 rounded-xl border border-line flex-shrink-0">
                 <button
+                  type="button"
                   onClick={() => setActiveTab('all')}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap flex-shrink-0 ${
-                    activeTab === 'all' 
-                      ? 'bg-blue-600/30 text-ink border border-blue-500/40 shadow-[0_0_10px_rgba(59,130,246,0.2)]' 
-                      : 'text-ink-muted hover:text-ink hover:bg-hover'
+                  className={`px-3 py-1.5 rounded-lg text-[11.5px] font-medium transition whitespace-nowrap flex-shrink-0 ${
+                    activeTab === 'all'
+                      ? 'bg-surface text-indigo-700 dark:text-indigo-300 font-semibold shadow-xs'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
                   Всі події
                 </button>
                 <button
+                  type="button"
                   onClick={() => setActiveTab('chat')}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all whitespace-nowrap flex-shrink-0 ${
-                    activeTab === 'chat' 
-                      ? 'bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-[0_0_10px_rgba(16,185,129,0.2)]' 
-                      : 'text-ink-muted hover:text-ink hover:bg-hover'
+                  className={`px-3 py-1.5 rounded-lg text-[11.5px] font-medium flex items-center gap-1.5 transition whitespace-nowrap flex-shrink-0 ${
+                    activeTab === 'chat'
+                      ? 'bg-surface text-indigo-700 dark:text-indigo-300 font-semibold shadow-xs'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
-                  <MessageSquare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                  <MessageSquare className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={1.8} />
                   <span>Чат</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setActiveTab('candidates')}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all whitespace-nowrap flex-shrink-0 ${
-                    activeTab === 'candidates' 
-                      ? 'bg-purple-600/30 text-purple-700 dark:text-purple-300 border border-purple-500/40 shadow-[0_0_10px_rgba(168,85,247,0.2)]' 
-                      : 'text-ink-muted hover:text-ink hover:bg-hover'
+                  className={`px-3 py-1.5 rounded-lg text-[11.5px] font-medium flex items-center gap-1.5 transition whitespace-nowrap flex-shrink-0 ${
+                    activeTab === 'candidates'
+                      ? 'bg-surface text-indigo-700 dark:text-indigo-300 font-semibold shadow-xs'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
-                  <Users className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 flex-shrink-0" />
+                  <Users className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={1.8} />
                   <span>Кандидати ({assignedCandidates.length})</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setActiveTab('notes')}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all whitespace-nowrap flex-shrink-0 ${
-                    activeTab === 'notes' 
-                      ? 'bg-amber-600/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.2)]' 
-                      : 'text-ink-muted hover:text-ink hover:bg-hover'
+                  className={`px-3 py-1.5 rounded-lg text-[11.5px] font-medium flex items-center gap-1.5 transition whitespace-nowrap flex-shrink-0 ${
+                    activeTab === 'notes'
+                      ? 'bg-surface text-indigo-700 dark:text-indigo-300 font-semibold shadow-xs'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
-                  <Edit3 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                  <Edit3 className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={1.8} />
                   <span>Замітки</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => setActiveTab('documents')}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all whitespace-nowrap flex-shrink-0 ${
-                    activeTab === 'documents' 
-                      ? 'bg-cyan-600/30 text-cyan-700 dark:text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(6,182,212,0.2)]' 
-                      : 'text-ink-muted hover:text-ink hover:bg-hover'
+                  className={`px-3 py-1.5 rounded-lg text-[11.5px] font-medium flex items-center gap-1.5 transition whitespace-nowrap flex-shrink-0 ${
+                    activeTab === 'documents'
+                      ? 'bg-surface text-indigo-700 dark:text-indigo-300 font-semibold shadow-xs'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
-                  <FileText className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 flex-shrink-0" />
+                  <FileText className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={1.8} />
                   <span>Документи ({documentsList.length})</span>
                 </button>
               </div>
@@ -3011,17 +3016,19 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               {/* AI Tools Header Buttons */}
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <button
+                  type="button"
                   onClick={() => setIsGeminiModalOpen(true)}
-                  className="text-[11px] font-extrabold text-indigo-800 dark:text-indigo-200 hover:text-ink flex items-center gap-1.5 bg-gradient-to-r from-indigo-600/25 to-purple-600/25 hover:from-indigo-600/40 hover:to-purple-600/40 px-2.5 py-1.5 rounded-xl border border-indigo-500/35 shadow-[0_0_10px_rgba(99,102,241,0.2)] transition active:scale-95 whitespace-nowrap flex-shrink-0"
+                  className="h-8 px-3 rounded-xl text-[11.5px] font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100 dark:hover:bg-indigo-500/25 border border-indigo-200/80 dark:border-indigo-500/30 flex items-center gap-1.5 transition whitespace-nowrap flex-shrink-0"
                   title="Google Gemini AI помічник з рекрутингу"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 animate-pulse flex-shrink-0" />
+                  <Sparkles className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={1.85} />
                   <span>Gemini AI</span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => setIsObjectionsModalOpen(true)}
-                  className="text-[11px] font-bold text-ink-2 hover:text-ink flex items-center gap-1 bg-subtle hover:bg-hover px-2.5 py-1.5 rounded-xl border border-line transition active:scale-95 whitespace-nowrap flex-shrink-0"
+                  className="crm-btn-secondary h-8 px-2.5 text-[11.5px] flex-shrink-0"
                 >
                   <span>Скрипти</span>
                 </button>

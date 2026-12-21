@@ -230,13 +230,13 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
           {/* Right Summary & 4-Stage Payment Schedule (6 cols) */}
           <div className="md:col-span-6 space-y-4 flex flex-col justify-between">
             <div className="space-y-3">
-              <div className="bg-gradient-to-br from-blue-500/10 to-transparent border border-blue-500/30 rounded-3xl p-5 shadow-lg">
-                <div className="text-ink-muted text-xs font-semibold">Загальна вартість залучення ({headcount} осіб):</div>
-                <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400 my-1">
+              <div className="bg-gradient-to-br from-indigo-50/90 via-surface to-sky-50/60 dark:from-indigo-500/15 dark:via-surface dark:to-sky-500/5 border border-indigo-200/80 dark:border-indigo-500/30 rounded-2xl p-5 shadow-card">
+                <div className="text-ink-2 text-xs font-semibold">Загальна вартість залучення ({headcount} осіб):</div>
+                <div className="font-display text-3xl font-extrabold text-indigo-700 dark:text-indigo-300 my-1 tabular-nums">
                   {formatEUR(totalRecruitingCost)}
                 </div>
                 <div className="flex items-center gap-2 text-[11px] text-ink-2">
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/25 font-mono font-bold">
                     {formatEUR(costPerMonthPerPlace)} / міс
                   </span>
                   <span>за 1 укомплектоване робоче місце</span>

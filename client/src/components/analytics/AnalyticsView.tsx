@@ -7,10 +7,25 @@ import {
   Layers,
   RefreshCw,
   UserCheck,
-  Target
+  Target,
+  BarChart3,
+  PieChart as PieChartIcon
 } from 'lucide-react';
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  PieChart,
+  Pie,
+  Cell
+} from 'recharts';
 import { api } from '../../services/api';
 import { stripLeadingEmoji } from '../../utils/cleanText';
+import { detectDealChannel, getAvatarTone } from '../../utils/avatarPalette';
 
 type PeriodKey = 'today' | 'week' | 'month' | 'all';
 
@@ -20,6 +35,7 @@ export const AnalyticsView: React.FC = () => {
   const [deals, setDeals] = useState<any[]>([]);
   const [period, setPeriod] = useState<PeriodKey>('all');
   const [showZeroStages, setShowZeroStages] = useState(false);
+  const [chartMetric, setChartMetric] = useState<'count' | 'budget'>('count');
 
   const formatUAH = (val: number) => `${new Intl.NumberFormat('uk-UA').format(Math.round(val || 0))} ₴`;
 
@@ -54,6 +70,8 @@ export const AnalyticsView: React.FC = () => {
     });
   }, [deals, period]);
 
+  const activeDealsSource = period === 'all' ? deals : periodFilteredDeals;
+
   const summary = useMemo(() => {
     const base = data?.summary || {
       totalDeals: 0,
@@ -75,7 +93,7 @@ export const AnalyticsView: React.FC = () => {
           : 0;
       return { ...base, avgCheck: base.avgCheck > 0 ? base.avgCheck : fallbackAvg };
     }
-    const source = period === 'all' ? deals : periodFilteredDeals;
+    const source = activeDealsSource;
     const totalBudget = source.reduce((sum, d) => sum + (Number(d.budget) || 0), 0);
     const won = source.filter(d => d.stage?.isWon || (d.stage?.name || '').toLowerCase().includes('підписано'));
     const lost = source.filter(d => d.stage?.isLost || (d.stage?.name || '').toLowerCase().includes('відмов'));
@@ -98,7 +116,53 @@ export const AnalyticsView: React.FC = () => {
       avgCheck,
       winRate
     };
-  }, [data, deals, period, periodFilteredDeals]);
+  }, [data, deals, activeDealsSource]);
+
+  // Dynamic AreaChart series grouped by date (chronological)
+  const timelineSeries = useMemo(() => {
+    const map = new Map<string, { sortKey: number; label: string; count: number; budget: number }>();
+    activeDealsSource.forEach((d: any) => {
+      const dt = new Date(d.createdAt || d.updatedAt || Date.now());
+      if (isNaN(dt.getTime())) return;
+      const dayStart = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()).getTime();
+      const key = String(dayStart);
+      const label = dt.toLocaleDateString('uk-UA', { day: '2-digit', month: 'short' });
+      const prev = map.get(key);
+      if (prev) {
+        prev.count += 1;
+        prev.budget += Number(d.budget) || 0;
+      } else {
+        map.set(key, { sortKey: dayStart, label, count: 1, budget: Number(d.budget) || 0 });
+      }
+    });
+    const sorted = Array.from(map.values()).sort((a, b) => a.sortKey - b.sortKey);
+    if (sorted.length >= 2) return sorted.slice(-12);
+    if (sorted.length === 1) {
+      return [
+        { label: 'Старт', count: 0, budget: 0 },
+        sorted[0]
+      ];
+    }
+    return [
+      { label: 'Пн', count: 0, budget: 0 },
+      { label: 'Вт', count: 0, budget: 0 },
+      { label: 'Ср', count: 0, budget: 0 },
+      { label: 'Чт', count: 0, budget: 0 },
+      { label: 'Пт', count: 0, budget: 0 }
+    ];
+  }, [activeDealsSource]);
+
+  // Real Channel Breakdown Donut Chart
+  const channelSeries = useMemo(() => {
+    const counts = new Map<string, { name: string; value: number; color: string }>();
+    activeDealsSource.forEach((d: any) => {
+      const ch = detectDealChannel(d);
+      const prev = counts.get(ch.id);
+      if (prev) prev.value += 1;
+      else counts.set(ch.id, { name: ch.label, value: 1, color: ch.dotColor });
+    });
+    return Array.from(counts.values()).sort((a, b) => b.value - a.value);
+  }, [activeDealsSource]);
 
   const funnel = useMemo(() => {
     const rawFunnel = data?.funnel || [];
@@ -108,14 +172,14 @@ export const AnalyticsView: React.FC = () => {
       rawFunnel.forEach((st: any) => {
         const key = String(st.name || '').trim().toLowerCase();
         if (!key || byName.has(key)) return;
-        byName.set(key, { id: st.id || key, name: String(st.name).trim(), color: st.color || '#3b82f6', count: 0 });
+        byName.set(key, { id: st.id || key, name: String(st.name).trim(), color: st.color || '#4F46E5', count: 0 });
       });
       periodFilteredDeals.forEach((d: any) => {
         const name = String(d.stage?.name || 'Без етапу').trim();
         const key = name.toLowerCase();
         const existing = byName.get(key);
         if (existing) existing.count += 1;
-        else byName.set(key, { id: d.stage?.id || key, name, color: d.stage?.color || '#3b82f6', count: 1 });
+        else byName.set(key, { id: d.stage?.id || key, name, color: d.stage?.color || '#4F46E5', count: 1 });
       });
       return Array.from(byName.values());
     }
@@ -126,7 +190,7 @@ export const AnalyticsView: React.FC = () => {
       if (!key) return;
       const existing = byName.get(key);
       if (existing) existing.count += Number(st.count) || 0;
-      else byName.set(key, { id: st.id || key, name, color: st.color || '#3b82f6', count: Number(st.count) || 0 });
+      else byName.set(key, { id: st.id || key, name, color: st.color || '#4F46E5', count: Number(st.count) || 0 });
     });
     return Array.from(byName.values());
   }, [data, deals, period, periodFilteredDeals]);
@@ -195,23 +259,57 @@ export const AnalyticsView: React.FC = () => {
 
   const managerBudgets = useMemo(() => {
     const map = new Map<string, number>();
-    const source = period === 'all' ? deals : periodFilteredDeals;
-    source.forEach((d: any) => {
+    activeDealsSource.forEach((d: any) => {
       const key = String(d.responsible?.email || d.responsible?.name || '').trim().toLowerCase();
       if (!key) return;
       map.set(key, (map.get(key) || 0) + (Number(d.budget) || 0));
     });
     return map;
-  }, [deals, period, periodFilteredDeals]);
+  }, [activeDealsSource]);
 
   const maxFunnelCount = Math.max(1, ...funnel.map((s: any) => s.count || 0));
   const funnelTotal = period === 'all' ? data?.summary?.totalDeals ?? summary.totalDeals : periodFilteredDeals.length;
+  const maxManagerAmount = Math.max(
+    1,
+    ...leaderboard.map((m: any) => {
+      const rev = m.totalRevenue ?? m.revenue ?? 0;
+      return rev > 0 ? rev : (managerBudgets.get(String(m.email || m.name || '').trim().toLowerCase()) || m.totalBudget || 0);
+    })
+  );
 
   const kpis = [
-    { title: 'Загальний пайплайн', value: formatUAH(summary.totalBudget), sub: `${summary.totalDeals} угод за період`, icon: Wallet },
-    { title: 'Реалізовано (Won)', value: formatUAH(summary.wonBudget), sub: `${summary.wonDeals} закритих контрактів`, icon: Target },
-    { title: 'Середній чек', value: formatUAH(summary.avgCheck), sub: 'на активний контракт', icon: TrendingUp },
-    { title: 'Конверсія (Win Rate)', value: `${summary.winRate}%`, sub: `${summary.inProgressDeals} угод у роботі`, icon: Award }
+    {
+      title: 'Загальний пайплайн',
+      value: formatUAH(summary.totalBudget),
+      sub: `${summary.totalDeals} угод за період`,
+      icon: Wallet,
+      iconBg: 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
+      bar: 'from-indigo-500 to-violet-500'
+    },
+    {
+      title: 'Реалізовано (Won)',
+      value: formatUAH(summary.wonBudget),
+      sub: `${summary.wonDeals} закритих контрактів`,
+      icon: Target,
+      iconBg: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+      bar: 'from-emerald-500 to-teal-500'
+    },
+    {
+      title: 'Середній чек',
+      value: formatUAH(summary.avgCheck),
+      sub: 'на активний контракт',
+      icon: TrendingUp,
+      iconBg: 'bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400',
+      bar: 'from-sky-500 to-blue-500'
+    },
+    {
+      title: 'Конверсія (Win Rate)',
+      value: `${summary.winRate}%`,
+      sub: `${summary.inProgressDeals} угод у роботі`,
+      icon: Award,
+      iconBg: 'bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400',
+      bar: 'from-amber-500 to-orange-500'
+    }
   ];
 
   const periods: { key: PeriodKey; label: string }[] = [
@@ -221,23 +319,28 @@ export const AnalyticsView: React.FC = () => {
     { key: 'all', label: 'Весь час' }
   ];
 
+  const totalChannels = channelSeries.reduce((s, c) => s + c.value, 0) || 1;
+
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-canvas overflow-hidden font-sans">
-      <header className="h-12 px-4 bg-surface border-b border-line flex items-center justify-between gap-3 flex-shrink-0">
+    <div className="flex-1 flex flex-col min-h-0 crm-flagship-canvas overflow-hidden font-sans">
+      <header className="h-13 py-2 px-4 sm:px-6 bg-surface/90 backdrop-blur-md border-b border-line flex items-center justify-between gap-3 flex-shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <h1 className="font-display text-sm font-semibold text-ink tracking-tight">Аналітика</h1>
-          <span className="text-xs text-ink-muted hidden sm:inline">Фінансові KPI та конверсія воронки</span>
+          <h1 className="font-display text-sm font-bold text-ink tracking-tight">Аналітика</h1>
+          <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-line-strong" />
+          <span className="text-xs text-ink-2 hidden sm:inline">Фінансові KPI, канали залучення та конверсія воронки</span>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center p-0.5 bg-subtle border border-line rounded-lg h-8 text-xs">
+          <div className="flex items-center p-0.5 bg-subtle border border-line rounded-xl h-8.5 text-xs">
             {periods.map(p => (
               <button
                 key={p.key}
                 type="button"
                 onClick={() => setPeriod(p.key)}
-                className={`h-full px-2.5 rounded-md font-medium transition ${
-                  period === p.key ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
+                className={`h-full px-3 rounded-lg font-medium transition ${
+                  period === p.key
+                    ? 'bg-surface text-indigo-700 dark:text-indigo-300 font-semibold shadow-xs'
+                    : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 {p.label}
@@ -245,72 +348,247 @@ export const AnalyticsView: React.FC = () => {
             ))}
           </div>
 
-          <button type="button" onClick={fetchAnalytics} className="crm-btn-secondary h-8 w-8 p-0" title="Оновити">
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.7} />
+          <button type="button" onClick={fetchAnalytics} className="crm-btn-secondary h-8.5 w-8.5 p-0" title="Оновити">
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-indigo-600' : ''}`} strokeWidth={1.8} />
           </button>
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6">
         <div className="max-w-6xl mx-auto space-y-5">
-          {/* 4 Editorial KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {/* 4 Stripe-grade KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {kpis.map((kpi, i) => {
               const Icon = kpi.icon;
               return (
-                <div key={i} className="bg-surface border border-line rounded-xl p-4 shadow-xs space-y-2">
-                  <div className="flex items-center justify-between text-xs text-ink-muted">
+                <div
+                  key={i}
+                  className="relative overflow-hidden bg-surface border border-line rounded-2xl p-4.5 p-4 shadow-card hover:shadow-card-hover transition-all space-y-3"
+                >
+                  <div className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${kpi.bar} opacity-85`} />
+                  <div className="flex items-center justify-between text-xs font-medium text-ink-2">
                     <span>{kpi.title}</span>
-                    <Icon className="w-4 h-4 text-ink-muted" strokeWidth={1.65} />
+                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${kpi.iconBg}`}>
+                      <Icon className="w-4 h-4" strokeWidth={1.85} />
+                    </div>
                   </div>
-                  <div className="font-mono tabular-nums text-xl font-semibold text-ink tracking-tight">{kpi.value}</div>
-                  <div className="text-[11px] text-ink-muted">{kpi.sub}</div>
+                  <div>
+                    <div className="font-display tabular-nums text-2xl font-bold text-ink tracking-tight">
+                      {kpi.value}
+                    </div>
+                    <div className="text-[11px] text-ink-muted mt-0.5 font-medium">{kpi.sub}</div>
+                  </div>
                 </div>
               );
             })}
           </div>
 
-          {/* Funnel & Leaderboard */}
+          {/* Row 1: REAL Interactive Recharts — Activity AreaChart + Channels Donut */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <section className="lg:col-span-7 bg-surface border border-line rounded-xl p-5 shadow-xs space-y-4">
+            {/* AreaChart: Pipeline & Deal Velocity */}
+            <section className="lg:col-span-7 bg-surface border border-line rounded-2xl p-5 shadow-card space-y-4">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                    <BarChart3 className="w-4 h-4" strokeWidth={1.85} />
+                  </div>
+                  <div>
+                    <h2 className="font-display text-xs font-bold text-ink">Динаміка надходження угод</h2>
+                    <p className="text-[11px] text-ink-muted">Активність створення заявок та обсяг бюджетів</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center p-0.5 bg-subtle border border-line rounded-lg text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setChartMetric('count')}
+                    className={`px-2.5 py-1 rounded-md font-medium transition ${
+                      chartMetric === 'count' ? 'bg-surface text-indigo-700 dark:text-indigo-300 shadow-xs' : 'text-ink-2 hover:text-ink'
+                    }`}
+                  >
+                    Угоди
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChartMetric('budget')}
+                    className={`px-2.5 py-1 rounded-md font-medium transition ${
+                      chartMetric === 'budget' ? 'bg-surface text-indigo-700 dark:text-indigo-300 shadow-xs' : 'text-ink-2 hover:text-ink'
+                    }`}
+                  >
+                    Бюджет (₴)
+                  </button>
+                </div>
+              </div>
+
+              <div className="h-[230px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={timelineSeries} margin={{ top: 8, right: 12, left: -14, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="crmIndigoArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.28} />
+                        <stop offset="95%" stopColor="#4F46E5" stopOpacity={0.01} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(100,116,139,0.16)" vertical={false} />
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fontSize: 11, fill: '#64748B' }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 11, fill: '#64748B' }}
+                      axisLine={false}
+                      tickLine={false}
+                      allowDecimals={false}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--border-strong)',
+                        borderRadius: '12px',
+                        fontSize: '12px',
+                        boxShadow: 'var(--shadow-popover)'
+                      }}
+                      formatter={(val: any) =>
+                        chartMetric === 'budget'
+                          ? [formatUAH(Number(val)), 'Бюджет']
+                          : [`${val} угод`, 'Створено']
+                      }
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey={chartMetric}
+                      stroke="#4F46E5"
+                      strokeWidth={2.5}
+                      fillOpacity={1}
+                      fill="url(#crmIndigoArea)"
+                      activeDot={{ r: 5, fill: '#4F46E5', stroke: '#FFFFFF', strokeWidth: 2 }}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+
+            {/* Donut Chart: Lead Source Channels */}
+            <section className="lg:col-span-5 bg-surface border border-line rounded-2xl p-5 shadow-card flex flex-col justify-between gap-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                  <PieChartIcon className="w-4 h-4" strokeWidth={1.85} />
+                </div>
+                <div>
+                  <h2 className="font-display text-xs font-bold text-ink">Джерела лідів за каналами</h2>
+                  <p className="text-[11px] text-ink-muted">Автоматична атрибуція заявок</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4 flex-1">
+                <div className="relative w-[155px] h-[155px] flex-shrink-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={channelSeries.length > 0 ? channelSeries : [{ name: 'Немає даних', value: 1, color: '#CBD5E1' }]}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={48}
+                        outerRadius={70}
+                        paddingAngle={3}
+                        stroke="none"
+                      >
+                        {(channelSeries.length > 0 ? channelSeries : [{ name: 'Немає даних', value: 1, color: '#CBD5E1' }]).map((entry, idx) => (
+                          <Cell key={idx} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: 'var(--bg-surface)',
+                          borderColor: 'var(--border-strong)',
+                          borderRadius: '10px',
+                          fontSize: '11px'
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <span className="font-display text-lg font-bold text-ink tabular-nums">{activeDealsSource.length}</span>
+                    <span className="text-[10px] text-ink-muted">угод</span>
+                  </div>
+                </div>
+
+                <div className="flex-1 space-y-2.5 min-w-0">
+                  {channelSeries.length === 0 ? (
+                    <p className="text-xs text-ink-muted">Немає даних за період</p>
+                  ) : (
+                    channelSeries.map((ch) => {
+                      const pct = Math.round((ch.value / totalChannels) * 100);
+                      return (
+                        <div key={ch.name} className="flex items-center justify-between gap-2 text-xs">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: ch.color }} />
+                            <span className="text-ink-2 font-medium truncate">{ch.name}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 font-mono tabular-nums flex-shrink-0">
+                            <span className="font-semibold text-ink">{ch.value}</span>
+                            <span className="text-[10.5px] text-ink-muted w-8 text-right">{pct}%</span>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            </section>
+          </div>
+
+          {/* Row 2: Funnel & Manager Leaderboard */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <section className="lg:col-span-7 bg-surface border border-line rounded-2xl p-5 shadow-card space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-line gap-2">
-                <div className="flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-ink-2" strokeWidth={1.7} />
-                  <h2 className="text-xs font-semibold text-ink">Розподіл угод за етапами</h2>
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-xl bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+                    <Layers className="w-4 h-4" strokeWidth={1.85} />
+                  </div>
+                  <h2 className="font-display text-xs font-bold text-ink">Розподіл угод за етапами воронки</h2>
                 </div>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={() => setShowZeroStages(p => !p)}
-                    className="text-[11px] text-ink-muted hover:text-ink transition"
+                    className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline transition"
                   >
                     {showZeroStages ? 'Сховати порожні' : `Показати всі (${funnel.length})`}
                   </button>
-                  <span className="text-xs font-mono tabular-nums text-ink-muted">Всього: {funnelTotal}</span>
+                  <span className="px-2 py-0.5 rounded-full bg-subtle border border-line text-[11px] font-mono tabular-nums text-ink-2">
+                    Всього: {funnelTotal}
+                  </span>
                 </div>
               </div>
 
               {displayedFunnel.length === 0 ? (
                 <p className="text-xs text-ink-muted py-10 text-center">Немає даних по воронці</p>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-3.5">
                   {displayedFunnel.map((st: any) => {
                     const pct = Math.round(((st.count || 0) / (funnelTotal || 1)) * 100);
-                    const width = Math.max(3, Math.round(((st.count || 0) / maxFunnelCount) * 100));
-                    const color = st.color || '#2563EB';
+                    const width = Math.max(4, Math.round(((st.count || 0) / maxFunnelCount) * 100));
+                    const color = st.color || '#4F46E5';
                     return (
-                      <div key={st.id} className="space-y-1">
+                      <div key={st.id} className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs gap-2">
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
-                            <span className="text-ink-2 truncate">{stripLeadingEmoji(st.name)}</span>
+                            <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
+                            <span className="font-medium text-ink truncate">{stripLeadingEmoji(st.name)}</span>
                           </div>
                           <div className="flex items-center gap-2 font-mono tabular-nums flex-shrink-0">
-                            <span className="font-semibold text-ink">{st.count}</span>
-                            <span className="text-[11px] text-ink-muted w-8 text-right">{pct}%</span>
+                            <span className="font-bold text-ink">{st.count}</span>
+                            <span className="px-1.5 py-0.5 rounded bg-subtle text-[10.5px] text-ink-2 w-10 text-center">
+                              {pct}%
+                            </span>
                           </div>
                         </div>
-                        <div className="w-full bg-subtle rounded-full h-2 overflow-hidden">
+                        <div className="w-full bg-subtle rounded-full h-2.5 overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-500"
                             style={{ width: `${width}%`, backgroundColor: color }}
@@ -323,49 +601,74 @@ export const AnalyticsView: React.FC = () => {
               )}
             </section>
 
-            <section className="lg:col-span-5 bg-surface border border-line rounded-xl p-5 shadow-xs space-y-4">
+            <section className="lg:col-span-5 bg-surface border border-line rounded-2xl p-5 shadow-card space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-line">
-                <div className="flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-ink-2" strokeWidth={1.7} />
-                  <h2 className="text-xs font-semibold text-ink">Рейтинг команди</h2>
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                    <UserCheck className="w-4 h-4" strokeWidth={1.85} />
+                  </div>
+                  <h2 className="font-display text-xs font-bold text-ink">Рейтинг команди</h2>
                 </div>
-                <span className="text-[11px] font-mono text-ink-muted">TOP</span>
+                <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-mono font-bold">
+                  TOP SALES
+                </span>
               </div>
 
               {leaderboard.length === 0 ? (
                 <p className="text-xs text-ink-muted py-10 text-center">Немає угод, прив'язаних до менеджерів</p>
               ) : (
-                <div className="divide-y divide-line">
-                  {leaderboard.map((m: any, idx: number) => (
-                    <div key={m.id} className="py-2.5 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-5 text-[11px] font-mono font-semibold text-ink-muted flex-shrink-0">
-                          #{idx + 1}
-                        </span>
-                        <div className="w-7 h-7 rounded-full overflow-hidden bg-subtle ring-1 ring-line flex items-center justify-center flex-shrink-0">
-                          {m.avatar ? (
-                            <img src={m.avatar} alt={m.name} className="w-full h-full object-cover" />
-                          ) : (
-                            <Users className="w-3.5 h-3.5 text-ink-muted" />
-                          )}
+                <div className="space-y-3">
+                  {leaderboard.map((m: any, idx: number) => {
+                    const amount =
+                      (m.totalRevenue ?? m.revenue ?? 0) > 0
+                        ? (m.totalRevenue ?? m.revenue)
+                        : (managerBudgets.get(String(m.email || m.name || '').trim().toLowerCase()) || m.totalBudget || 0);
+                    const barPct = Math.max(4, Math.round((amount / maxManagerAmount) * 100));
+                    const tone = getAvatarTone(m.name);
+                    const rankClass =
+                      idx === 0
+                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                        : idx === 1
+                        ? 'bg-slate-200 text-slate-700 dark:bg-slate-500/25 dark:text-slate-300'
+                        : idx === 2
+                        ? 'bg-orange-100 text-orange-800 dark:bg-orange-500/20 dark:text-orange-300'
+                        : 'bg-subtle text-ink-muted';
+
+                    return (
+                      <div key={m.id} className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className={`w-6 h-6 rounded-lg text-[11px] font-mono font-bold flex items-center justify-center flex-shrink-0 ${rankClass}`}>
+                              {idx + 1}
+                            </span>
+                            <div className={`w-8 h-8 rounded-full overflow-hidden ring-1 flex items-center justify-center flex-shrink-0 ${tone.bg} ${tone.ring}`}>
+                              {m.avatar ? (
+                                <img src={m.avatar} alt={m.name} className="w-full h-full object-cover" />
+                              ) : (
+                                <Users className={`w-3.5 h-3.5 ${tone.text}`} />
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-ink truncate">{m.name}</div>
+                              <div className="text-[10.5px] text-ink-muted truncate">{m.department || 'Продажі'}</div>
+                            </div>
+                          </div>
+                          <div className="text-right flex-shrink-0">
+                            <div className="font-mono tabular-nums text-xs font-bold text-ink">
+                              {formatUAH(amount)}
+                            </div>
+                            <div className="text-[10.5px] font-mono text-ink-muted">{m.dealsCount} угод</div>
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <div className="text-xs font-medium text-ink truncate">{m.name}</div>
-                          <div className="text-[10.5px] text-ink-muted truncate">{m.department || 'Продажі'}</div>
+                        <div className="w-full bg-subtle rounded-full h-1.5 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500"
+                            style={{ width: `${barPct}%` }}
+                          />
                         </div>
                       </div>
-                      <div className="text-right flex-shrink-0">
-                        <div className="font-mono tabular-nums text-xs font-semibold text-ink">
-                          {formatUAH(
-                            (m.totalRevenue ?? m.revenue ?? 0) > 0
-                              ? (m.totalRevenue ?? m.revenue)
-                              : (managerBudgets.get(String(m.email || m.name || '').trim().toLowerCase()) || m.totalBudget || 0)
-                          )}
-                        </div>
-                        <div className="text-[10.5px] font-mono text-ink-muted">{m.dealsCount} угод</div>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </section>

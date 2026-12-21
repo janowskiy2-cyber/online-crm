@@ -31,37 +31,40 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-dvh w-screen bg-canvas flex flex-col items-center justify-center p-4 font-sans relative">
-      {/* Minimal Theme Switcher */}
+    <div className="min-h-dvh w-screen crm-flagship-canvas flex flex-col items-center justify-center p-4 font-sans relative overflow-hidden">
+      {/* Subtle Flagship Mesh Accents */}
+      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[540px] h-[260px] rounded-full bg-indigo-500/[0.09] dark:bg-indigo-500/[0.14] blur-3xl" />
+
+      {/* Theme Switcher */}
       <button
         type="button"
         onClick={toggleTheme}
         className="absolute top-5 right-5 crm-btn-secondary h-9 w-9 p-0"
-        title={isDark ? 'Світла тема (Daylight)' : 'Темна тема (Graphite)'}
+        title={isDark ? 'Світла тема (Daylight)' : 'Темна тема (Obsidian)'}
       >
-        {isDark ? <Sun className="w-4 h-4 text-ink-2" strokeWidth={1.65} /> : <Moon className="w-4 h-4 text-ink-2" strokeWidth={1.65} />}
+        {isDark ? <Sun className="w-4 h-4 text-amber-400" strokeWidth={1.75} /> : <Moon className="w-4 h-4 text-indigo-600" strokeWidth={1.75} />}
       </button>
 
-      {/* Clean Attio / Linear Auth Surface */}
-      <div className="w-full max-w-[396px] space-y-6">
+      {/* Flagship Stripe-style Auth Card */}
+      <div className="w-full max-w-[408px] space-y-6 relative z-10">
         <div className="flex flex-col items-center text-center space-y-3">
-          <div className="w-11 h-11 rounded-xl bg-brand text-brand-fg flex items-center justify-center shadow-sm-soft">
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
-              <path d="M5 17L10 7L14 13L19 5" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-              <circle cx="19" cy="5" r="2" fill="#3B82F6" />
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 ring-4 ring-indigo-500/10">
+            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none">
+              <path d="M5 17L10 7L14 13L19 5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="19" cy="5" r="2.2" fill="#A5B4FC" />
             </svg>
           </div>
           <div>
-            <h1 className="font-display text-xl font-semibold text-ink tracking-tight">
+            <h1 className="font-display text-2xl font-bold text-ink tracking-tight">
               Recruiter I Club
             </h1>
-            <p className="text-xs text-ink-muted mt-1">
-              Увійдіть у робочий простір рекрутингу та B2B-продажів
+            <p className="text-xs text-ink-2 mt-1">
+              Робочий простір міжнародного рекрутингу та B2B-продажів
             </p>
           </div>
         </div>
 
-        <div className="bg-surface border border-line rounded-2xl p-6 sm:p-7 shadow-card space-y-5">
+        <div className="bg-surface border border-line rounded-2xl p-6 sm:p-7 shadow-popover space-y-5">
           {error && (
             <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 flex-shrink-0" strokeWidth={1.75} />
@@ -119,7 +122,7 @@ export const LoginPage: React.FC = () => {
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="rounded border-line-strong text-blue-600 focus:ring-0 w-3.5 h-3.5 cursor-pointer"
+                className="rounded border-line-strong text-indigo-600 focus:ring-0 w-3.5 h-3.5 cursor-pointer accent-indigo-600"
               />
               <span>Запам'ятати на цьому пристрої</span>
             </label>
@@ -127,7 +130,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-10 crm-btn-primary text-xs font-medium rounded-lg"
+              className="w-full h-10 crm-btn-primary text-xs font-semibold rounded-xl"
             >
               <span>{loading ? 'Авторизація...' : 'Увійти в систему'}</span>
               <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />

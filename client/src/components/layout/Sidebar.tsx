@@ -322,19 +322,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className={`w-full flex items-center ${isCollapsed ? 'md:justify-center p-1.5' : 'gap-2 px-1.5 py-1'} rounded-lg hover:bg-hover transition text-left min-w-0`}
                 title={`${activeWs.name} — Змінити робочий простір`}
               >
-                <div className="w-6 h-6 rounded-md bg-brand text-brand-fg flex items-center justify-center flex-shrink-0">
-                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
+                <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm shadow-indigo-600/30">
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none">
                     <path d="M5 17L10 7L14 13L19 5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                    <circle cx="19" cy="5" r="2" fill="#3B82F6" />
+                    <circle cx="19" cy="5" r="2.1" fill="#C7D2FE" />
                   </svg>
                 </div>
                 <div className={`min-w-0 flex-1 ${isCollapsed ? 'md:hidden' : ''}`}>
-                  <div className="text-[13px] font-semibold text-ink tracking-tight truncate leading-none">
+                  <div className="font-display text-[13.5px] font-bold text-ink tracking-tight truncate leading-none">
                     Recruiter I Club
                   </div>
-                  <div className="flex items-center gap-1 mt-0.5">
+                  <div className="flex items-center gap-1.5 mt-1">
                     <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: activeWs.color }} />
-                    <span className="text-[10.5px] text-ink-muted truncate leading-none">{activeWs.shortName}</span>
+                    <span className="text-[10.5px] font-medium text-ink-muted truncate leading-none">{activeWs.shortName}</span>
                   </div>
                 </div>
                 {!isCollapsed && <ChevronDown className="w-3.5 h-3.5 text-ink-muted flex-shrink-0" strokeWidth={1.65} />}
@@ -377,9 +377,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   type="button"
                   onClick={openCreateDeal}
                   title="Нова угода (Alt+N)"
-                  className="w-7 h-7 rounded-lg bg-surface hover:bg-hover border border-line text-ink-2 hover:text-ink flex items-center justify-center transition shadow-xs"
+                  className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-600 text-indigo-600 dark:text-indigo-300 hover:text-white border border-indigo-200/80 dark:border-indigo-500/30 flex items-center justify-center transition shadow-xs"
                 >
-                  <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+                  <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
                 </button>
                 <button
                   type="button"
@@ -418,29 +418,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
 
           {/* Command Palette / Omnisearch Trigger */}
-          <div className={`${isCollapsed ? 'px-2' : 'px-3'} pb-2`}>
+          <div className={`${isCollapsed ? 'px-2' : 'px-3'} pb-2.5 pt-1`}>
             <button
               type="button"
               onClick={openCommandPalette}
               title="Швидкий пошук та команди (Ctrl+K)"
-              className={`w-full h-8 rounded-lg bg-surface border border-line hover:border-line-strong text-ink-muted hover:text-ink flex items-center ${
+              className={`w-full h-8.5 py-1.5 rounded-xl bg-subtle/80 border border-line hover:border-indigo-400/50 hover:bg-surface text-ink-muted hover:text-ink flex items-center ${
                 isCollapsed ? 'md:justify-center px-0' : 'justify-between px-2.5'
-              } transition shadow-xs`}
+              } transition`}
             >
               <span className="flex items-center gap-2 min-w-0">
-                <Search className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={1.75} />
-                <span className={`text-xs truncate ${isCollapsed ? 'md:hidden' : ''}`}>Пошук...</span>
+                <Search className="w-3.5 h-3.5 flex-shrink-0 text-ink-muted" strokeWidth={1.8} />
+                <span className={`text-xs truncate ${isCollapsed ? 'md:hidden' : ''}`}>Пошук у CRM...</span>
               </span>
               {!isCollapsed && <kbd className="crm-kbd text-[10px] py-0">⌘K</kbd>}
             </button>
           </div>
 
           {/* Clean Navigation Groups */}
-          <nav className="flex-1 px-2 py-1 space-y-4">
+          <nav className="flex-1 px-2.5 py-1 space-y-4">
             {navGroups.map((group, gIdx) => (
               <div key={gIdx} className="space-y-0.5">
                 {group.label && !isCollapsed && (
-                  <div className="px-2.5 pb-1 text-[10.5px] font-medium text-ink-muted tracking-wide">
+                  <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted/80">
                     {group.label}
                   </div>
                 )}
@@ -454,17 +454,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       data-nav-id={item.id}
                       onClick={() => handleNavClick(item.id)}
                       title={isCollapsed ? item.label : undefined}
-                      className={`w-full flex items-center ${
+                      className={`relative w-full flex items-center ${
                         isCollapsed ? 'md:justify-center px-2' : 'gap-2.5 px-2.5'
-                      } py-1.5 rounded-lg text-[13px] transition-colors ${
+                      } py-2 rounded-xl text-[13px] transition-all duration-150 ${
                         isActive
-                          ? 'bg-surface text-ink font-medium shadow-xs border border-line'
-                          : 'text-ink-2 hover:text-ink hover:bg-hover border border-transparent'
+                          ? 'bg-indigo-50/90 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold shadow-xs ring-1 ring-indigo-200/70 dark:ring-indigo-500/25'
+                          : 'text-ink-2 hover:text-ink hover:bg-subtle/80 font-medium'
                       }`}
                     >
+                      {isActive && !isCollapsed && (
+                        <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-indigo-600 dark:bg-indigo-400" />
+                      )}
                       <Icon
-                        className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-ink' : 'text-ink-muted'}`}
-                        strokeWidth={isActive ? 1.9 : 1.65}
+                        className={`w-4 h-4 flex-shrink-0 ${
+                          isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-ink-muted'
+                        }`}
+                        strokeWidth={isActive ? 2.1 : 1.7}
                       />
                       <span className={`truncate ${isCollapsed ? 'md:hidden' : ''}`}>
                         {item.label}

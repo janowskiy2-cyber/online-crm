@@ -44,6 +44,7 @@ import {
   Shield
 } from 'lucide-react';
 import { stripLeadingEmoji } from '../../utils/cleanText';
+import { getAvatarTone, getContactInitials } from '../../utils/avatarPalette';
 import { api, socket, resolveMediaUrl } from '../../services/api';
 import { soundService } from '../../services/sound.service';
 import { ChatMessage, Deal, Pipeline, Company, Task } from '../../types';
@@ -1050,6 +1051,9 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
               const isIncoming = !d.lastMessage.isOutgoing && !(d.lastMessage as any).isFromUser;
               const elapsedMinutes = Math.floor((Date.now() - new Date(d.lastMessage.createdAt).getTime()) / 60000);
               const showFreshWait = isIncoming && elapsedMinutes >= 0 && elapsedMinutes < 720;
+              const cleanName = stripLeadingEmoji(d.senderName);
+              const tone = getAvatarTone(cleanName || d.phoneOrId);
+              const initials = getContactInitials(cleanName);
 
               return (
                 <div
@@ -1057,27 +1061,28 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                   onClick={() => setSelectedChatKey(d.key)}
                   className={`px-3 py-2.5 cursor-pointer transition flex items-start gap-2.5 relative group ${
                     isActive
-                      ? 'bg-surface border-l-2 border-blue-600 shadow-xs'
-                      : 'hover:bg-hover/70 border-l-2 border-transparent'
+                      ? 'bg-indigo-50/90 dark:bg-indigo-500/15 border-l-[3px] border-indigo-600 dark:border-indigo-400'
+                      : 'hover:bg-subtle/70 border-l-[3px] border-transparent'
                   }`}
                 >
                   <div className="relative flex-shrink-0 mt-0.5">
-                    <div className={`w-9 h-9 rounded-full flex items-center justify-center font-semibold text-[11px] tracking-tight ${
-                      isWA
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-sky-600 text-white'
-                    }`}>
-                      {isWA ? 'WA' : 'TG'}
+                    <div className={`w-9.5 h-9.5 w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs tracking-tight ring-1 ${tone.bg} ${tone.text} ${tone.ring}`}>
+                      {initials || <UserIcon className="w-4 h-4" strokeWidth={1.85} />}
                     </div>
-                    {isIncoming && (
-                      <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-blue-500 ring-2 ring-rail" />
-                    )}
+                    <span
+                      className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-black text-white ring-2 ring-rail ${
+                        isWA ? 'bg-emerald-500' : 'bg-sky-500'
+                      }`}
+                      title={isWA ? 'WhatsApp' : 'Telegram'}
+                    >
+                      {isWA ? 'W' : 'T'}
+                    </span>
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1.5">
-                      <h4 className={`text-xs truncate ${isActive ? 'font-semibold text-ink' : 'font-medium text-ink'}`}>
-                        {stripLeadingEmoji(d.senderName)}
+                      <h4 className={`text-xs truncate ${isActive ? 'font-bold text-indigo-900 dark:text-indigo-200' : 'font-semibold text-ink'}`}>
+                        {cleanName}
                       </h4>
                       <div className="flex items-center gap-1 flex-shrink-0">
                         {showFreshWait && (
@@ -1131,16 +1136,25 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                     <ArrowLeft className="w-4 h-4" />
                   </button>
 
-                  <div className="relative flex-shrink-0">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-[11px] ${
-                      activeDialog.channel === 'whatsapp'
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-sky-600 text-white'
-                    }`}>
-                      {activeDialog.channel === 'whatsapp' ? 'WA' : 'TG'}
-                    </div>
-                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-surface" />
-                  </div>
+                  {(() => {
+                    const hdrName = stripLeadingEmoji(activeDialog.senderName);
+                    const hdrTone = getAvatarTone(hdrName || activeDialog.phoneOrId);
+                    const hdrInitials = getContactInitials(hdrName);
+                    return (
+                      <div className="relative flex-shrink-0">
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs ring-1 ${hdrTone.bg} ${hdrTone.text} ${hdrTone.ring}`}>
+                          {hdrInitials || <UserIcon className="w-3.5 h-3.5" />}
+                        </div>
+                        <span
+                          className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[7px] font-black text-white ring-2 ring-surface ${
+                            activeDialog.channel === 'whatsapp' ? 'bg-emerald-500' : 'bg-sky-500'
+                          }`}
+                        >
+                          {activeDialog.channel === 'whatsapp' ? 'W' : 'T'}
+                        </span>
+                      </div>
+                    );
+                  })()}
                   <div className="min-w-0 flex-1">
                     <h3 className="font-semibold text-xs sm:text-[13px] text-ink truncate leading-tight">
                       {stripLeadingEmoji(activeDialog.senderName)}
@@ -1366,10 +1380,10 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                               });
                             }
                           }}
-                          className={`p-3 rounded-2xl text-xs leading-relaxed select-text cursor-text shadow-xs min-w-0 max-w-full overflow-hidden ${
+                          className={`p-3 rounded-2xl text-xs leading-relaxed select-text cursor-text min-w-0 max-w-full overflow-hidden ${
                             isOut
-                              ? 'bg-blue-600 text-white rounded-tr-sm'
-                              : 'bg-surface text-ink border border-line rounded-tl-sm'
+                              ? 'bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded-tr-sm shadow-sm'
+                              : 'bg-surface text-ink border border-line rounded-tl-sm shadow-card'
                           } ${isFile ? 'border-2 border-amber-400/50 font-semibold cursor-pointer hover:bg-subtle transition flex items-center gap-2' : ''}`}
                         >
                           {isFile && <FileText className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />}

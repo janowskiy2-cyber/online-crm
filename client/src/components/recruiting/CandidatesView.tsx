@@ -25,6 +25,7 @@ import { CandidateDetailModal } from './CandidateDetailModal';
 import { openPrintableCandidateDossier } from '../../utils/candidateDossierGenerator';
 import { ErrorBoundary } from '../common/ErrorBoundary';
 import { showToast } from '../common/ToastProvider';
+import { getAvatarTone, getContactInitials } from '../../utils/avatarPalette';
 
 const COUNTRIES = ['all', 'Узбекистан', 'Індія', 'Туреччина', 'Бангладеш', 'Філіппіни', 'Непал'];
 const PROFESSIONS = [
@@ -497,18 +498,24 @@ export const CandidatesView: React.FC = () => {
                             {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                           </button>
                         </td>
-                        <td className="py-2.5 px-2.5 font-medium text-ink">
-                          <div className="flex items-center gap-2">
-                            <div className="w-7 h-7 rounded-full bg-subtle border border-line flex items-center justify-center text-xs font-semibold text-ink flex-shrink-0">
-                              {cand.name.charAt(0)}
-                            </div>
-                            <div className="min-w-0">
-                              <div className="truncate max-w-[155px]">{cand.name}</div>
-                              {cand.experienceYears != null && (
-                                <div className="text-[10.5px] text-ink-muted">Досвід: {cand.experienceYears} р.</div>
-                              )}
-                            </div>
-                          </div>
+                        <td className="py-2.5 px-2.5 font-semibold text-ink">
+                          {(() => {
+                            const tone = getAvatarTone(cand.name);
+                            const initials = getContactInitials(cand.name) || cand.name.charAt(0).toUpperCase();
+                            return (
+                              <div className="flex items-center gap-2.5">
+                                <div className={`w-7.5 h-7.5 w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold flex-shrink-0 ring-1 ${tone.bg} ${tone.text} ${tone.ring}`}>
+                                  {initials}
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="truncate max-w-[155px]">{cand.name}</div>
+                                  {cand.experienceYears != null && (
+                                    <div className="text-[10.5px] font-normal text-ink-muted">Досвід: {cand.experienceYears} р.</div>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </td>
                         <td className="py-2.5 px-2.5 text-ink-2 max-w-[150px] truncate">
                           {cand.profession || cand.position || '—'}

@@ -177,7 +177,7 @@ export const LiveFeedView: React.FC = () => {
   const availableEmojis = ['👍', '❤️', '🎉', '🔥', '👏'];
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-canvas overflow-hidden font-sans">
+    <div className="flex-1 flex flex-col min-h-0 crm-flagship-canvas overflow-hidden font-sans">
       <header className="h-12 px-4 bg-surface border-b border-line flex items-center justify-between gap-3 flex-shrink-0">
         <div className="flex items-center gap-2.5">
           <h1 className="font-display text-sm font-semibold text-ink tracking-tight">Стрічка команди</h1>

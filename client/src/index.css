@@ -3,71 +3,75 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   2026 Flagship CRM Design System (Attio + Linear + Folk + Twenty)
-   Two native studio themes:
-     1. Daylight Studio (.light / :root) — Warm alabaster + crisp white cards
-     2. Neutral Graphite (.dark)         — Pure charcoal-graphite, zero blue tint
+   Flagship SaaS 2026 Design System (Stripe + HubSpot Breeze + Clay)
+   Two signature studio themes:
+     1. Warm Flagship Daylight (.light / :root) — Pearl-slate canvas + pure white
+        elevated cards + Deep Electric Indigo (#4F46E5) primary identity
+     2. Executive Obsidian (.dark)              — Deep rich slate-graphite +
+        luminous Indigo (#6366F1) accents + crisp specular hairlines
    ========================================================================== */
 @layer base {
   :root,
   .light {
     color-scheme: light;
-    --bg-app: #F9F9FA;
-    --bg-canvas: #F9F9FA;
-    --bg-rail: #F3F4F6;
+    --bg-app: #F4F6FB;
+    --bg-canvas: #F4F6FB;
+    --bg-rail: #FFFFFF;
     --bg-surface: #FFFFFF;
-    --bg-subtle: #F4F4F6;
-    --bg-hover: #ECEEF2;
+    --bg-subtle: #EEF1F8;
+    --bg-hover: #E7ECF7;
     --bg-elevated: #FFFFFF;
 
-    --border-subtle: rgba(9, 9, 11, 0.08);
-    --border-strong: rgba(9, 9, 11, 0.15);
+    --border-subtle: rgba(15, 23, 42, 0.08);
+    --border-strong: rgba(15, 23, 42, 0.16);
 
-    --text-primary: #09090B;
-    --text-secondary: #52525B;
-    --text-muted: #71717A;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
 
-    --accent: #18181B;
+    --accent: #4F46E5;
+    --accent-hover: #4338CA;
     --accent-fg: #FFFFFF;
-    --accent-soft: rgba(24, 24, 27, 0.06);
-    --accent-blue: #2563EB;
+    --accent-soft: rgba(79, 70, 229, 0.09);
+    --accent-blue: #4F46E5;
 
-    --shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.04);
-    --shadow-sm: 0 1px 3px rgba(9, 9, 11, 0.06), 0 1px 2px rgba(9, 9, 11, 0.03);
-    --shadow-card: 0 1px 2px rgba(9, 9, 11, 0.05), 0 0 0 1px rgba(9, 9, 11, 0.06);
-    --shadow-card-hover: 0 6px 16px -4px rgba(9, 9, 11, 0.09), 0 0 0 1px rgba(9, 9, 11, 0.11);
-    --shadow-popover: 0 12px 32px -6px rgba(9, 9, 11, 0.14), 0 0 0 1px rgba(9, 9, 11, 0.08);
-    --shadow-sheet: -12px 0 40px -8px rgba(9, 9, 11, 0.12), 0 0 0 1px rgba(9, 9, 11, 0.07);
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.045);
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.035);
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.045), 0 0 0 1px rgba(15, 23, 42, 0.06);
+    --shadow-card-hover: 0 4px 10px -2px rgba(15, 23, 42, 0.07), 0 14px 28px -6px rgba(79, 70, 229, 0.13), 0 0 0 1px rgba(79, 70, 229, 0.22);
+    --shadow-popover: 0 16px 40px -8px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.08);
+    --shadow-sheet: -16px 0 48px -10px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.07);
   }
 
   .dark {
     color-scheme: dark;
-    --bg-app: #0C0C0E;
-    --bg-canvas: #0C0C0E;
-    --bg-rail: #101012;
-    --bg-surface: #151518;
-    --bg-subtle: #1B1B1F;
-    --bg-hover: #232328;
-    --bg-elevated: #19191D;
+    --bg-app: #0B0D14;
+    --bg-canvas: #0B0D14;
+    --bg-rail: #10131D;
+    --bg-surface: #151925;
+    --bg-subtle: #1C2131;
+    --bg-hover: #23293C;
+    --bg-elevated: #1A1F2E;
 
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.15);
+    --border-subtle: rgba(226, 232, 240, 0.085);
+    --border-strong: rgba(226, 232, 240, 0.16);
 
-    --text-primary: #F4F4F5;
-    --text-secondary: #A1A1AA;
-    --text-muted: #71717A;
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
 
-    --accent: #F4F4F5;
-    --accent-fg: #09090B;
-    --accent-soft: rgba(255, 255, 255, 0.08);
-    --accent-blue: #3B82F6;
+    --accent: #6366F1;
+    --accent-hover: #818CF8;
+    --accent-fg: #FFFFFF;
+    --accent-soft: rgba(99, 102, 241, 0.16);
+    --accent-blue: #6366F1;
 
-    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.07);
-    --shadow-card-hover: 0 8px 24px -6px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.13);
-    --shadow-popover: 0 16px 40px -8px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.10);
-    --shadow-sheet: -16px 0 48px -8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+    --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.07);
+    --shadow-card-hover: 0 10px 28px -6px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(99, 102, 241, 0.35);
+    --shadow-popover: 0 20px 48px -10px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.10);
+    --shadow-sheet: -20px 0 56px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.09);
   }
 
   body {
@@ -79,17 +83,17 @@
     -webkit-user-select: text;
     user-select: text;
     letter-spacing: -0.011em;
-    transition: background-color 0.18s ease, color 0.15s ease;
+    transition: background-color 0.2s ease, color 0.15s ease;
   }
 }
 
 ::selection {
-  background-color: rgba(37, 99, 235, 0.22);
+  background-color: rgba(79, 70, 229, 0.2);
   color: inherit;
 }
 
 .dark ::selection {
-  background-color: rgba(59, 130, 246, 0.38);
+  background-color: rgba(99, 102, 241, 0.38);
   color: #ffffff;
 }
 
@@ -102,7 +106,21 @@ p, span, h1, h2, h3, h4, h5, h6, pre, code, blockquote, label, td, th, li {
   font-variant-numeric: tabular-nums;
 }
 
-/* Minimal hair-thin scrollbars (Linear / macOS style) */
+/* Subtle Stripe-style atmospheric canvas glow */
+.crm-flagship-canvas {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 75% 40% at 15% -5%, rgba(79, 70, 229, 0.055), transparent 65%),
+    radial-gradient(ellipse 55% 35% at 90% 0%, rgba(14, 165, 233, 0.04), transparent 60%);
+}
+
+.dark .crm-flagship-canvas {
+  background-image:
+    radial-gradient(ellipse 75% 40% at 15% -5%, rgba(99, 102, 241, 0.11), transparent 65%),
+    radial-gradient(ellipse 55% 35% at 90% 0%, rgba(14, 165, 233, 0.06), transparent 60%);
+}
+
+/* Minimal hair-thin scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -113,12 +131,12 @@ p, span, h1, h2, h3, h4, h5, h6, pre, code, blockquote, label, td, th, li {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(113, 113, 122, 0.24);
+  background: rgba(100, 116, 139, 0.24);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(113, 113, 122, 0.45);
+  background: rgba(79, 70, 229, 0.45);
 }
 
 .scrollbar-none::-webkit-scrollbar {
@@ -130,11 +148,11 @@ p, span, h1, h2, h3, h4, h5, h6, pre, code, blockquote, label, td, th, li {
 }
 
 .kanban-column {
-  min-height: calc(100vh - 140px);
+  min-height: calc(100vh - 160px);
 }
 
 /* ==========================================================================
-   Clean Semantic Surfaces (backward-compatible class aliases)
+   Elevated Semantic Surfaces
    ========================================================================== */
 .bitrix-wallpaper {
   background-color: var(--bg-canvas);
@@ -144,7 +162,7 @@ p, span, h1, h2, h3, h4, h5, h6, pre, code, blockquote, label, td, th, li {
 .crm-surface-glass {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-card);
 }
 
 .bitrix-glass-nav {
@@ -155,71 +173,91 @@ p, span, h1, h2, h3, h4, h5, h6, pre, code, blockquote, label, td, th, li {
 .bitrix-glass-sidebar {
   background-color: var(--bg-rail);
   border-right: 1px solid var(--border-subtle);
+  box-shadow: 1px 0 12px rgba(15, 23, 42, 0.03);
+}
+
+.dark .bitrix-glass-sidebar {
+  box-shadow: 1px 0 18px rgba(0, 0, 0, 0.35);
 }
 
 .bitrix-widget-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  box-shadow: var(--shadow-xs);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .bitrix-widget-card:hover {
   border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
 }
 
 @layer components {
   .crm-card-luxury {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-xs);
-    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .crm-card-luxury:hover {
-    border-color: var(--border-strong);
+    border-color: rgba(79, 70, 229, 0.25);
     box-shadow: var(--shadow-card-hover);
+    transform: translateY(-1px);
   }
 
-  /* Primary CTA: Crisp monochrome Attio/Linear button (deep zinc in light, pure snow in dark) */
+  /* Flagship Stripe-grade Indigo Primary CTA with subtle top specular sheen */
   .crm-btn-primary {
-    @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-brand text-brand-fg hover:opacity-90 transition-all duration-150 active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none shadow-xs whitespace-nowrap;
+    @apply inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white transition-all duration-150 active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap;
+    background: linear-gradient(180deg, #5B53F0 0%, #4F46E5 100%);
+    box-shadow: 0 1px 2px rgba(79, 70, 229, 0.36), 0 4px 12px -2px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   }
 
-  /* Brand Blue CTA for high-intent confirmations */
+  .crm-btn-primary:hover {
+    background: linear-gradient(180deg, #4F46E5 0%, #4338CA 100%);
+    box-shadow: 0 2px 4px rgba(79, 70, 229, 0.42), 0 8px 18px -3px rgba(79, 70, 229, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+
+  .dark .crm-btn-primary {
+    background: linear-gradient(180deg, #6E71F7 0%, #5B5EEB 100%);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 4px 14px -2px rgba(99, 102, 241, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+
   .crm-btn-accent {
-    @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white transition-all duration-150 active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none shadow-xs whitespace-nowrap;
+    @apply inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white transition-all duration-150 active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap;
+    background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+    box-shadow: 0 1px 2px rgba(5, 150, 105, 0.32), 0 4px 10px -2px rgba(5, 150, 105, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
 
   .crm-btn-secondary {
-    @apply inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface hover:bg-subtle text-ink border border-line hover:border-line-strong transition-all duration-150 active:scale-[0.98] disabled:opacity-45 whitespace-nowrap shadow-xs;
+    @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-surface hover:bg-subtle text-ink border border-line hover:border-line-strong transition-all duration-150 active:scale-[0.98] disabled:opacity-45 whitespace-nowrap shadow-xs;
   }
 
   .crm-btn-ghost {
-    @apply inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium text-ink-2 hover:text-ink hover:bg-subtle transition-all duration-150 active:scale-[0.98] whitespace-nowrap;
+    @apply inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-ink-2 hover:text-ink hover:bg-subtle transition-all duration-150 active:scale-[0.98] whitespace-nowrap;
   }
 
   .crm-input {
-    @apply w-full bg-surface border border-line hover:border-line-strong focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 rounded-lg px-3 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none transition;
+    @apply w-full bg-surface border border-line hover:border-line-strong focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 rounded-xl px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none transition shadow-xs;
   }
 
   .crm-badge {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border;
   }
 
   .crm-kbd {
-    @apply inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-subtle text-ink-2 border border-line;
+    @apply inline-flex items-center justify-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-medium bg-subtle text-ink-2 border border-line;
   }
 
   .crm-modal-backdrop {
-    @apply fixed inset-0 z-50 bg-black/40 dark:bg-black/65 backdrop-blur-[4px] flex items-center justify-center p-3 sm:p-5;
+    @apply fixed inset-0 z-50 bg-slate-950/45 dark:bg-black/70 backdrop-blur-[5px] flex items-center justify-center p-3 sm:p-5;
     animation: crmFadeIn 150ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .crm-modal-shell {
     @apply relative bg-surface border border-line rounded-2xl shadow-popover overflow-hidden text-ink w-full;
-    animation: crmModalIn 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: crmModalIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
@@ -229,7 +267,7 @@ p, span, h1, h2, h3, h4, h5, h6, pre, code, blockquote, label, td, th, li {
 }
 
 @keyframes crmModalIn {
-  from { opacity: 0; transform: scale(0.97) translateY(4px); }
+  from { opacity: 0; transform: scale(0.97) translateY(6px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 

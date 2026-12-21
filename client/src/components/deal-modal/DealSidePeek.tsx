@@ -24,6 +24,7 @@ import { soundService } from '../../services/sound.service';
 import { getPinnedDealIds, togglePinnedDealId } from '../../utils/pinnedDeals';
 import { showToast } from '../common/ToastProvider';
 import { stripLeadingEmoji } from '../../utils/cleanText';
+import { detectDealChannel, getAvatarTone, getContactInitials } from '../../utils/avatarPalette';
 
 interface DealSidePeekProps {
   dealId: string;
@@ -319,17 +320,17 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
         data-testid="deal-side-peek"
         className="w-full sm:w-[560px] max-w-full h-full bg-surface border-l border-line shadow-sheet flex flex-col animate-in slide-in-from-right duration-200 font-sans"
       >
-        {/* Top 48px Header */}
-        <div className="h-12 px-4 border-b border-line flex items-center justify-between gap-2 flex-shrink-0">
+        {/* Top 52px Header */}
+        <div className="h-13 py-2 px-4 border-b border-line bg-surface flex items-center justify-between gap-2 flex-shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             {stages.length > 0 && deal && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-subtle border border-line max-w-[230px]">
-                <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: currentStage?.color || '#2563EB' }} />
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-subtle border border-line max-w-[235px]">
+                <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: currentStage?.color || '#4F46E5' }} />
                 <select
                   value={deal.stageId}
                   onChange={(e) => handleStageChange(e.target.value)}
                   aria-label="Етап угоди"
-                  className="bg-transparent text-xs font-medium text-ink focus:outline-none cursor-pointer truncate"
+                  className="bg-transparent text-xs font-semibold text-ink focus:outline-none cursor-pointer truncate"
                 >
                   {stages.map((s: any) => (
                     <option key={s.id} value={s.id} className="bg-surface text-ink">
@@ -341,7 +342,7 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-1 flex-shrink-0">
+          <div className="flex items-center gap-1.5 flex-shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -349,18 +350,18 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
                 setIsPinned(next.has(dealId));
               }}
               title={isPinned ? 'Прибрати з обраних' : 'Додати в обрані'}
-              className={`crm-btn-ghost w-8 h-8 p-0 ${isPinned ? 'text-amber-500' : ''}`}
+              className={`crm-btn-ghost w-8 h-8 p-0 ${isPinned ? 'text-amber-500 bg-amber-50 dark:bg-amber-500/15' : ''}`}
             >
-              <Star className={`w-4 h-4 ${isPinned ? 'fill-amber-500' : ''}`} strokeWidth={1.7} />
+              <Star className={`w-4 h-4 ${isPinned ? 'fill-amber-500' : ''}`} strokeWidth={1.75} />
             </button>
             <button
               type="button"
               onClick={() => onExpandFull(dealId)}
               data-testid="expand-full-deal"
               title="Відкрити повну картку угоди (документи, КП, кандидати)"
-              className="crm-btn-secondary h-8 px-2.5 text-xs"
+              className="crm-btn-primary h-8 px-3 text-xs"
             >
-              <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.85} />
               <span className="hidden sm:inline">Повна картка</span>
             </button>
             <button
@@ -503,18 +504,18 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
                 </button>
               </div>
 
-              {/* Quiet AI Brief Card */}
-              <div className="p-3 rounded-xl bg-subtle/80 border border-line space-y-1.5">
+              {/* Flagship AI Brief Card */}
+              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-50/90 via-surface to-sky-50/50 dark:from-indigo-500/12 dark:via-surface dark:to-sky-500/5 border border-indigo-200/70 dark:border-indigo-500/25 space-y-1.5 shadow-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" strokeWidth={1.75} />
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-indigo-800 dark:text-indigo-200">
+                    <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" strokeWidth={1.85} />
                     <span>AI-зведення угоди</span>
                   </span>
                   <button
                     type="button"
                     disabled={scoringAi}
                     onClick={handleRunAiScore}
-                    className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
+                    className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline disabled:opacity-50"
                   >
                     {scoringAi ? 'Аналізую...' : aiScore ? 'Оновити' : 'Оцінити з Gemini'}
                   </button>
