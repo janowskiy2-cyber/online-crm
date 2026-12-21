@@ -1620,7 +1620,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         type="button"
                         onClick={() => videoInputRef.current?.click()}
                         title="Надіслати відео"
-                        className="w-9 h-9 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-lg transition flex items-center justify-center flex-shrink-0"
+                        className="w-9 h-9 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-full transition flex items-center justify-center flex-shrink-0 active:scale-95"
                       >
                         <Video className="w-4 h-4" strokeWidth={1.75} />
                       </button>
@@ -1629,7 +1629,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         type="button"
                         onClick={() => setIsVoiceRecording(true)}
                         title="Записати голосове повідомлення"
-                        className="w-9 h-9 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-lg transition flex items-center justify-center flex-shrink-0"
+                        className="w-9 h-9 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-full transition flex items-center justify-center flex-shrink-0 active:scale-95"
                       >
                         <Mic className="w-4 h-4" strokeWidth={1.75} />
                       </button>
@@ -1664,7 +1664,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                             handleSendMessage();
                           }
                         }}
-                        className={`flex-1 bg-canvas border rounded-lg px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none transition resize-none leading-normal overflow-y-auto ${
+                        className={`flex-1 bg-tray border rounded-2xl px-3.5 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none transition resize-none leading-normal overflow-y-auto ${
                           isInternalNote
                             ? 'border-amber-500/60 focus:border-amber-500 bg-amber-500/[0.04]'
                             : 'border-line focus:border-line-strong focus:bg-surface'
@@ -1674,10 +1674,10 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                       <button
                         type="submit"
                         disabled={isSendingFile}
-                        className={`h-9 px-3.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition flex-shrink-0 ${
+                        className={`h-9 px-4 rounded-full text-xs font-semibold flex items-center gap-1.5 transition flex-shrink-0 ${
                           isInternalNote
                             ? 'bg-amber-600 hover:bg-amber-500 text-white'
-                            : 'bg-brand hover:opacity-90 text-brand-fg'
+                            : 'crm-btn-primary'
                         }`}
                       >
                         <Send className="w-3.5 h-3.5" strokeWidth={1.8} />

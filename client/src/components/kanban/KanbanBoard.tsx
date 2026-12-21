@@ -614,13 +614,13 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         {/* Left: Pipeline Pill + Segmented Capsule Switcher */}
         <div className="flex items-center gap-2.5 min-w-0">
           {pipelineOptions.length > 0 && (
-            <div className="flex items-center gap-2 px-3.5 h-9 rounded-full bg-surface border border-line shadow-xs min-w-0">
+            <div className="flex items-center gap-2 px-3 h-9 rounded-full bg-surface border border-line shadow-xs min-w-0 max-w-[146px] sm:max-w-[260px] overflow-hidden">
               <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--accent)' }} />
               <select
                 value={pipeline?.id}
                 onChange={(e) => onSelectPipeline?.(e.target.value)}
                 aria-label="Активна воронка"
-                className="bg-transparent font-display text-[13px] font-semibold text-ink tracking-tight focus:outline-none cursor-pointer max-w-[155px] sm:max-w-[235px] truncate"
+                className="bg-transparent font-display text-[13px] font-semibold text-ink tracking-tight focus:outline-none cursor-pointer w-full min-w-0 truncate"
               >
                 {pipelineOptions.map(p => (
                   <option key={p.id} value={p.id} className="bg-surface text-ink">
