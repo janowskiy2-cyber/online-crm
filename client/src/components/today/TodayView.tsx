@@ -19,6 +19,7 @@ import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { DEFAULT_ADMIN_AVATAR } from '../../constants/defaultAvatar';
 import { showToast } from '../common/ToastProvider';
+import { stripLeadingEmoji } from '../../utils/cleanText';
 
 interface TodayViewProps {
   onOpenDeal: (dealId: string) => void;
@@ -173,11 +174,11 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-canvas overflow-hidden">
-      {/* Slim 48px View Header */}
-      <header className="h-12 px-5 border-b border-line bg-surface flex items-center justify-between gap-3 flex-shrink-0">
+      {/* Slim 48px View Header (desktop only title to avoid mobile duplication) */}
+      <header className="h-12 px-4 sm:px-5 border-b border-line bg-surface flex items-center justify-between gap-3 flex-shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <h1 className="font-display text-sm font-semibold text-ink tracking-tight">Сьогодні</h1>
-          <span className="text-xs text-ink-muted capitalize hidden sm:inline">{todayLabel}</span>
+          <h1 className="hidden md:block font-display text-sm font-semibold text-ink tracking-tight">Сьогодні</h1>
+          <span className="text-xs text-ink-muted capitalize truncate">{todayLabel}</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -188,7 +189,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
           <button type="button" onClick={loadAll} className="crm-btn-secondary h-8 w-8 p-0" title="Оновити">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.7} />
           </button>
-          <button type="button" onClick={onOpenCreateDeal} className="crm-btn-primary h-8">
+          <button type="button" onClick={onOpenCreateDeal} className="hidden sm:inline-flex crm-btn-primary h-8">
             <Plus className="w-3.5 h-3.5" strokeWidth={2} />
             <span>Нова угода</span>
           </button>
@@ -202,7 +203,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
           <div className="space-y-4">
             <div>
               <h2 className="font-display text-xl font-semibold text-ink tracking-tight">
-                {greeting}, {currentUser?.name?.split(' ')[0] || 'Команда'}
+                {greeting}, {currentUser?.name?.startsWith('Головний') ? currentUser.name : (currentUser?.name?.split(' ')[0] || 'Команда')}
               </h2>
               <p className="text-xs text-ink-muted mt-0.5">
                 Пріоритетна черга завдань, угод без кроку та ключових замовлень на сьогодні
@@ -294,7 +295,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                             {busyId === t.id ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : <Check className="w-2.5 h-2.5 opacity-0 hover:opacity-100 text-emerald-600" />}
                           </button>
                           <div className="min-w-0">
-                            <div className="text-xs font-medium text-ink truncate">{t.text}</div>
+                            <div className="text-xs font-medium text-ink truncate">{stripLeadingEmoji(t.text)}</div>
                             <div className="text-[11px] text-rose-600 dark:text-rose-400 font-mono flex items-center gap-1 mt-0.5">
                               <Clock className="w-3 h-3" strokeWidth={1.65} />
                               <span>
@@ -356,10 +357,10 @@ export const TodayView: React.FC<TodayViewProps> = ({
                           className="text-left min-w-0 flex-1"
                         >
                           <div className="text-xs font-medium text-ink hover:text-blue-600 dark:hover:text-blue-400 transition truncate">
-                            {d.title}
+                            {stripLeadingEmoji(d.title)}
                           </div>
                           <div className="text-[11px] text-ink-muted truncate mt-0.5">
-                            {d.stage?.name || 'У воронці'} · <span className="font-mono tabular-nums">{formatMoney(d.budget)}</span>
+                            {stripLeadingEmoji(d.stage?.name) || 'У воронці'} · <span className="font-mono tabular-nums">{formatMoney(d.budget)}</span>
                           </div>
                         </button>
                         <button

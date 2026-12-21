@@ -250,38 +250,21 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
                   <span className="text-[10px] text-emerald-600 dark:text-emerald-400">Без ризику</span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="bg-surface border border-line p-3 rounded-2xl">
-                    <div className="font-bold text-blue-600 dark:text-blue-400 flex justify-between">
-                      <span>1. Запуск</span>
-                      <span>25% ({formatEUR(milestonePayment)})</span>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[
+                    { step: '1. Запуск', desc: 'Підписання договору, старт оформлення', color: 'text-blue-600 dark:text-blue-400', border: 'border-line bg-surface' },
+                    { step: '2. Кандидати', desc: 'Затвердження людей після інтерв\'ю', color: 'text-cyan-600 dark:text-cyan-400', border: 'border-line bg-surface' },
+                    { step: '3. Віза D', desc: 'Готовність документів, віза, виїзд', color: 'text-amber-600 dark:text-amber-400', border: 'border-line bg-surface' },
+                    { step: '4. Вихід', desc: 'Прибуття на ваше підприємство', color: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-500/35 bg-emerald-500/[0.06]' }
+                  ].map(m => (
+                    <div key={m.step} className={`border p-3 rounded-xl space-y-1 ${m.border}`}>
+                      <div className={`text-xs font-semibold ${m.color}`}>{m.step}</div>
+                      <div className="font-mono tabular-nums text-xs font-semibold text-ink">
+                        25% ({formatEUR(milestonePayment)})
+                      </div>
+                      <p className="text-[10.5px] text-ink-muted leading-snug">{m.desc}</p>
                     </div>
-                    <p className="text-[10px] text-ink-muted mt-1">Підписання договору, старт оформлення</p>
-                  </div>
-
-                  <div className="bg-surface border border-line p-3 rounded-2xl">
-                    <div className="font-bold text-cyan-600 dark:text-cyan-400 flex justify-between">
-                      <span>2. Кандидати</span>
-                      <span>25% ({formatEUR(milestonePayment)})</span>
-                    </div>
-                    <p className="text-[10px] text-ink-muted mt-1">Затвердження людей після інтерв'ю</p>
-                  </div>
-
-                  <div className="bg-surface border border-line p-3 rounded-2xl">
-                    <div className="font-bold text-amber-600 dark:text-amber-400 flex justify-between">
-                      <span>3. Віза D</span>
-                      <span>25% ({formatEUR(milestonePayment)})</span>
-                    </div>
-                    <p className="text-[10px] text-ink-muted mt-1">Готовність документів, віза, виїзд</p>
-                  </div>
-
-                  <div className="bg-surface border border-emerald-500/40 p-3 rounded-2xl bg-emerald-500/10">
-                    <div className="font-bold text-emerald-600 dark:text-emerald-400 flex justify-between">
-                      <span>4. Вихід</span>
-                      <span>25% ({formatEUR(milestonePayment)})</span>
-                    </div>
-                    <p className="text-[10px] text-ink-muted mt-1">Прибуття на ваше підприємство</p>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>

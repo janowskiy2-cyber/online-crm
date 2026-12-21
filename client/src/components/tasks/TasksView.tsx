@@ -23,6 +23,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Task } from '../../types';
 import { CallModal } from '../telephony/CallModal';
 import { showToast } from '../common/ToastProvider';
+import { stripLeadingEmoji } from '../../utils/cleanText';
 
 export interface ExtendedTask extends Task {
   deal?: {
@@ -98,6 +99,18 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
       console.error('Failed to load deals without tasks:', e);
     }
   };
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsModalOpen(false);
+        setModalDealId('');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isModalOpen]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -477,7 +490,7 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
                             onClick={() => onOpenDeal(deal.id)}
                             className="text-xs font-semibold text-ink hover:text-blue-600 dark:hover:text-blue-400 transition truncate block text-left"
                           >
-                            {deal.title}
+                            {stripLeadingEmoji(deal.title)}
                           </button>
                           <div className="flex items-center gap-2 text-[11px] text-ink-muted mt-0.5 flex-wrap">
                             <span>{clientName}</span>
@@ -485,7 +498,7 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
                             {deal.stage && (
                               <span className="inline-flex items-center gap-1">
                                 <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: deal.stage.color }} />
-                                {deal.stage.name}
+                                {stripLeadingEmoji(deal.stage.name)}
                               </span>
                             )}
                           </div>
@@ -564,7 +577,7 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
                         <div className="flex items-center gap-2 flex-wrap">
                           {getTypeIcon(task.type)}
                           <span className={`text-xs font-medium ${task.isCompleted ? 'line-through text-ink-muted' : 'text-ink'}`}>
-                            {task.text}
+                            {stripLeadingEmoji(task.text)}
                           </span>
                         </div>
 
@@ -589,7 +602,7 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
                               className="inline-flex items-center gap-1 text-ink-2 hover:text-ink hover:underline transition max-w-[240px] truncate"
                             >
                               <Building2 className="w-3 h-3 flex-shrink-0" />
-                              <span className="truncate">{task.deal.title}</span>
+                              <span className="truncate">{stripLeadingEmoji(task.deal.title)}</span>
                               <ExternalLink className="w-2.5 h-2.5 flex-shrink-0" />
                             </button>
                           )}
@@ -670,6 +683,8 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
               </h3>
               <button
                 type="button"
+                aria-label="Закрити"
+                data-testid="close-modal"
                 onClick={() => {
                   setIsModalOpen(false);
                   setModalDealId('');

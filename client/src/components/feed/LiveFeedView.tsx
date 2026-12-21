@@ -362,9 +362,9 @@ export const LiveFeedView: React.FC = () => {
                   </span>
                 </div>
 
-                {post.reactions.length > 0 && (
+                {post.reactions.filter(r => (r.count || 0) > 0).length > 0 && (
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    {post.reactions.map((r, idx) => (
+                    {post.reactions.filter(r => (r.count || 0) > 0).map((r, idx) => (
                       <button
                         key={idx}
                         type="button"

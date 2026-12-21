@@ -52,6 +52,9 @@ interface KanbanBoardProps {
 type DealFilterId = 'all' | 'pinned' | 'future_tasks' | 'no_tasks' | 'overdue' | 'my_deals' | 'deferred';
 type GroupByMode = 'stage' | 'responsible' | 'task_status';
 
+const cleanLabel = (raw?: string) =>
+  (raw || '').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]+\s*/gu, '').trim() || raw || '';
+
 export const KanbanBoard: React.FC<KanbanBoardProps> = ({
   pipeline,
   pipelines = [],
@@ -292,7 +295,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
     if (groupBy === 'stage') {
       const cols = stagesList.map(stage => ({
         id: stage.id,
-        title: stage.name,
+        title: cleanLabel(stage.name),
         color: stage.color || '#3b82f6',
         deals: filteredDeals.filter(d => d && d.stageId === stage.id),
         canAdd: true
@@ -615,7 +618,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
               >
                 {pipelineOptions.map(p => (
                   <option key={p.id} value={p.id} className="bg-surface text-ink">
-                    {p.name}
+                    {cleanLabel(p.name)}
                   </option>
                 ))}
               </select>
@@ -883,10 +886,10 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
             <button
               type="button"
               onClick={() => openCreateDeal()}
-              className="crm-btn-primary h-8 whitespace-nowrap"
+              className="hidden sm:inline-flex crm-btn-primary h-8 whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
-              <span className="hidden sm:inline">Нова угода</span>
+              <span>Нова угода</span>
             </button>
           )}
         </div>
@@ -1027,7 +1030,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                                 <Star className={`w-3.5 h-3.5 ${pinnedIds.has(deal.id) ? 'fill-amber-500' : ''}`} />
                               </button>
                               <div className="min-w-0">
-                                <div className="font-medium text-ink truncate">{deal.title}</div>
+                                <div className="font-medium text-ink truncate">{cleanLabel(deal.title)}</div>
                                 {deal.company?.name && (
                                   <div className="text-[11px] text-ink-muted truncate">{deal.company.name}</div>
                                 )}
@@ -1035,18 +1038,18 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                             </div>
                           </td>
 
-                          <td className="py-2.5 px-3" onClick={(e) => e.stopPropagation()}>
-                            <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-line bg-surface">
+                          <td className="py-2.5 px-2.5" onClick={(e) => e.stopPropagation()}>
+                            <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-line bg-surface max-w-[165px]">
                               <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: stage?.color || '#3b82f6' }} />
                               <select
                                 value={deal.stageId}
                                 aria-label="Змінити етап"
                                 onChange={(e) => handleMoveDealStage(deal.id, e.target.value)}
-                                className="bg-transparent text-xs font-medium text-ink focus:outline-none cursor-pointer"
+                                className="bg-transparent text-xs font-medium text-ink focus:outline-none cursor-pointer truncate max-w-[135px]"
                               >
                                 {stagesList.map(s => (
                                   <option key={s.id} value={s.id} className="bg-surface text-ink">
-                                    {s.name}
+                                    {cleanLabel(s.name)}
                                   </option>
                                 ))}
                               </select>

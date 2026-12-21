@@ -462,7 +462,7 @@ export function App() {
                     navigate(`/${item.id}`);
                   }}
                   className={`flex flex-col items-center justify-center gap-0.5 flex-1 py-1.5 rounded-xl transition ${
-                    isActive ? 'text-ink font-semibold' : 'text-ink-muted hover:text-ink'
+                    isActive ? 'bg-subtle text-ink font-semibold' : 'text-ink-muted hover:text-ink'
                   }`}
                 >
                   <Icon className="w-[18px] h-[18px]" strokeWidth={isActive ? 2.1 : 1.65} />

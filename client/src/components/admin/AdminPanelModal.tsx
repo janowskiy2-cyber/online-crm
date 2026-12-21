@@ -1174,7 +1174,7 @@ ${passwordLine}`;
                     </span>
                     <span className="text-[10px] text-ink-muted font-mono">Bearer crm_live_...</span>
                   </div>
-                  <pre className="text-[11px] text-cyan-700 dark:text-cyan-300 font-mono bg-black/60 p-3 rounded-xl overflow-x-auto border border-line">
+                  <pre className="text-[11px] text-emerald-300 font-mono bg-zinc-950 p-3.5 rounded-xl overflow-x-auto border border-zinc-800 leading-relaxed">
 {`curl -X GET "${window.location.origin}/api/agent/overview" \\
   -H "Authorization: Bearer <ВАШ_API_КЛЮЧ>" \\
   -H "Content-Type: application/json"`}
@@ -1305,7 +1305,7 @@ ${passwordLine}`;
                     type="text"
                     readOnly
                     value={revealedKeyData.key}
-                    className="flex-1 bg-black/60 border border-amber-500/30 rounded-xl p-3 text-xs font-mono text-amber-300 selection:bg-amber-500 selection:text-black focus:outline-none"
+                    className="flex-1 bg-zinc-950 border border-amber-500/40 rounded-xl p-3 text-xs font-mono text-amber-300 selection:bg-amber-500 selection:text-black focus:outline-none"
                     onClick={(e) => (e.target as HTMLInputElement).select()}
                   />
                   <button
@@ -1327,7 +1327,7 @@ ${passwordLine}`;
                 <span className="text-[11px] font-bold text-ink-muted block font-mono">
                   Як використовувати в заголовках запитів:
                 </span>
-                <code className="text-[11px] text-cyan-700 dark:text-cyan-300 font-mono block bg-black/40 p-2.5 rounded border border-line select-all overflow-x-auto">
+                <code className="text-[11px] text-emerald-300 font-mono block bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 select-all overflow-x-auto">
                   Authorization: Bearer {revealedKeyData.key}
                 </code>
               </div>

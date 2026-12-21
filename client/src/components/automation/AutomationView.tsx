@@ -3,6 +3,7 @@ import { Zap, Plus, Trash2, MessageSquare, CheckSquare, ArrowRight } from 'lucid
 import { api } from '../../services/api';
 import { Pipeline } from '../../types';
 import { showToast } from '../common/ToastProvider';
+import { stripLeadingEmoji } from '../../utils/cleanText';
 
 interface AutomationViewProps {
   pipelines: Pipeline[];
@@ -91,7 +92,7 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ pipelines }) => 
           >
             {pipelines.map(p => (
               <option key={p.id} value={p.id}>
-                {p.name}
+                {stripLeadingEmoji(p.name)}
               </option>
             ))}
           </select>
@@ -170,12 +171,57 @@ export const AutomationView: React.FC<AutomationViewProps> = ({ pipelines }) => 
           )}
 
           {pipelineRules.length === 0 ? (
-            <div className="bg-surface border border-line rounded-xl p-12 text-center">
-              <Zap className="w-8 h-8 text-ink-muted mx-auto mb-2.5" strokeWidth={1.5} />
-              <div className="text-sm font-semibold text-ink">Автоматичних правил поки немає</div>
-              <p className="text-xs text-ink-muted mt-1">
-                Налаштуйте автонадсилання повідомлень WhatsApp/Telegram або постановку завдань при зміні етапів
-              </p>
+            <div className="space-y-4">
+              <div className="bg-surface border border-line rounded-xl p-10 text-center">
+                <Zap className="w-7 h-7 text-ink-muted mx-auto mb-2" strokeWidth={1.5} />
+                <div className="text-sm font-semibold text-ink">Автоматичних правил поки немає</div>
+                <p className="text-xs text-ink-muted mt-1 max-w-md mx-auto">
+                  Оберіть готовий сценарій нижче або створіть власну автодію для цієї воронки
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {[
+                  {
+                    title: 'Авто-привітання у WhatsApp',
+                    desc: 'Миттєва відповідь клієнту при створенні нової заявки',
+                    trigger: 'on_deal_created',
+                    action: 'send_whatsapp',
+                    template: 'Вітаємо, {client_name}! Отримали вашу заявку «{deal_title}». Менеджер зв\'яжеться з вами протягом 15 хвилин.'
+                  },
+                  {
+                    title: 'Контроль КП через 24 год',
+                    desc: 'Автоматично ставить менеджеру дзвінок-нагадування по угоді',
+                    trigger: 'on_stage_enter',
+                    action: 'create_task',
+                    task: 'Перевірити перегляд КП та узгодити наступний крок'
+                  },
+                  {
+                    title: 'Сповіщення у Telegram',
+                    desc: 'Надсилає клієнту статус переходу на новий етап воронки',
+                    trigger: 'on_stage_enter',
+                    action: 'send_telegram',
+                    template: 'Доброго дня, {client_name}! Ваше замовлення перейшло на новий етап оформлення.'
+                  }
+                ].map(recipe => (
+                  <button
+                    key={recipe.title}
+                    type="button"
+                    onClick={() => {
+                      setTriggerType(recipe.trigger);
+                      setActionType(recipe.action);
+                      if (recipe.template) setTemplateText(recipe.template);
+                      if (recipe.task) setTaskText(recipe.task);
+                      setIsCreating(true);
+                    }}
+                    className="bg-surface border border-line hover:border-line-strong rounded-xl p-4 text-left transition shadow-xs hover:shadow-card space-y-1.5"
+                  >
+                    <div className="text-xs font-semibold text-ink">{recipe.title}</div>
+                    <p className="text-[11px] text-ink-muted leading-relaxed">{recipe.desc}</p>
+                    <div className="pt-1 text-[11px] font-medium text-blue-600 dark:text-blue-400">Використати шаблон →</div>
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
             <div className="bg-surface border border-line rounded-xl divide-y divide-line overflow-hidden shadow-xs">

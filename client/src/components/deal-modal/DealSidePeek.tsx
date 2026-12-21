@@ -23,6 +23,7 @@ import { useAuth } from '../../context/AuthContext';
 import { soundService } from '../../services/sound.service';
 import { getPinnedDealIds, togglePinnedDealId } from '../../utils/pinnedDeals';
 import { showToast } from '../common/ToastProvider';
+import { stripLeadingEmoji } from '../../utils/cleanText';
 
 interface DealSidePeekProps {
   dealId: string;
@@ -332,7 +333,7 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
                 >
                   {stages.map((s: any) => (
                     <option key={s.id} value={s.id} className="bg-surface text-ink">
-                      {s.name}
+                      {stripLeadingEmoji(s.name)}
                     </option>
                   ))}
                 </select>
@@ -400,7 +401,7 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
                       title="Натисніть, щоб редагувати назву"
                       className="font-display text-base font-semibold text-ink tracking-tight leading-snug cursor-text hover:bg-subtle px-1 -mx-1 rounded transition"
                     >
-                      {deal.title}
+                      {stripLeadingEmoji(deal.title)}
                     </h2>
                   )}
 
@@ -417,7 +418,7 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
                         <span>{deal.contact.name}</span>
                       </span>
                     )}
-                    {deal.contact?.phone && (
+                    {deal.contact?.phone && deal.contact.phone !== deal.contact.name && (
                       <span className="font-mono text-[11.5px] text-ink-muted">{deal.contact.phone}</span>
                     )}
                   </div>
@@ -572,8 +573,28 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
               <div className="flex-1 flex flex-col min-h-0">
                 <div className="flex-1 overflow-y-auto px-5 py-4 space-y-2.5">
                   {messages.length === 0 ? (
-                    <div className="py-12 text-center text-xs text-ink-muted">
-                      Повідомлень ще немає. Напишіть клієнту або згенеруйте чернетку з AI.
+                    <div className="py-10 text-center space-y-3">
+                      <p className="text-xs text-ink-muted">
+                        Повідомлень ще немає. Почніть діалог в один клік:
+                      </p>
+                      <div className="flex items-center justify-center gap-2 flex-wrap">
+                        <button
+                          type="button"
+                          disabled={draftingAi}
+                          onClick={handleAiDraft}
+                          className="crm-btn-secondary h-7 text-xs"
+                        >
+                          <Sparkles className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                          <span>Згенерувати AI-чернетку</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setChatText('Доброго дня! Підготували комерційну пропозицію та розрахунок вартості 4×25%. Підкажіть, куди зручніше надіслати PDF?')}
+                          className="crm-btn-secondary h-7 text-xs"
+                        >
+                          Запропонувати КП
+                        </button>
+                      </div>
                     </div>
                   ) : (
                     messages.slice(-30).map((m: any) => {

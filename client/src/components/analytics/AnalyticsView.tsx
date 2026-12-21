@@ -10,6 +10,7 @@ import {
   Target
 } from 'lucide-react';
 import { api } from '../../services/api';
+import { stripLeadingEmoji } from '../../utils/cleanText';
 
 type PeriodKey = 'today' | 'week' | 'month' | 'all';
 
@@ -18,6 +19,7 @@ export const AnalyticsView: React.FC = () => {
   const [data, setData] = useState<any>(null);
   const [deals, setDeals] = useState<any[]>([]);
   const [period, setPeriod] = useState<PeriodKey>('all');
+  const [showZeroStages, setShowZeroStages] = useState(false);
 
   const formatUAH = (val: number) => `${new Intl.NumberFormat('uk-UA').format(Math.round(val || 0))} ₴`;
 
@@ -181,9 +183,26 @@ export const AnalyticsView: React.FC = () => {
       }
     });
     return Array.from(byKey.values()).sort(
-      (a, b) => (b.totalRevenue || 0) - (a.totalRevenue || 0) || (b.dealsCount || 0) - (a.dealsCount || 0)
+      (a, b) => (b.totalRevenue || 0) - (a.totalRevenue || 0) || (b.totalBudget || 0) - (a.totalBudget || 0) || (b.dealsCount || 0) - (a.dealsCount || 0)
     );
   }, [data, deals, period, periodFilteredDeals]);
+
+  const displayedFunnel = useMemo(() => {
+    const active = funnel.filter((s: any) => (s.count || 0) > 0);
+    if (!showZeroStages && active.length > 0) return active;
+    return funnel;
+  }, [funnel, showZeroStages]);
+
+  const managerBudgets = useMemo(() => {
+    const map = new Map<string, number>();
+    const source = period === 'all' ? deals : periodFilteredDeals;
+    source.forEach((d: any) => {
+      const key = String(d.responsible?.email || d.responsible?.name || '').trim().toLowerCase();
+      if (!key) return;
+      map.set(key, (map.get(key) || 0) + (Number(d.budget) || 0));
+    });
+    return map;
+  }, [deals, period, periodFilteredDeals]);
 
   const maxFunnelCount = Math.max(1, ...funnel.map((s: any) => s.count || 0));
   const funnelTotal = period === 'all' ? data?.summary?.totalDeals ?? summary.totalDeals : periodFilteredDeals.length;
@@ -254,19 +273,28 @@ export const AnalyticsView: React.FC = () => {
           {/* Funnel & Leaderboard */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <section className="lg:col-span-7 bg-surface border border-line rounded-xl p-5 shadow-xs space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-line">
+              <div className="flex items-center justify-between pb-3 border-b border-line gap-2">
                 <div className="flex items-center gap-2">
                   <Layers className="w-4 h-4 text-ink-2" strokeWidth={1.7} />
                   <h2 className="text-xs font-semibold text-ink">Розподіл угод за етапами</h2>
                 </div>
-                <span className="text-xs font-mono tabular-nums text-ink-muted">Всього: {funnelTotal}</span>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowZeroStages(p => !p)}
+                    className="text-[11px] text-ink-muted hover:text-ink transition"
+                  >
+                    {showZeroStages ? 'Сховати порожні' : `Показати всі (${funnel.length})`}
+                  </button>
+                  <span className="text-xs font-mono tabular-nums text-ink-muted">Всього: {funnelTotal}</span>
+                </div>
               </div>
 
-              {funnel.length === 0 ? (
+              {displayedFunnel.length === 0 ? (
                 <p className="text-xs text-ink-muted py-10 text-center">Немає даних по воронці</p>
               ) : (
                 <div className="space-y-3">
-                  {funnel.map((st: any) => {
+                  {displayedFunnel.map((st: any) => {
                     const pct = Math.round(((st.count || 0) / (funnelTotal || 1)) * 100);
                     const width = Math.max(3, Math.round(((st.count || 0) / maxFunnelCount) * 100));
                     const color = st.color || '#2563EB';
@@ -275,7 +303,7 @@ export const AnalyticsView: React.FC = () => {
                         <div className="flex items-center justify-between text-xs gap-2">
                           <div className="flex items-center gap-2 min-w-0">
                             <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
-                            <span className="text-ink-2 truncate">{st.name}</span>
+                            <span className="text-ink-2 truncate">{stripLeadingEmoji(st.name)}</span>
                           </div>
                           <div className="flex items-center gap-2 font-mono tabular-nums flex-shrink-0">
                             <span className="font-semibold text-ink">{st.count}</span>
@@ -328,7 +356,11 @@ export const AnalyticsView: React.FC = () => {
                       </div>
                       <div className="text-right flex-shrink-0">
                         <div className="font-mono tabular-nums text-xs font-semibold text-ink">
-                          {formatUAH(m.totalRevenue ?? m.revenue ?? m.totalBudget ?? 0)}
+                          {formatUAH(
+                            (m.totalRevenue ?? m.revenue ?? 0) > 0
+                              ? (m.totalRevenue ?? m.revenue)
+                              : (managerBudgets.get(String(m.email || m.name || '').trim().toLowerCase()) || m.totalBudget || 0)
+                          )}
                         </div>
                         <div className="text-[10.5px] font-mono text-ink-muted">{m.dealsCount} угод</div>
                       </div>

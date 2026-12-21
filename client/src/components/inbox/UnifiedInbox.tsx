@@ -39,8 +39,11 @@ import {
   ChevronDown,
   Trash2,
   AlertCircle,
-  Briefcase
+  Briefcase,
+  Lock,
+  Shield
 } from 'lucide-react';
+import { stripLeadingEmoji } from '../../utils/cleanText';
 import { api, socket, resolveMediaUrl } from '../../services/api';
 import { soundService } from '../../services/sound.service';
 import { ChatMessage, Deal, Pipeline, Company, Task } from '../../types';
@@ -86,6 +89,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
   // File upload state
   const [selectedFile, setSelectedFile] = useState<{ name: string; base64: string; type: string } | null>(null);
   const [isSendingFile, setIsSendingFile] = useState(false);
+  const [showTemplatesMenu, setShowTemplatesMenu] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const videoInputRef = useRef<HTMLInputElement | null>(null);
   const replyTextareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -920,92 +924,108 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
   };
 
   const quickSnippets = [
-    { label: '📄 Розрахунок КП', text: 'Доброго дня! Підготували для вашого підприємства офіційну комерційну пропозицію з прорахунком вартості та графіком 4х25%. Надіслати PDF?' },
-    { label: '💳 Схема 4х25%', text: 'Оплата здійснюється безпечно за 4 транші по 25%: 1) Договір ➔ 2) Затвердження кандидатів ➔ 3) Віза D ➔ 4) Фактичний вихід на завод.' },
-    { label: '🛡️ Гарантія заміни', text: 'У нас діє 1 місяць повного супроводу координатором та 1 безкоштовна гарантійна заміна у разі необхідності.' }
+    { label: 'Розрахунок КП', text: 'Доброго дня! Підготували для вашого підприємства офіційну комерційну пропозицію з прорахунком вартості та графіком 4х25%. Надіслати PDF?' },
+    { label: 'Схема 4х25%', text: 'Оплата здійснюється безпечно за 4 транші по 25%: 1) Договір ➔ 2) Затвердження кандидатів ➔ 3) Віза D ➔ 4) Фактичний вихід на завод.' },
+    { label: 'Гарантія заміни', text: 'У нас діє 1 місяць повного супроводу координатором та 1 безкоштовна гарантійна заміна у разі необхідності.' }
   ];
 
+  const formatDialogTime = (dateStr: string) => {
+    const d = new Date(dateStr);
+    const now = new Date();
+    const diffDays = Math.floor((now.setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
+    if (diffDays === 0) return d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+    if (diffDays === 1) return 'Вчора';
+    return d.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit' });
+  };
+
   return (
-    <div className="flex-1 flex overflow-hidden bitrix-wallpaper font-sans w-full">
+    <div className="flex-1 flex overflow-hidden bg-canvas font-sans w-full">
       
       {/* Dialogs List (Hidden on mobile if chat is active) */}
       <div className={`
-        w-full md:w-[296px] border-r border-line flex flex-col justify-between bg-rail flex-shrink-0
+        w-full md:w-[300px] border-r border-line flex flex-col justify-between bg-rail flex-shrink-0
         ${activeDialog ? 'hidden md:flex' : 'flex'}
       `}>
-        <div className="p-3.5 border-b border-line space-y-2.5 bg-subtle">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-sm font-bold text-ink flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>Месенджери</span>
-              <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-subtle text-ink-2 border border-line">
-                WA/TG
+        <div className="border-b border-line bg-surface">
+          <div className="h-12 px-3.5 flex items-center justify-between border-b border-line/70">
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="font-display text-sm font-semibold text-ink tracking-tight truncate">
+                Вхідні
+              </h2>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-subtle text-ink-muted border border-line">
+                {filteredDialogs.length}
               </span>
-            </h2>
-            <div className="flex items-center gap-1.5">
+            </div>
+            <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => setSoundEnabled(soundService.toggle())}
-                title={soundEnabled ? "Звукові сповіщення увімкнено (натисніть щоб вимкнути)" : "Звукові сповіщення вимкнено (натисніть щоб увімкнути)"}
-                className={`p-1.5 rounded-xl border transition ${
-                  soundEnabled 
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10' 
-                    : 'bg-subtle border-line text-ink-muted hover:text-ink-2'
+                title={soundEnabled ? 'Звук увімкнено' : 'Звук вимкнено'}
+                className={`w-7 h-7 rounded-lg border flex items-center justify-center transition ${
+                  soundEnabled
+                    ? 'bg-subtle border-line text-ink hover:bg-hover'
+                    : 'bg-transparent border-transparent text-ink-muted hover:bg-hover hover:text-ink'
                 }`}
               >
-                {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5 text-ink-muted" />}
+                {soundEnabled ? <Volume2 className="w-3.5 h-3.5" strokeWidth={1.7} /> : <VolumeX className="w-3.5 h-3.5" strokeWidth={1.7} />}
               </button>
 
               <button
+                type="button"
                 onClick={() => openQRModal()}
-                className="px-2.5 py-1 bg-subtle hover:bg-hover text-ink-2 rounded-xl text-xs font-semibold flex items-center gap-1 transition"
+                className="crm-btn-secondary h-7 px-2.5 text-[11px]"
               >
-                <QrCode className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <QrCode className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
                 <span>Шлюз</span>
               </button>
             </div>
           </div>
 
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Пошук діалогів..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-surface border border-line rounded-xl pl-8 pr-3 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-blue-500"
-            />
-          </div>
+          <div className="p-2.5 space-y-2 bg-rail">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.7} />
+              <input
+                type="text"
+                placeholder="Пошук діалогів..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full h-8 bg-surface border border-line rounded-lg pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-line-strong transition"
+              />
+            </div>
 
-          <div className="flex gap-1.5 bg-surface p-1 rounded-xl text-[11px] font-bold">
-            <button
-              onClick={() => setFilterChannel('all')}
-              className={`flex-1 py-1 rounded-lg transition ${filterChannel === 'all' ? 'bg-subtle text-ink' : 'text-ink-muted'}`}
-            >
-              Всі
-            </button>
-            <button
-              onClick={() => setFilterChannel('whatsapp')}
-              className={`flex-1 py-1 rounded-lg transition ${filterChannel === 'whatsapp' ? 'bg-emerald-600 text-white' : 'text-ink-muted'}`}
-            >
-              WhatsApp
-            </button>
-            <button
-              onClick={() => setFilterChannel('telegram')}
-              className={`flex-1 py-1 rounded-lg transition ${filterChannel === 'telegram' ? 'bg-sky-600 text-white' : 'text-ink-muted'}`}
-            >
-              Telegram
-            </button>
+            <div className="flex gap-0.5 bg-subtle border border-line p-0.5 rounded-lg text-[11px] font-medium">
+              <button
+                type="button"
+                onClick={() => setFilterChannel('all')}
+                className={`flex-1 py-1 rounded-md transition ${filterChannel === 'all' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'}`}
+              >
+                Всі
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilterChannel('whatsapp')}
+                className={`flex-1 py-1 rounded-md transition ${filterChannel === 'whatsapp' ? 'bg-emerald-600 text-white shadow-xs' : 'text-ink-2 hover:text-ink'}`}
+              >
+                WhatsApp
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilterChannel('telegram')}
+                className={`flex-1 py-1 rounded-md transition ${filterChannel === 'telegram' ? 'bg-sky-600 text-white shadow-xs' : 'text-ink-2 hover:text-ink'}`}
+              >
+                Telegram
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Dialogs Stream */}
-        <div className="flex-1 overflow-y-auto divide-y divide-line">
+        <div className="flex-1 overflow-y-auto divide-y divide-line/70">
           {filteredDialogs.length === 0 ? (
             <div className="p-8 text-center text-ink-muted text-xs space-y-2">
-              <MessageSquare className="w-8 h-8 text-ink-muted mx-auto" />
-              <p>Немає активних діалогів.</p>
-              <p className="text-[11px] text-ink-muted">Надішліть повідомлення на номер WhatsApp/TG, щоб розпочати спілкування.</p>
+              <MessageSquare className="w-7 h-7 text-ink-muted mx-auto" strokeWidth={1.5} />
+              <p className="font-medium text-ink-2">Немає активних діалогів</p>
+              <p className="text-[11px] text-ink-muted">Підключіть WhatsApp або Telegram через кнопку «Шлюз».</p>
             </div>
           ) : (
             filteredDialogs.map((d) => {
@@ -1013,59 +1033,56 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
               const isWA = d.channel === 'whatsapp';
               const isIncoming = !d.lastMessage.isOutgoing && !(d.lastMessage as any).isFromUser;
               const elapsedMinutes = Math.floor((Date.now() - new Date(d.lastMessage.createdAt).getTime()) / 60000);
+              const showFreshWait = isIncoming && elapsedMinutes >= 0 && elapsedMinutes < 720;
 
               return (
                 <div
                   key={d.key}
                   onClick={() => setSelectedChatKey(d.key)}
-                  className={`p-3 cursor-pointer transition-all duration-150 flex items-start gap-2.5 relative group ${
-                    isActive 
-                      ? 'bg-gradient-to-r from-blue-500/[0.15] via-blue-500/[0.06] to-transparent border-l-[3px] border-blue-400' 
-                      : 'hover:bg-hover border-l-[3px] border-transparent'
+                  className={`px-3 py-2.5 cursor-pointer transition flex items-start gap-2.5 relative group ${
+                    isActive
+                      ? 'bg-surface border-l-2 border-blue-600 shadow-xs'
+                      : 'hover:bg-hover/70 border-l-2 border-transparent'
                   }`}
                 >
-                  <div className="relative flex-shrink-0">
-                    <div className={`w-11 h-11 rounded-2xl flex items-center justify-center font-black text-xs shadow-md transition-transform group-hover:scale-105 ${
-                      isWA 
-                        ? 'bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-emerald-900/30 border border-emerald-400/30' 
-                        : 'bg-gradient-to-br from-sky-400 to-blue-600 text-ink shadow-sky-900/30 border border-sky-300/30'
+                  <div className="relative flex-shrink-0 mt-0.5">
+                    <div className={`w-9 h-9 rounded-full flex items-center justify-center font-semibold text-[11px] tracking-tight ${
+                      isWA
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-sky-600 text-white'
                     }`}>
                       {isWA ? 'WA' : 'TG'}
                     </div>
-                    {/* Live pulse indicator */}
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-line shadow-sm" />
+                    {isIncoming && (
+                      <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-blue-500 ring-2 ring-rail" />
+                    )}
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1">
-                      <h4 className="font-bold text-xs text-ink truncate group-hover:text-blue-300 transition">
-                        {d.senderName}
+                    <div className="flex items-center justify-between gap-1.5">
+                      <h4 className={`text-xs truncate ${isActive ? 'font-semibold text-ink' : 'font-medium text-ink'}`}>
+                        {stripLeadingEmoji(d.senderName)}
                       </h4>
-                      <div className="flex items-center gap-1.5 flex-shrink-0">
-                        {isIncoming && (
-                          <span className={`text-[9px] px-1.5 py-0.5 rounded-md font-extrabold border flex items-center gap-0.5 shadow-sm ${
-                            elapsedMinutes < 5
-                              ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                              : elapsedMinutes <= 15
-                              ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30'
-                              : 'bg-rose-500/25 text-rose-700 dark:text-rose-300 border-rose-500/40 animate-pulse'
+                      <div className="flex items-center gap-1 flex-shrink-0">
+                        {showFreshWait && (
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono font-medium ${
+                            elapsedMinutes < 10
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                              : elapsedMinutes <= 60
+                              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                              : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                           }`}>
-                            {elapsedMinutes < 5 ? '⚡ <5 хв' : (elapsedMinutes <= 15 ? `⏱️ ${elapsedMinutes} хв` : `🔥 ${elapsedMinutes > 60 ? Math.floor(elapsedMinutes / 60) + ' год' : elapsedMinutes + ' хв'} SLA!`)}
+                            {elapsedMinutes < 60 ? `${elapsedMinutes} хв` : `${Math.floor(elapsedMinutes / 60)} год`}
                           </span>
                         )}
                         <span className="text-[10px] text-ink-muted font-mono">
-                          {new Date(d.lastMessage.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          {formatDialogTime(d.lastMessage.createdAt)}
                         </span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className={`text-[9px] px-1.5 py-0.2 rounded font-extrabold uppercase tracking-wider ${
-                        isWA ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/20'
-                      }`}>
-                        {isWA ? 'WhatsApp' : 'Telegram'}
-                      </span>
-                      <p className="text-xs text-ink-muted truncate flex-1">{d.lastMessage.text}</p>
-                    </div>
+                    <p className="text-[11.5px] text-ink-muted truncate mt-0.5 leading-snug">
+                      {d.lastMessage.text}
+                    </p>
                   </div>
                 </div>
               );
@@ -1076,105 +1093,90 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
 
       {/* Central Chat Room (Full Width on Mobile when active) */}
       <div className={`
-        flex-1 flex-col justify-between overflow-hidden bg-canvas backdrop-blur-xl border-r border-line w-full
+        flex-1 flex-col justify-between overflow-hidden bg-canvas border-r border-line w-full min-w-0
         ${activeDialog ? 'flex' : 'hidden md:flex'}
       `}>
         {activeDialog ? (
           <>
-            <div className="border-b border-line bg-surface backdrop-blur-2xl flex-shrink-0">
-              <div className="h-14 px-4 sm:px-6 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="border-b border-line bg-surface flex-shrink-0">
+              <div className="h-12 px-3 sm:px-4 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   {/* Mobile Back Button */}
                   <button
+                    type="button"
                     onClick={() => {
                       setSelectedChatKey(null);
                       window.dispatchEvent(new CustomEvent('crm:mobile-chat-toggle', { detail: { active: false } }));
                     }}
-                    className="md:hidden p-2 text-ink-2 hover:text-ink bg-subtle active:scale-95 rounded-xl mr-1 flex items-center justify-center min-w-[36px] min-h-[36px] shadow-sm"
+                    className="md:hidden crm-btn-ghost w-8 h-8 p-0 flex-shrink-0"
                     title="Назад до списку"
+                    aria-label="Назад до списку"
                   >
                     <ArrowLeft className="w-4 h-4" />
                   </button>
 
                   <div className="relative flex-shrink-0">
-                    <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center font-black text-xs shadow-md ${
-                      activeDialog.channel === 'whatsapp' 
-                        ? 'bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-emerald-900/30 border border-emerald-400/30' 
-                        : 'bg-gradient-to-br from-sky-400 to-blue-600 text-ink shadow-sky-900/30 border border-sky-300/30'
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-[11px] ${
+                      activeDialog.channel === 'whatsapp'
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-sky-600 text-white'
                     }`}>
                       {activeDialog.channel === 'whatsapp' ? 'WA' : 'TG'}
                     </div>
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-line shadow-sm" />
+                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-surface" />
                   </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-extrabold text-xs sm:text-sm text-ink truncate">{activeDialog.senderName}</h3>
-                      <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-semibold">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        <span>В мережі</span>
-                      </span>
-                    </div>
-                    <div className="text-[10px] sm:text-[11px] text-ink-muted truncate flex items-center gap-1.5 font-mono">
-                      <span>{activeDialog.phoneOrId}</span>
-                      <span>•</span>
-                      <span className="text-ink-muted uppercase">{activeDialog.channel}</span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold text-xs sm:text-[13px] text-ink truncate leading-tight">
+                      {stripLeadingEmoji(activeDialog.senderName)}
+                    </h3>
+                    <div className="text-[10.5px] text-ink-muted truncate flex items-center gap-1.5 font-mono leading-tight mt-0.5">
+                      <span className="truncate">{activeDialog.phoneOrId}</span>
+                      <span>·</span>
+                      <span className="uppercase">{activeDialog.channel}</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Right Action Buttons: Sound, Call & Deal Card */}
-                <div className="flex items-center gap-2 flex-shrink-0">
+                {/* Right Action Buttons: Call & Deal Panel */}
+                <div className="flex items-center gap-1.5 flex-shrink-0">
                   <button
                     type="button"
-                    onClick={() => setSoundEnabled(soundService.toggle())}
-                    title={soundEnabled ? "Звукові сповіщення увімкнено (натисніть щоб вимкнути)" : "Звукові сповіщення вимкнено (натисніть щоб увімкнути)"}
-                    className={`p-2 rounded-xl border transition flex items-center gap-1.5 text-xs font-semibold ${
-                      soundEnabled 
-                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10' 
-                        : 'bg-subtle border-line text-ink-muted hover:text-ink'
-                    }`}
-                  >
-                    {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5 text-ink-muted" />}
-                  </button>
-
-                  <button
                     onClick={() => setActiveCall({
                       name: activeDialog.senderName,
                       phone: activeDialog.phoneOrId,
                       type: activeDialog.channel === 'whatsapp' ? 'whatsapp' : 'telegram'
                     })}
-                    className="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm"
+                    className="crm-btn-secondary h-8 px-2.5 text-xs"
                     title="Зателефонувати в 1 клік"
                   >
-                    <Phone className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Дзвінок</span>
+                    <Phone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
+                    <span className="hidden lg:inline">Дзвінок</span>
                   </button>
 
                   {activeDeal ? (
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                    <div className="flex items-center gap-1 flex-shrink-0">
                       <button
                         type="button"
                         onClick={() => setIsDealPanelOpen(prev => !prev)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm ${
-                          isDealPanelOpen 
-                            ? 'bg-blue-600 text-white shadow-blue-600/30' 
-                            : 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-700 dark:text-blue-300 border border-blue-500/30'
+                        className={`h-8 px-2.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition ${
+                          isDealPanelOpen
+                            ? 'bg-subtle border-line-strong text-ink shadow-xs'
+                            : 'bg-surface border-line text-ink-2 hover:text-ink hover:bg-hover'
                         }`}
-                        title={isDealPanelOpen ? "Приховати бічну панель картки" : "Відкрити бічну панель картки клієнта"}
+                        title={isDealPanelOpen ? 'Приховати панель угоди' : 'Відкрити панель угоди'}
                       >
-                        <UserIcon className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">{isDealPanelOpen ? 'Панель відкрита' : 'Картка клієнта'}</span>
-                        <span className="sm:hidden">Панель</span>
+                        <UserIcon className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        <span className="hidden sm:inline">Панель</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setModalDealId(activeDeal.id)}
-                        className="px-2.5 py-1.5 bg-subtle hover:bg-hover text-ink border border-line rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm active:scale-95"
-                        title="Відкрити повну картку клієнта у модальному вікні"
+                        className="crm-btn-secondary w-8 h-8 p-0"
+                        title="Відкрити повну картку угоди"
+                        aria-label="Відкрити повну картку угоди"
                       >
-                        <Maximize2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                        <span className="hidden md:inline">Повна картка ↗</span>
+                        <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                       </button>
                     </div>
                   ) : (
@@ -1185,11 +1187,11 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         if (!isCreatingDeal) handleCreateDealFromChat();
                       }}
                       disabled={isCreatingDeal}
-                      className="px-3 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-md shadow-blue-600/30 flex-shrink-0 active:scale-95"
+                      className="crm-btn-primary h-8 px-2.5 text-xs flex-shrink-0"
                       title="Створити та відкрити картку угоди для цього контакту"
                     >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>{isCreatingDeal ? 'Створення...' : '+ Створити картку'}</span>
+                      <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+                      <span>{isCreatingDeal ? 'Створення...' : 'Створити угоду'}</span>
                     </button>
                   )}
                 </div>
@@ -1197,36 +1199,34 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
 
               {/* Anti-Collision Warning Banner */}
               {activeViewers.length > 1 && (
-                <div className="px-4 sm:px-6 py-1.5 bg-amber-500/15 border-t border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs flex items-center justify-between animate-in fade-in">
+                <div className="px-4 py-1.5 bg-amber-500/10 border-t border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Eye className="w-4 h-4 text-amber-600 dark:text-amber-400 animate-pulse" />
-                    <span className="font-semibold text-[11px]">
-                      Увага: у цьому діалозі зараз також колеги ({activeViewers.join(', ')})
+                    <Eye className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                    <span className="font-medium text-[11px]">
+                      У цьому діалозі зараз також колеги: {activeViewers.join(', ')}
                     </span>
                   </div>
-                  <span className="text-[10px] bg-amber-500/20 px-2 py-0.5 rounded text-amber-800 dark:text-amber-200 font-bold">
-                    Запобігання колізіям
-                  </span>
                 </div>
               )}
 
               {activeDeal && currentPipeline && (
-                <div className="px-4 sm:px-6 py-2 bg-canvas border-t border-line flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-                  <span className="text-[10px] text-ink-muted uppercase font-bold mr-1 flex-shrink-0">Етап:</span>
+                <div className="px-3 sm:px-4 py-1.5 bg-canvas/80 border-t border-line flex items-center gap-1 overflow-x-auto scrollbar-none">
+                  <span className="text-[10px] text-ink-muted uppercase font-semibold tracking-wider mr-1 flex-shrink-0">Етап:</span>
                   {(currentPipeline?.stages || []).map((stg) => {
                     const isCurrent = activeDeal.stageId === stg.id;
                     return (
                       <button
                         key={stg.id}
+                        type="button"
                         onClick={() => handleStageChange(stg.id)}
-                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1 transition whitespace-nowrap flex-shrink-0 ${
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-medium flex items-center gap-1.5 transition whitespace-nowrap flex-shrink-0 border ${
                           isCurrent
-                            ? 'bg-blue-600/90 text-white shadow-xs border border-blue-400/40'
-                            : 'bg-subtle hover:bg-hover text-ink-2 border border-line'
+                            ? 'bg-brand text-brand-fg border-transparent shadow-xs'
+                            : 'bg-surface hover:bg-hover text-ink-2 border-line'
                         }`}
                       >
-                        <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: stg.color }} />
-                        <span className="truncate max-w-[120px]">{stg.name}</span>
+                        <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: stg.color }} />
+                        <span className="truncate max-w-[130px]">{stripLeadingEmoji(stg.name)}</span>
                       </button>
                     );
                   })}
@@ -1242,7 +1242,10 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                     <div key={m.id} className="w-full flex justify-center my-2 group/msg">
                       <div className="max-w-md w-full bg-amber-500/10 border border-amber-500/40 rounded-2xl p-3 text-xs text-amber-800 dark:text-amber-200 space-y-1 shadow-md select-text cursor-text">
                         <div className="flex items-center justify-between text-[10px] text-amber-600 dark:text-amber-400">
-                          <span className="font-bold flex items-center gap-1">🔒 Внутрішня замітка команди ({m.senderName || 'Команда'})</span>
+                          <span className="font-semibold flex items-center gap-1">
+                            <Lock className="w-3 h-3" />
+                            Внутрішня замітка команди ({m.senderName || 'Команда'})
+                          </span>
                           <div className="flex items-center gap-1.5">
                             <span>{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                             <button
@@ -1402,7 +1405,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
             )}
 
             {/* In-Chat Voice Recorder Bar OR Regular Text/File Form */}
-            <div className="p-3 sm:p-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] border-t border-line bg-surface backdrop-blur-2xl space-y-2">
+            <div className="p-2.5 sm:p-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] border-t border-line bg-surface space-y-2 relative">
               {isVoiceRecording ? (
                 <VoiceRecorder
                   onSendVoice={handleSendVoiceNote}
@@ -1410,100 +1413,124 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                 />
               ) : (
                 <>
-                  {/* Mode Selector: Client Message vs Private Team Note (Chatwoot Standard) */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1 bg-surface p-1 rounded-xl border border-line text-[11px] font-bold">
+                  {/* Unified Single-Row Composer Toolbar (Mode + AI + Templates Popover) */}
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-0.5 bg-subtle p-0.5 rounded-lg border border-line text-[11px] font-medium">
                       <button
                         type="button"
                         onClick={() => setIsInternalNote(false)}
-                        className={`px-2.5 py-1 rounded-lg transition flex items-center gap-1.5 ${
-                          !isInternalNote 
-                            ? (activeDialog.channel === 'whatsapp' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-sky-600 text-white shadow-sm')
-                            : 'text-ink-muted hover:text-ink'
+                        className={`px-2.5 py-1 rounded-md transition flex items-center gap-1.5 ${
+                          !isInternalNote
+                            ? 'bg-surface text-ink shadow-xs'
+                            : 'text-ink-2 hover:text-ink'
                         }`}
                       >
-                        <MessageSquare className="w-3 h-3" />
-                        <span>Клієнту ({activeDialog.channel === 'whatsapp' ? 'WhatsApp' : 'Telegram'})</span>
+                        <MessageSquare className="w-3 h-3" strokeWidth={1.75} />
+                        <span>Клієнту</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setIsInternalNote(true)}
-                        className={`px-2.5 py-1 rounded-lg transition flex items-center gap-1.5 ${
-                          isInternalNote 
-                            ? 'bg-amber-600 text-white shadow-sm' 
-                            : 'text-ink-muted hover:text-amber-300'
+                        className={`px-2.5 py-1 rounded-md transition flex items-center gap-1.5 ${
+                          isInternalNote
+                            ? 'bg-amber-500/20 text-amber-800 dark:text-amber-200 shadow-xs'
+                            : 'text-ink-2 hover:text-ink'
                         }`}
                       >
-                        <span>🔒 Внутрішня замітка</span>
+                        <Lock className="w-3 h-3" strokeWidth={1.75} />
+                        <span>Внутрішня замітка</span>
                       </button>
                     </div>
 
-                    <span className="text-[10px] text-ink-muted hidden sm:inline">
-                      {isInternalNote ? '⚠️ Клієнт НЕ побачить цей коментар' : 'Повідомлення в месенджер'}
-                    </span>
-                  </div>
-
-                  {/* AI Copilot Quick Assist Bar (Gemini 2.5 Flash / Flash-Lite Free Tier) */}
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-line pt-1">
-                    <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 px-1.5 py-0.5 bg-indigo-500/10 border border-indigo-500/30 rounded-lg flex-shrink-0">
-                      <Sparkles className="w-3 h-3 text-indigo-600 dark:text-indigo-400 animate-pulse" />
-                      <span>ШІ-Копілот:</span>
-                    </span>
-
-                    <button
-                      type="button"
-                      disabled={isGeneratingAiDraft}
-                      onClick={() => handleGenerateAiDraft('followup')}
-                      className="px-2.5 py-1 bg-gradient-to-r from-indigo-500/10 to-transparent hover:from-indigo-800/60 hover:to-blue-800/60 text-indigo-800 dark:text-indigo-200 hover:text-ink border border-indigo-500/40 rounded-xl text-[10px] font-bold flex items-center gap-1.5 whitespace-nowrap transition shadow-sm active:scale-95 disabled:opacity-50"
-                      title="ШІ згенерує ввічливу та конверсійну відповідь з урахуванням історії діалогу"
-                    >
-                      <Bot className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
-                      <span>{isGeneratingAiDraft ? 'Генерація...' : '✨ ШІ-Чернетка'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isGeneratingAiDraft}
-                      onClick={() => handleGenerateAiDraft('kp_offer')}
-                      className="px-2 py-1 bg-subtle hover:bg-hover text-ink-2 hover:text-emerald-300 border border-line rounded-xl text-[10px] font-medium flex items-center gap-1 whitespace-nowrap transition disabled:opacity-50"
-                      title="Запропонувати комерційну пропозицію та розрахунок 4х25%"
-                    >
-                      <span>📄 Запропонувати КП</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isGeneratingAiDraft}
-                      onClick={handleGenerateAiObjection}
-                      className="px-2.5 py-1 bg-amber-500/10 hover:bg-amber-500/10 text-amber-800 dark:text-amber-200 border border-amber-500/40 rounded-xl text-[10px] font-bold flex items-center gap-1 whitespace-nowrap transition active:scale-95 disabled:opacity-50"
-                      title="ШІ відпрацює останнє заперечення клієнта (дорого, гарантії, терміни)"
-                    >
-                      <span>🛡️ ШІ-Заперечення</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isGeneratingAiDraft}
-                      onClick={handleGenerateAiSummary}
-                      className="px-2 py-1 bg-subtle hover:bg-hover text-ink-muted hover:text-amber-200 border border-line rounded-xl text-[10px] font-medium flex items-center gap-1 whitespace-nowrap transition disabled:opacity-50"
-                      title="Створити коротке резюме діалогу як внутрішню замітку команди"
-                    >
-                      <span>📋 ШІ-Підсумок</span>
-                    </button>
-                  </div>
-
-                  <div className="flex gap-1.5 overflow-x-auto pb-1">
-                    {quickSnippets.map((snip, idx) => (
+                    <div className="flex items-center gap-1 relative">
                       <button
-                        key={idx}
                         type="button"
-                        onClick={() => handleSendMessage(undefined, snip.text)}
-                        className="px-2.5 py-1 bg-subtle hover:bg-hover text-ink-2 border border-line rounded-xl text-[10px] font-semibold flex items-center gap-1 whitespace-nowrap transition"
+                        disabled={isGeneratingAiDraft}
+                        onClick={() => handleGenerateAiDraft('followup')}
+                        className="h-7 px-2.5 rounded-lg bg-subtle hover:bg-hover border border-line text-[11px] font-medium text-ink flex items-center gap-1.5 transition disabled:opacity-50"
+                        title="Згенерувати AI-відповідь з урахуванням діалогу"
                       >
-                        <Sparkles className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-                        <span>{snip.label}</span>
+                        <Sparkles className="w-3 h-3 text-blue-600 dark:text-blue-400" strokeWidth={1.8} />
+                        <span>{isGeneratingAiDraft ? 'Генерація...' : 'ШІ-Чернетка'}</span>
                       </button>
-                    ))}
+
+                      <button
+                        type="button"
+                        disabled={isGeneratingAiDraft}
+                        onClick={handleGenerateAiObjection}
+                        className="h-7 px-2.5 rounded-lg bg-subtle hover:bg-hover border border-line text-[11px] font-medium text-ink-2 hover:text-ink hidden sm:inline-flex items-center gap-1.5 transition disabled:opacity-50"
+                        title="Відпрацювати заперечення клієнта за допомогою AI"
+                      >
+                        <Shield className="w-3 h-3" strokeWidth={1.75} />
+                        <span>Заперечення</span>
+                      </button>
+
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setShowTemplatesMenu(prev => !prev)}
+                          className={`h-7 px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1 transition ${
+                            showTemplatesMenu
+                              ? 'bg-surface border-line-strong text-ink shadow-xs'
+                              : 'bg-subtle hover:bg-hover border-line text-ink-2 hover:text-ink'
+                          }`}
+                          title="Швидкі шаблони та AI-дії"
+                        >
+                          <FileText className="w-3 h-3" strokeWidth={1.75} />
+                          <span>Шаблони</span>
+                          <ChevronDown className="w-3 h-3 text-ink-muted" />
+                        </button>
+
+                        {showTemplatesMenu && (
+                          <div className="absolute right-0 bottom-9 w-64 bg-surface border border-line rounded-xl shadow-lg p-1.5 z-30 space-y-0.5 text-xs">
+                            <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                              AI-дії
+                            </div>
+                            <button
+                              type="button"
+                              disabled={isGeneratingAiDraft}
+                              onClick={() => {
+                                setShowTemplatesMenu(false);
+                                handleGenerateAiDraft('kp_offer');
+                              }}
+                              className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-hover text-ink flex items-center gap-2 transition"
+                            >
+                              <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                              <span>Запропонувати КП (4х25%)</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isGeneratingAiDraft}
+                              onClick={() => {
+                                setShowTemplatesMenu(false);
+                                handleGenerateAiSummary();
+                              }}
+                              className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-hover text-ink flex items-center gap-2 transition"
+                            >
+                              <Bot className="w-3.5 h-3.5 text-ink-muted" />
+                              <span>ШІ-Підсумок у замітку</span>
+                            </button>
+                            <div className="my-1 border-t border-line" />
+                            <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                              Швидкі відповіді
+                            </div>
+                            {quickSnippets.map((snip, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => {
+                                  setShowTemplatesMenu(false);
+                                  handleSendMessage(undefined, snip.text);
+                                }}
+                                className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-hover text-ink-2 hover:text-ink transition truncate"
+                              >
+                                {snip.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
                   <div className="relative">
@@ -1519,7 +1546,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                       />
                     )}
 
-                    <form onSubmit={(e) => handleSendMessage(e)} className="flex items-end gap-1.5 sm:gap-2">
+                    <form onSubmit={(e) => handleSendMessage(e)} className="flex items-end gap-1.5">
                       <input
                         type="file"
                         ref={fileInputRef}
@@ -1540,35 +1567,35 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         title="Прикріпити файл (PDF / Фото / Договір)"
-                        className="p-2 sm:p-2.5 mb-0.5 bg-subtle hover:bg-hover text-ink-2 hover:text-amber-400 border border-line rounded-2xl transition flex items-center justify-center flex-shrink-0"
+                        className="w-9 h-9 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-lg transition flex items-center justify-center flex-shrink-0"
                       >
-                        <Paperclip className="w-4 h-4" />
+                        <Paperclip className="w-4 h-4" strokeWidth={1.75} />
                       </button>
 
                       <button
                         type="button"
                         onClick={() => videoInputRef.current?.click()}
-                        title="Надіслати відео (зустріч кандидата, огляд житла/заводу, візитка)"
-                        className="p-2 sm:p-2.5 mb-0.5 bg-subtle hover:bg-hover text-ink-2 hover:text-rose-400 border border-line rounded-2xl transition flex items-center justify-center flex-shrink-0"
+                        title="Надіслати відео"
+                        className="w-9 h-9 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-lg transition flex items-center justify-center flex-shrink-0"
                       >
-                        <Video className="w-4 h-4" />
+                        <Video className="w-4 h-4" strokeWidth={1.75} />
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setIsVoiceRecording(true)}
                         title="Записати голосове повідомлення"
-                        className="p-2 sm:p-2.5 mb-0.5 bg-subtle hover:bg-hover text-ink-2 hover:text-emerald-400 border border-line rounded-2xl transition flex items-center justify-center flex-shrink-0"
+                        className="w-9 h-9 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-lg transition flex items-center justify-center flex-shrink-0"
                       >
-                        <Mic className="w-4 h-4" />
+                        <Mic className="w-4 h-4" strokeWidth={1.75} />
                       </button>
 
                       <textarea
                         ref={replyTextareaRef}
                         rows={1}
-                        placeholder={isInternalNote 
-                          ? "Напишіть службову замітку для команди (клієнт не побачить)... (Enter — надіслати, Shift+Enter — новий рядок)"
-                          : `Написати у ${activeDialog.channel === 'whatsapp' ? 'WhatsApp' : 'Telegram'}... (введіть / для швидких шаблонів, Enter — надіслати, Shift+Enter — новий рядок)`}
+                        placeholder={isInternalNote
+                          ? 'Службова замітка для команди (клієнт не побачить)...'
+                          : `Написати у ${activeDialog.channel === 'whatsapp' ? 'WhatsApp' : 'Telegram'}... (/ для шаблонів)`}
                         value={replyText}
                         onChange={(e) => {
                           const val = e.target.value;
@@ -1593,23 +1620,23 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                             handleSendMessage();
                           }
                         }}
-                        className={`flex-1 bg-surface border rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none transition resize-none leading-relaxed overflow-y-auto ${
-                          isInternalNote 
-                            ? 'border-amber-500/60 focus:border-amber-400 ring-1 ring-amber-500/20' 
-                            : 'border-line focus:border-blue-500'
+                        className={`flex-1 bg-canvas border rounded-lg px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:outline-none transition resize-none leading-normal overflow-y-auto ${
+                          isInternalNote
+                            ? 'border-amber-500/60 focus:border-amber-500 bg-amber-500/[0.04]'
+                            : 'border-line focus:border-line-strong focus:bg-surface'
                         }`}
-                        style={{ minHeight: '40px', maxHeight: '220px' }}
+                        style={{ minHeight: '36px', maxHeight: '180px' }}
                       />
                       <button
                         type="submit"
                         disabled={isSendingFile}
-                        className={`px-3 sm:px-4 py-2 sm:py-2.5 mb-0.5 text-ink rounded-2xl text-xs font-bold flex items-center gap-1.5 transition shadow-lg flex-shrink-0 ${
-                          isInternalNote 
-                            ? 'bg-amber-600 hover:bg-amber-500 shadow-amber-600/30' 
-                            : 'bg-blue-600 hover:bg-blue-500 shadow-blue-600/30'
+                        className={`h-9 px-3.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition flex-shrink-0 ${
+                          isInternalNote
+                            ? 'bg-amber-600 hover:bg-amber-500 text-white'
+                            : 'bg-brand hover:opacity-90 text-brand-fg'
                         }`}
                       >
-                        <Send className="w-3.5 h-3.5" />
+                        <Send className="w-3.5 h-3.5" strokeWidth={1.8} />
                         <span className="hidden sm:inline">
                           {isSendingFile ? '...' : (isInternalNote ? 'Зберегти' : 'Надіслати')}
                         </span>
@@ -1629,24 +1656,24 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
 
       {/* Right In-Messenger Client & Deal Workspace Panel (Collapsible / Full editing) */}
       {activeDialog && isDealPanelOpen && (
-        <div className="fixed inset-0 md:relative md:inset-auto z-50 md:z-20 w-full md:w-80 lg:w-96 border-l border-line bg-surface md:bg-surface backdrop-blur-2xl flex flex-col justify-between h-full overflow-hidden text-xs flex-shrink-0 shadow-2xl animate-in slide-in-from-right duration-200">
+        <div className="fixed inset-0 md:relative md:inset-auto z-50 md:z-20 w-full md:w-80 lg:w-[340px] border-l border-line bg-surface flex flex-col justify-between h-full overflow-hidden text-xs flex-shrink-0">
           {/* Panel Header */}
-          <div className="p-3.5 border-b border-line flex items-center justify-between bg-surface">
+          <div className="h-12 px-3.5 border-b border-line flex items-center justify-between bg-surface flex-shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => setIsDealPanelOpen(false)}
-                className="md:hidden p-2 bg-subtle text-ink-2 hover:text-ink rounded-xl mr-1 flex items-center justify-center active:scale-95"
+                className="md:hidden crm-btn-ghost w-8 h-8 p-0"
                 title="Повернутися до чату"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
-              <div className="w-7 h-7 rounded-lg bg-blue-600/20 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-500/30 shrink-0">
-                <UserIcon className="w-4 h-4" />
+              <div className="w-7 h-7 rounded-lg bg-subtle text-ink-2 flex items-center justify-center border border-line shrink-0">
+                <UserIcon className="w-3.5 h-3.5" strokeWidth={1.75} />
               </div>
               <div className="truncate">
-                <h4 className="font-extrabold text-ink text-xs truncate">Картка клієнта</h4>
-                <p className="text-[10px] text-ink-muted truncate">{activeDialog.senderName}</p>
+                <h4 className="font-semibold text-ink text-xs truncate leading-tight">Картка клієнта</h4>
+                <p className="text-[10.5px] text-ink-muted truncate leading-tight">{stripLeadingEmoji(activeDialog.senderName)}</p>
               </div>
             </div>
 
@@ -1655,16 +1682,16 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                 <button
                   type="button"
                   onClick={() => setModalDealId(activeDeal.id)}
-                  className="p-1.5 text-ink-muted hover:text-blue-300 hover:bg-subtle rounded-lg transition"
-                  title="Розгорнути повну картку угоди у вікні"
+                  className="crm-btn-ghost w-7 h-7 p-0"
+                  title="Розгорнути повну картку угоди"
                 >
-                  <Maximize2 className="w-4 h-4" />
+                  <Maximize2 className="w-3.5 h-3.5" />
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setIsDealPanelOpen(false)}
-                className="p-1.5 text-ink-muted hover:text-ink hover:bg-subtle rounded-lg transition"
+                className="crm-btn-ghost w-7 h-7 p-0"
                 title="Сховати панель"
               >
                 <X className="w-4 h-4" />
@@ -1675,39 +1702,39 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
           {activeDeal ? (
             <>
               {/* Tabs selector */}
-              <div className="flex border-b border-line bg-surface p-1 text-[11px] font-bold">
+              <div className="flex border-b border-line bg-subtle/60 p-1 gap-0.5 text-[11px] font-medium">
                 <button
                   type="button"
                   onClick={() => setPanelTab('details')}
-                  className={`flex-1 py-1.5 rounded-lg transition text-center ${
-                    panelTab === 'details' ? 'bg-blue-600 text-white shadow-sm' : 'text-ink-muted hover:text-ink'
+                  className={`flex-1 py-1.5 rounded-md transition text-center ${
+                    panelTab === 'details' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
                   }`}
                 >
-                  Інфо & Етап
+                  Інфо
                 </button>
                 <button
                   type="button"
                   onClick={() => setPanelTab('notes')}
-                  className={`flex-1 py-1.5 rounded-lg transition text-center relative ${
-                    panelTab === 'notes' ? 'bg-amber-600 text-white shadow-sm' : 'text-ink-muted hover:text-ink'
+                  className={`flex-1 py-1.5 rounded-md transition text-center ${
+                    panelTab === 'notes' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
                   }`}
                 >
-                  Замітки {activeDeal.notes?.length ? `(${activeDeal.notes.length})` : ''}
+                  Замітки{activeDeal.notes?.length ? ` (${activeDeal.notes.length})` : ''}
                 </button>
                 <button
                   type="button"
                   onClick={() => setPanelTab('tasks')}
-                  className={`flex-1 py-1.5 rounded-lg transition text-center ${
-                    panelTab === 'tasks' ? 'bg-emerald-600 text-white shadow-sm' : 'text-ink-muted hover:text-ink'
+                  className={`flex-1 py-1.5 rounded-md transition text-center ${
+                    panelTab === 'tasks' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
                   }`}
                 >
-                  Завдання {activeDeal.tasks?.length ? `(${activeDeal.tasks.length})` : ''}
+                  Задачі{activeDeal.tasks?.length ? ` (${activeDeal.tasks.length})` : ''}
                 </button>
                 <button
                   type="button"
                   onClick={() => setPanelTab('payment')}
-                  className={`flex-1 py-1.5 rounded-lg transition text-center ${
-                    panelTab === 'payment' ? 'bg-purple-600 text-white shadow-sm' : 'text-ink-muted hover:text-ink'
+                  className={`flex-1 py-1.5 rounded-md transition text-center ${
+                    panelTab === 'payment' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
                   }`}
                 >
                   4х25%
@@ -1720,8 +1747,8 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                   <div className="space-y-3">
                     {/* Stage Switcher */}
                     <div>
-                      <label className="block text-[10px] font-bold text-ink-muted uppercase tracking-wider mb-1.5">
-                        Етап воронки:
+                      <label className="block text-[10px] font-semibold text-ink-muted uppercase tracking-wider mb-1.5">
+                        Етап воронки
                       </label>
                       <div className="grid grid-cols-2 gap-1.5">
                         {(currentPipeline?.stages || []).map(stg => {
@@ -1731,14 +1758,14 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                               key={stg.id}
                               type="button"
                               onClick={() => handleStageChange(stg.id)}
-                              className={`px-2 py-1.5 rounded-xl text-[10px] font-bold transition flex items-center gap-1.5 truncate border ${
+                              className={`px-2 py-1.5 rounded-lg text-[11px] font-medium transition flex items-center gap-1.5 truncate border ${
                                 isCur
-                                  ? 'bg-blue-600 text-white border-blue-400 shadow-md ring-1 ring-blue-400/50'
-                                  : 'bg-surface text-ink-2 border-line hover:border-line hover:bg-subtle'
+                                  ? 'bg-brand text-brand-fg border-transparent shadow-xs'
+                                  : 'bg-canvas text-ink-2 border-line hover:bg-hover hover:text-ink'
                               }`}
                             >
-                              <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: stg.color }} />
-                              <span className="truncate">{stg.name}</span>
+                              <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: stg.color }} />
+                              <span className="truncate">{stripLeadingEmoji(stg.name)}</span>
                             </button>
                           );
                         })}
@@ -1802,21 +1829,21 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                       </div>
 
                       {/* Employer Requisition / Prospect Company Section */}
-                      <div className="p-3 bg-surface border border-purple-500/30 rounded-2xl space-y-2.5 mt-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-extrabold text-purple-700 dark:text-purple-300 flex items-center gap-1.5 uppercase tracking-wider">
-                            <Building2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                            Підприємство & Заявка
+                      <div className="p-3 bg-subtle/40 border border-line rounded-xl space-y-2.5 mt-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold text-ink flex items-center gap-1.5">
+                            <Building2 className="w-3.5 h-3.5 text-ink-muted" strokeWidth={1.75} />
+                            Підприємство та заявка
                           </span>
                           {activeDeal.company ? (
-                            <span className="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-bold flex items-center gap-1">
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 font-medium flex items-center gap-1">
                               <CheckCircle2 className="w-2.5 h-2.5" />
-                              Офіційне в базі
+                              В реєстрі
                             </span>
                           ) : (
-                            <span className="text-[9px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-bold flex items-center gap-1" title="Підприємство вноситься в офіційний реєстр після оплати">
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 font-medium flex items-center gap-1" title="Підприємство вноситься в офіційний реєстр після оплати">
                               <Clock className="w-2.5 h-2.5" />
-                              Попереднє (до оплати)
+                              До оплати
                             </span>
                           )}
                         </div>
@@ -1826,16 +1853,16 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                           type="button"
                           onClick={handleAiParseRequisitionFromChat}
                           disabled={isParsingRequisition}
-                          className="w-full py-1.5 px-3 bg-gradient-to-r from-purple-600/30 to-blue-600/30 hover:from-purple-600/40 hover:to-blue-600/40 border border-purple-500/40 rounded-xl text-[11px] font-bold text-purple-800 dark:text-purple-200 flex items-center justify-center gap-1.5 transition shadow-sm active:scale-95 disabled:opacity-50"
+                          className="crm-btn-secondary w-full h-8 text-xs justify-center disabled:opacity-50"
                           title="Автоматично витягнути з листування вакансії, кількість людей, зарплату та умови"
                         >
-                          <Sparkles className={`w-3.5 h-3.5 text-purple-600 dark:text-purple-400 ${isParsingRequisition ? 'animate-spin' : ''}`} />
-                          <span>{isParsingRequisition ? 'ШІ аналізує листування...' : '✨ ШІ-парсинг заявки з листування'}</span>
+                          <Sparkles className={`w-3.5 h-3.5 text-blue-600 dark:text-blue-400 ${isParsingRequisition ? 'animate-spin' : ''}`} />
+                          <span>{isParsingRequisition ? 'ШІ аналізує листування...' : 'ШІ-парсинг заявки з чату'}</span>
                         </button>
 
                         {companyPromoteSuccess && (
-                          <div className="p-2 bg-emerald-500/20 border border-emerald-500/30 rounded-xl text-emerald-700 dark:text-emerald-300 text-xs font-bold animate-in fade-in">
-                            ✅ {companyPromoteSuccess}
+                          <div className="p-2 bg-emerald-500/10 border border-emerald-500/25 rounded-lg text-emerald-700 dark:text-emerald-300 text-xs font-medium">
+                            {companyPromoteSuccess}
                           </div>
                         )}
 
@@ -1921,25 +1948,25 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
 
                         {/* Action buttons for Company */}
                         {!activeDeal.companyId ? (
-                          <div className="pt-1.5 space-y-1.5">
+                          <div className="pt-1.5 space-y-2">
                             <button
                               type="button"
                               onClick={handlePromoteToOfficialCompany}
                               disabled={isPromotingCompany || !editEmployerName.trim()}
-                              className="w-full py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow-md shadow-purple-900/30 active:scale-95 disabled:opacity-50"
+                              className="crm-btn-secondary w-full h-8 text-xs justify-center disabled:opacity-50"
                               title="Внести дані до офіційного реєстру підприємств після підтвердження оплати"
                             >
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
-                              <span>{isPromotingCompany ? 'Внесення...' : '💎 Внести в офіційні підприємства (Оплачено)'}</span>
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                              <span>{isPromotingCompany ? 'Внесення...' : 'Внести в реєстр підприємств'}</span>
                             </button>
-                            <div className="flex items-center justify-between gap-1 text-[10px] text-ink-muted pt-0.5">
-                              <span>Або пов'язати з існуючим:</span>
+                            <div className="flex items-center justify-between gap-1 text-[10.5px] text-ink-muted pt-0.5">
+                              <span>Або пов'язати:</span>
                               <select
                                 value={editCompanyId}
                                 onChange={(e) => setEditCompanyId(e.target.value)}
-                                className="bg-subtle border border-line rounded-lg px-2 py-1 text-[10px] text-ink focus:outline-none cursor-pointer max-w-[150px] truncate"
+                                className="bg-surface border border-line rounded-lg px-2 py-1 text-[11px] text-ink focus:outline-none cursor-pointer max-w-[165px] truncate"
                               >
-                                <option value="">-- Без компанії --</option>
+                                <option value="">Без компанії</option>
                                 {companies.map(c => (
                                   <option key={c.id} value={c.id}>{c.name}</option>
                                 ))}
@@ -1947,14 +1974,14 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                             </div>
                           </div>
                         ) : (
-                          <div className="pt-1 flex items-center justify-between text-[11px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 p-2 rounded-xl">
-                            <span className="font-semibold truncate">
+                          <div className="pt-1 flex items-center justify-between text-[11px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 p-2 rounded-lg">
+                            <span className="font-medium truncate">
                               Офіційно: <strong className="text-ink">{activeDeal.company?.name}</strong>
                             </span>
                             <button
                               type="button"
                               onClick={() => setEditCompanyId('')}
-                              className="text-[10px] text-ink-muted hover:text-rose-400 underline ml-2 flex-shrink-0"
+                              className="text-[10.5px] text-ink-muted hover:text-rose-500 underline ml-2 flex-shrink-0"
                             >
                               Відкріпити
                             </button>
@@ -1966,10 +1993,10 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         type="button"
                         onClick={handleSaveDealChanges}
                         disabled={isSavingDeal}
-                        className="w-full mt-2 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl flex items-center justify-center gap-1.5 transition shadow-md shadow-blue-600/30 active:scale-95 disabled:opacity-50"
+                        className="crm-btn-primary w-full h-9 mt-2 text-xs justify-center disabled:opacity-50"
                       >
                         <Save className="w-3.5 h-3.5" />
-                        <span>{isSavingDeal ? 'Збереження...' : (saveDealSuccess ? '✅ Збережено успішно!' : 'Зберегти зміни')}</span>
+                        <span>{isSavingDeal ? 'Збереження...' : (saveDealSuccess ? 'Збережено' : 'Зберегти зміни')}</span>
                       </button>
                     </div>
                   </div>
@@ -1978,9 +2005,10 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                 {panelTab === 'notes' && (
                   <div className="space-y-3">
                     {/* Add note input */}
-                    <div className="space-y-2 p-2.5 bg-amber-500/10 border border-amber-500/30 rounded-2xl">
-                      <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 block">
-                        🔒 Нова службова замітка (тільки для команди)
+                    <div className="space-y-2 p-2.5 bg-amber-500/10 border border-amber-500/30 rounded-xl">
+                      <span className="text-[10.5px] font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                        <Lock className="w-3 h-3" />
+                        Службова замітка для команди
                       </span>
                       <textarea
                         rows={2}
@@ -2024,9 +2052,9 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                 {panelTab === 'tasks' && (
                   <div className="space-y-3">
                     {/* Add task input */}
-                    <div className="space-y-2 p-2.5 bg-surface border border-emerald-500/30 rounded-2xl">
-                      <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 block">
-                        📋 Поставити завдання по клієнту
+                    <div className="space-y-2 p-2.5 bg-subtle/40 border border-line rounded-xl">
+                      <span className="text-[10.5px] font-semibold text-ink block">
+                        Поставити завдання по клієнту
                       </span>
                       <input
                         type="text"

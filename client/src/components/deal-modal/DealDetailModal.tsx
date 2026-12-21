@@ -73,6 +73,7 @@ import { ClientDetailModal } from '../contacts/ClientDetailModal';
 import { PauseDealModal } from '../modals/PauseDealModal';
 import { TelephonyPairModal } from '../telephony/TelephonyPairModal';
 import { MergeDuplicatesModal } from '../modals/MergeDuplicatesModal';
+import { stripLeadingEmoji } from '../../utils/cleanText';
 
 const resolveMediaUrl = (url?: string) => {
   if (!url) return '';
@@ -1697,8 +1698,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
         {/* Modal Top Bar */}
         <div className="h-13 px-3 sm:px-5 border-b border-line flex items-center justify-between bg-surface flex-shrink-0 z-20">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <h2 className="font-display text-xs sm:text-[15px] font-bold text-ink tracking-tight truncate max-w-[150px] sm:max-w-md">
-              {deal.title}
+            <h2 className="font-display text-xs sm:text-[15px] font-semibold text-ink tracking-tight truncate max-w-[180px] sm:max-w-md">
+              {stripLeadingEmoji(deal.title)}
             </h2>
             <span className="text-emerald-600 dark:text-emerald-400 font-bold font-mono tabular-nums text-[11px] sm:text-xs px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/25 rounded-lg whitespace-nowrap flex-shrink-0">
               {formatCurrency(deal.budget || 0)}
@@ -2021,7 +2022,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     boxShadow: isCurrent ? `0 0 8px ${stageColor}` : 'none'
                   }}
                 />
-                <span className="whitespace-nowrap">{stage.name}</span>
+                <span className="whitespace-nowrap">{stripLeadingEmoji(stage.name)}</span>
                 {isCurrent && (
                   <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                 )}
@@ -3781,8 +3782,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                             <div className="flex items-center gap-2 text-ink-muted text-[11px] font-mono font-medium">
                               <span className="text-ink-2 font-semibold">{exactDateDisplay}</span>
                               <span className="text-ink-muted">•</span>
-                              <span className="text-amber-700 dark:text-amber-300/90 font-bold bg-black/30 px-2 py-0.5 rounded-md border border-line">
-                                🕒 {exactTimeDisplay}
+                              <span className="text-ink-2 font-medium bg-surface px-2 py-0.5 rounded-md border border-line">
+                                {exactTimeDisplay}
                               </span>
                             </div>
                           </div>
@@ -3798,7 +3799,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                               <div className="flex items-center justify-between gap-3 flex-wrap">
                                 <div className="flex items-center gap-2 text-xs flex-wrap">
                                   {targetPhone && (
-                                    <span className="font-mono font-bold text-ink bg-black/40 px-2 py-0.5 rounded-md border border-line shadow-sm">
+                                    <span className="font-mono font-semibold text-ink bg-surface px-2 py-0.5 rounded-md border border-line">
                                       {targetPhone}
                                     </span>
                                   )}
@@ -3810,8 +3811,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                                   )}
                                 </div>
                                 {durationStr && !isMissed && (
-                                  <span className="px-2 py-0.5 rounded-md bg-subtle text-ink-2 text-[10px] font-mono font-bold whitespace-nowrap border border-line">
-                                    ⏱️ {durationStr}
+                                  <span className="px-2 py-0.5 rounded-md bg-surface text-ink-2 text-[10px] font-mono font-semibold whitespace-nowrap border border-line">
+                                    {durationStr}
                                   </span>
                                 )}
                               </div>

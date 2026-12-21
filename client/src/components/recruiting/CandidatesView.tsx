@@ -459,13 +459,13 @@ export const CandidatesView: React.FC = () => {
                         )}
                       </button>
                     </th>
-                    <th className="py-2.5 px-3">Кандидат</th>
-                    <th className="py-2.5 px-3">Спеціальність</th>
-                    <th className="py-2.5 px-3">Країна</th>
-                    <th className="py-2.5 px-3">Роботодавець</th>
-                    <th className="py-2.5 px-3">Статус</th>
-                    <th className="py-2.5 px-3">Контакти</th>
-                    <th className="py-2.5 px-4 text-right">Дії</th>
+                    <th className="py-2.5 px-2.5">Кандидат</th>
+                    <th className="py-2.5 px-2.5">Спеціальність</th>
+                    <th className="py-2.5 px-2.5">Країна</th>
+                    <th className="py-2.5 px-2.5">Роботодавець</th>
+                    <th className="py-2.5 px-2.5">Статус</th>
+                    <th className="py-2.5 px-2.5">Контакт</th>
+                    <th className="py-2.5 px-3 text-right">Дії</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -493,28 +493,28 @@ export const CandidatesView: React.FC = () => {
                             {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                           </button>
                         </td>
-                        <td className="py-2.5 px-3 font-medium text-ink">
+                        <td className="py-2.5 px-2.5 font-medium text-ink">
                           <div className="flex items-center gap-2">
                             <div className="w-7 h-7 rounded-full bg-subtle border border-line flex items-center justify-center text-xs font-semibold text-ink flex-shrink-0">
                               {cand.name.charAt(0)}
                             </div>
                             <div className="min-w-0">
-                              <div className="truncate max-w-[180px]">{cand.name}</div>
+                              <div className="truncate max-w-[155px]">{cand.name}</div>
                               {cand.experienceYears != null && (
                                 <div className="text-[10.5px] text-ink-muted">Досвід: {cand.experienceYears} р.</div>
                               )}
                             </div>
                           </div>
                         </td>
-                        <td className="py-2.5 px-3 text-ink-2 max-w-[180px] truncate">
+                        <td className="py-2.5 px-2.5 text-ink-2 max-w-[150px] truncate">
                           {cand.profession || cand.position || '—'}
                         </td>
-                        <td className="py-2.5 px-3 text-ink-2">{cand.country || '—'}</td>
-                        <td className="py-2.5 px-3" onClick={(e) => e.stopPropagation()}>
+                        <td className="py-2.5 px-2.5 text-ink-2 whitespace-nowrap">{cand.country || '—'}</td>
+                        <td className="py-2.5 px-2.5" onClick={(e) => e.stopPropagation()}>
                           <select
                             value={cand.companyId || ''}
                             onChange={(e) => handleAssignEmployer(cand.id, e.target.value)}
-                            className="crm-input h-7 w-40 text-xs py-0 px-2"
+                            className="crm-input h-7 w-32 text-xs py-0 px-2"
                           >
                             <option value="">В резерві</option>
                             {companies.map(c => (
@@ -524,14 +524,14 @@ export const CandidatesView: React.FC = () => {
                             ))}
                           </select>
                         </td>
-                        <td className="py-2.5 px-3">
-                          <span className="crm-badge bg-subtle border-line text-ink-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                            {cand.status || 'Активний'}
+                        <td className="py-2.5 px-2.5 whitespace-nowrap">
+                          <span className="crm-badge bg-subtle border-line text-ink-2 whitespace-nowrap">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
+                            <span>{cand.status || 'Активний'}</span>
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-[11.5px] text-ink-2">{cand.phone || '—'}</td>
-                        <td className="py-2.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                        <td className="py-2.5 px-2.5 font-mono text-[11px] text-ink-2 whitespace-nowrap">{cand.phone || '—'}</td>
+                        <td className="py-2.5 px-3 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                           <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
@@ -543,7 +543,7 @@ export const CandidatesView: React.FC = () => {
                               className="crm-btn-secondary h-7 px-2 text-[11px]"
                             >
                               <FileText className="w-3 h-3" />
-                              <span className="hidden xl:inline">Резюме</span>
+                              <span>CV</span>
                             </button>
                             <button
                               type="button"
