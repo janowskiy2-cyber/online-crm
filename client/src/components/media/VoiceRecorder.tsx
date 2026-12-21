@@ -106,14 +106,14 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
   };
 
   return (
-    <div className="flex items-center justify-between gap-3 p-2.5 bg-rose-950/40 border border-rose-500/40 rounded-2xl animate-in fade-in">
-      <div className="flex items-center gap-2 text-rose-400">
+    <div className="flex items-center justify-between gap-3 p-2.5 bg-rose-500/10 border border-rose-500/40 rounded-2xl animate-in fade-in">
+      <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
         <span className="w-3 h-3 rounded-full bg-rose-500 animate-ping" />
-        <Radio className="w-4 h-4 text-rose-400" />
-        <span className="font-mono text-xs font-bold text-white">
+        <Radio className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+        <span className="font-mono text-xs font-bold text-ink">
           {formatTime(recordingTime)}
         </span>
-        <span className="text-[11px] text-rose-300 hidden sm:inline">
+        <span className="text-[11px] text-rose-700 dark:text-rose-300 hidden sm:inline">
           Запис голосового повідомлення...
         </span>
       </div>
@@ -123,7 +123,7 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
           type="button"
           onClick={handleCancelRecording}
           title="Скасувати запис"
-          className="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-xl transition"
+          className="p-2 text-ink-muted hover:text-rose-400 hover:bg-subtle rounded-xl transition"
         >
           <Trash2 className="w-4 h-4" />
         </button>

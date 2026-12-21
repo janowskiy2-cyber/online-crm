@@ -188,30 +188,30 @@ export const QRConnectModal: React.FC<QRConnectModalProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="relative bg-[#0a0f1c]/95 border border-white/[0.12] rounded-3xl w-full max-w-xl shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden backdrop-blur-2xl"
+        className="relative bg-surface border border-line rounded-3xl w-full max-w-xl shadow-popover overflow-hidden backdrop-blur-2xl"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/55 to-transparent pointer-events-none" />
         
         {/* Modal Header */}
-        <div className="h-16 px-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+        <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-subtle">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/30">
               <QrCode className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-white flex items-center gap-2">
+              <h2 className="text-sm font-bold text-ink flex items-center gap-2">
                 <span>Шлюз месенджерів (WhatsApp & Telegram)</span>
-                <span className="text-[10px] bg-emerald-500/20 text-emerald-300 font-extrabold px-2 py-0.5 rounded-full border border-emerald-500/30">
+                <span className="text-[10px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-extrabold px-2 py-0.5 rounded-full border border-emerald-500/30">
                   ONLINE
                 </span>
               </h2>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-ink-muted">
                 Прямий зв'язок з кандидатами та роботодавцями від імені компанії
               </p>
             </div>
@@ -224,20 +224,20 @@ export const QRConnectModal: React.FC<QRConnectModalProps> = ({
             aria-label="Закрити"
             data-testid="close-modal"
             data-modal-close="qr-connect"
-            className="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-xl transition"
+            className="p-2 text-ink-muted hover:text-ink hover:bg-subtle rounded-xl transition"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Channel Tab Bar */}
-        <div className="p-3 border-b border-white/10 bg-black/25 flex gap-2">
+        <div className="p-3 border-b border-line bg-black/25 flex gap-2">
           <button
             onClick={() => setActiveChannel('whatsapp')}
             className={`flex-1 py-2.5 px-4 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition ${
               activeChannel === 'whatsapp'
                 ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
-                : 'bg-white/5 text-slate-300 hover:text-white hover:bg-white/10 border border-white/5'
+                : 'bg-subtle text-ink-2 hover:text-ink hover:bg-subtle border border-line'
             }`}
           >
             <span>WhatsApp (QR Web)</span>
@@ -249,7 +249,7 @@ export const QRConnectModal: React.FC<QRConnectModalProps> = ({
             className={`flex-1 py-2.5 px-4 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition ${
               activeChannel === 'telegram'
                 ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/30'
-                : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
+                : 'bg-subtle text-ink-muted hover:text-ink'
             }`}
           >
             <span>Telegram (Особистий номер)</span>
@@ -258,14 +258,14 @@ export const QRConnectModal: React.FC<QRConnectModalProps> = ({
         </div>
 
         {errorNotice && (
-          <div className="mx-6 mt-4 p-3 bg-rose-500/10 border border-rose-500/20 rounded-2xl text-rose-400 text-xs flex items-center gap-2">
+          <div className="mx-6 mt-4 p-3 bg-rose-500/10 border border-rose-500/20 rounded-2xl text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{errorNotice}</span>
           </div>
         )}
 
         {successNotice && (
-          <div className="mx-6 mt-4 p-3 bg-emerald-500/20 border border-emerald-500/30 rounded-2xl text-emerald-300 text-xs font-semibold text-center animate-in fade-in">
+          <div className="mx-6 mt-4 p-3 bg-emerald-500/20 border border-emerald-500/30 rounded-2xl text-emerald-700 dark:text-emerald-300 text-xs font-semibold text-center animate-in fade-in">
             {successNotice}
           </div>
         )}
@@ -275,17 +275,17 @@ export const QRConnectModal: React.FC<QRConnectModalProps> = ({
           {isCurrentConnected ? (
             /* Connected View */
             <div className="space-y-4 py-3">
-              <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto border border-emerald-500/30 shadow-lg shadow-emerald-500/20">
+              <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto border border-emerald-500/30 shadow-lg shadow-emerald-500/20">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">
+                <h3 className="text-lg font-bold text-ink">
                   {activeChannel === 'whatsapp' ? 'WhatsApp підключено' : 'Telegram підключено'}
                 </h3>
-                <p className="text-xs text-slate-300 mt-1">
-                  Активний акаунт: <span className="text-emerald-400 font-bold">{activeChannel === 'whatsapp' ? (waStatus.phone || 'Корпоративний номер') : (tgStatus.accountName || tgPhone)}</span>
+                <p className="text-xs text-ink-2 mt-1">
+                  Активний акаунт: <span className="text-emerald-600 dark:text-emerald-400 font-bold">{activeChannel === 'whatsapp' ? (waStatus.phone || 'Корпоративний номер') : (tgStatus.accountName || tgPhone)}</span>
                 </p>
-                <p className="text-xs text-slate-400 max-w-sm mx-auto mt-2">
+                <p className="text-xs text-ink-muted max-w-sm mx-auto mt-2">
                   Ви можете писати кандидатам і клієнтам напряму та надсилати файли.
                 </p>
               </div>
@@ -293,7 +293,7 @@ export const QRConnectModal: React.FC<QRConnectModalProps> = ({
               <div className="flex justify-center gap-3 pt-2">
                 <button
                   onClick={() => handleDisconnect(activeChannel)}
-                  className="px-4 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl text-xs font-bold transition"
+                  className="px-4 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 rounded-xl text-xs font-bold transition"
                 >
                   Відключити
                 </button>
@@ -302,28 +302,28 @@ export const QRConnectModal: React.FC<QRConnectModalProps> = ({
           ) : activeChannel === 'whatsapp' ? (
             /* WhatsApp Real Baileys QR View */
             <div className="space-y-4">
-              <div className="inline-block p-3.5 bg-white rounded-3xl shadow-2xl border-4 border-slate-700">
+              <div className="inline-block p-3.5 bg-white rounded-3xl shadow-2xl border-4 border-line">
                 {waQrImage ? (
                   <img src={waQrImage} alt="WhatsApp QR" className="w-52 h-52 object-contain rounded-xl" />
                 ) : (
-                  <div className="w-52 h-52 flex flex-col items-center justify-center text-slate-500 text-xs gap-2">
+                  <div className="w-52 h-52 flex flex-col items-center justify-center text-ink-muted text-xs gap-2">
                     <RefreshCw className="w-6 h-6 animate-spin text-emerald-500" />
                     <span>Генерація Meta QR...</span>
                   </div>
                 )}
               </div>
 
-              <div className="space-y-2 max-w-md mx-auto text-left text-xs text-slate-300 bg-slate-900/90 p-4 rounded-2xl border border-slate-800">
+              <div className="space-y-2 max-w-md mx-auto text-left text-xs text-ink-2 bg-surface p-4 rounded-2xl border border-line">
                 <div className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-emerald-600/30 text-emerald-400 flex items-center justify-center font-bold text-[11px] flex-shrink-0">1</span>
+                  <span className="w-5 h-5 rounded-full bg-emerald-600/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-[11px] flex-shrink-0">1</span>
                   <span>Відкрийте <b>WhatsApp</b> на смартфоні</span>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-emerald-600/30 text-emerald-400 flex items-center justify-center font-bold text-[11px] flex-shrink-0">2</span>
+                  <span className="w-5 h-5 rounded-full bg-emerald-600/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-[11px] flex-shrink-0">2</span>
                   <span>Натисніть <b>Налаштування ➔ Пов'язані пристрої ➔ Прив'язати пристрій</b></span>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-emerald-600/30 text-emerald-400 flex items-center justify-center font-bold text-[11px] flex-shrink-0">3</span>
+                  <span className="w-5 h-5 rounded-full bg-emerald-600/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-[11px] flex-shrink-0">3</span>
                   <span>Наведіть камеру на QR-код вище</span>
                 </div>
               </div>
@@ -332,7 +332,7 @@ export const QRConnectModal: React.FC<QRConnectModalProps> = ({
                 <button
                   onClick={() => fetchWhatsAppQR(true)}
                   disabled={loading}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
+                  className="px-4 py-2 bg-subtle hover:bg-hover text-ink-2 border border-line rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
                   <span>Оновити QR</span>
@@ -342,32 +342,32 @@ export const QRConnectModal: React.FC<QRConnectModalProps> = ({
           ) : (
             /* Telegram Real Human User Phone MTProto Login */
             <div className="space-y-4 text-left max-w-md mx-auto text-xs">
-              <div className="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-400 flex items-center justify-center mx-auto border border-sky-500/20 shadow-lg shadow-sky-500/10">
+              <div className="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center mx-auto border border-sky-500/20 shadow-lg shadow-sky-500/10">
                 <UserCheck className="w-6 h-6" />
               </div>
 
               <div className="text-center">
-                <h3 className="text-base font-bold text-white">Вхід у корпоративний Telegram</h3>
-                <p className="text-xs text-slate-400 mt-1">
+                <h3 className="text-base font-bold text-ink">Вхід у корпоративний Telegram</h3>
+                <p className="text-xs text-ink-muted mt-1">
                   Пряме підключення до офіційного сервера Telegram
                 </p>
               </div>
 
               {tgStep === 'enter_phone' ? (
-                <form onSubmit={handleTgSendCode} className="space-y-3.5 bg-slate-900/90 p-4 rounded-2xl border border-slate-800">
+                <form onSubmit={handleTgSendCode} className="space-y-3.5 bg-surface p-4 rounded-2xl border border-line">
                   <div>
-                    <label className="text-slate-400 font-semibold block mb-1.5">
+                    <label className="text-ink-muted font-semibold block mb-1.5">
                       Номер телефону Telegram
                     </label>
                     <div className="relative">
-                      <Phone className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Phone className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="tel"
                         required
                         placeholder="+380 73 427 71 74"
                         value={tgPhone}
                         onChange={(e) => setTgPhone(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-700 rounded-xl pl-10 pr-4 py-3 text-white text-xs focus:outline-none focus:border-sky-500"
+                        className="w-full bg-canvas border border-line rounded-xl pl-10 pr-4 py-3 text-ink text-xs focus:outline-none focus:border-sky-500"
                       />
                     </div>
                   </div>
@@ -384,13 +384,13 @@ export const QRConnectModal: React.FC<QRConnectModalProps> = ({
 
                 </form>
               ) : (
-                <form onSubmit={handleTgVerifyCode} className="space-y-3.5 bg-slate-900/90 p-4 rounded-2xl border border-slate-800">
+                <form onSubmit={handleTgVerifyCode} className="space-y-3.5 bg-surface p-4 rounded-2xl border border-line">
                   <div>
-                    <label className="text-slate-400 font-semibold block mb-1.5">
+                    <label className="text-ink-muted font-semibold block mb-1.5">
                       5-значний код із додатку Telegram на {tgPhone}
                     </label>
                     <div className="relative">
-                      <Key className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Key className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         required
@@ -398,7 +398,7 @@ export const QRConnectModal: React.FC<QRConnectModalProps> = ({
                         placeholder="12345"
                         value={tgCode}
                         onChange={(e) => setTgCode(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-700 rounded-xl pl-10 pr-4 py-3 text-center text-lg tracking-widest text-white font-mono focus:outline-none focus:border-sky-500"
+                        className="w-full bg-canvas border border-line rounded-xl pl-10 pr-4 py-3 text-center text-lg tracking-widest text-ink font-mono focus:outline-none focus:border-sky-500"
                         autoFocus
                       />
                     </div>
@@ -416,7 +416,7 @@ export const QRConnectModal: React.FC<QRConnectModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setTgStep('enter_phone')}
-                    className="w-full text-center text-[11px] text-slate-400 hover:text-white pt-1"
+                    className="w-full text-center text-[11px] text-ink-muted hover:text-ink pt-1"
                   >
                     ← Змінити номер
                   </button>

@@ -97,7 +97,7 @@ export const AudioMessagePlayer: React.FC<AudioMessagePlayerProps> = ({
     <div className={`rounded-2xl p-3 space-y-2 ${
       isOutgoing 
         ? 'bg-blue-700/80 text-white border border-blue-400/30' 
-        : 'bg-[#182238] text-slate-100 border border-slate-700/80'
+        : 'bg-surface text-ink border border-line'
     }`}>
       <audio
         ref={audioRef}
@@ -143,7 +143,7 @@ export const AudioMessagePlayer: React.FC<AudioMessagePlayerProps> = ({
           type="button"
           onClick={togglePlaybackRate}
           className={`px-1.5 py-0.5 rounded-lg text-[10px] font-black font-mono transition ${
-            isOutgoing ? 'bg-blue-800 text-white' : 'bg-slate-800 text-slate-300 hover:text-white'
+            isOutgoing ? 'bg-blue-800 text-white' : 'bg-subtle text-ink-2 hover:text-ink'
           }`}
         >
           {playbackRate}x
@@ -153,7 +153,7 @@ export const AudioMessagePlayer: React.FC<AudioMessagePlayerProps> = ({
       {/* Timer & AI Speech-to-Text Button */}
       <div className="flex items-center justify-between text-[10px] opacity-90 pt-0.5">
         <div className="flex items-center gap-1.5 font-mono">
-          <Mic className="w-3 h-3 text-emerald-400" />
+          <Mic className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
           <span>{formatTime(currentTime || 0)} / {formatTime(duration)}</span>
         </div>
 
@@ -161,9 +161,9 @@ export const AudioMessagePlayer: React.FC<AudioMessagePlayerProps> = ({
           <button
             type="button"
             onClick={() => setShowTranscription(!showTranscription)}
-            className="flex items-center gap-1 text-[10px] font-bold text-amber-300 hover:underline transition"
+            className="flex items-center gap-1 text-[10px] font-bold text-amber-700 dark:text-amber-300 hover:underline transition"
           >
-            <Sparkles className="w-3 h-3 text-amber-400" />
+            <Sparkles className="w-3 h-3 text-amber-600 dark:text-amber-400" />
             <span>{showTranscription ? 'Сховати текст' : 'Текст голосу'}</span>
           </button>
         ) : (
@@ -171,17 +171,17 @@ export const AudioMessagePlayer: React.FC<AudioMessagePlayerProps> = ({
             type="button"
             onClick={handleTranscribe}
             disabled={isTranscribing}
-            className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/30 font-bold transition text-[10px] active:scale-95 disabled:opacity-50"
+            className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-400/30 font-bold transition text-[10px] active:scale-95 disabled:opacity-50"
             title="Розпізнати мову в текст за допомогою Gemini 2.5/3.x"
           >
             {isTranscribing ? (
               <>
-                <Loader2 className="w-3 h-3 animate-spin text-amber-300" />
+                <Loader2 className="w-3 h-3 animate-spin text-amber-700 dark:text-amber-300" />
                 <span>Розпізнавання...</span>
               </>
             ) : (
               <>
-                <Sparkles className="w-3 h-3 text-amber-400" />
+                <Sparkles className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                 <span>Розпізнати (ШІ)</span>
               </>
             )}
@@ -191,22 +191,22 @@ export const AudioMessagePlayer: React.FC<AudioMessagePlayerProps> = ({
 
       {/* Auto-transcription box */}
       {showTranscription && localTranscription && (
-        <div className="p-2.5 bg-black/40 rounded-xl text-[11px] leading-relaxed italic border border-white/10 text-slate-200 animate-in fade-in select-text cursor-text space-y-1.5">
+        <div className="p-2.5 bg-black/40 rounded-xl text-[11px] leading-relaxed italic border border-line text-ink animate-in fade-in select-text cursor-text space-y-1.5">
           <div className="flex items-center justify-between not-italic">
-            <span className="text-[10px] font-bold text-amber-400/90 uppercase tracking-wider flex items-center gap-1">
+            <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400/90 uppercase tracking-wider flex items-center gap-1">
               <Sparkles className="w-3 h-3" />
               <span>ШІ-розпізнавання:</span>
             </span>
             <button
               type="button"
               onClick={handleCopyText}
-              className="p-1 text-[10px] font-semibold text-slate-400 hover:text-white flex items-center gap-1 transition"
+              className="p-1 text-[10px] font-semibold text-ink-muted hover:text-ink flex items-center gap-1 transition"
               title="Скопіювати текст"
             >
               {isCopied ? (
                 <>
-                  <Check className="w-3 h-3 text-emerald-400" />
-                  <span className="text-emerald-400">Скопійовано!</span>
+                  <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-emerald-600 dark:text-emerald-400">Скопійовано!</span>
                 </>
               ) : (
                 <>
@@ -216,7 +216,7 @@ export const AudioMessagePlayer: React.FC<AudioMessagePlayerProps> = ({
               )}
             </button>
           </div>
-          <p className="font-normal text-slate-100">"{localTranscription}"</p>
+          <p className="font-normal text-ink">"{localTranscription}"</p>
         </div>
       )}
     </div>

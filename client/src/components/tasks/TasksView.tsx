@@ -1,35 +1,28 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  CheckSquare, 
-  Clock, 
-  AlertCircle, 
-  CheckCircle2, 
-  Calendar, 
-  User as UserIcon,
+import {
+  CheckSquare,
+  Clock,
+  CheckCircle2,
+  Calendar,
   ExternalLink,
   Plus,
   X,
   Search,
-  Sparkles,
   Phone,
   Handshake,
   CreditCard,
   FileText,
   Trash2,
-  ChevronRight,
-  Flame,
-  ArrowRight,
   Building2,
   PhoneCall,
-  MessageSquare,
-  AlertTriangle,
-  UserCheck
+  AlertTriangle
 } from 'lucide-react';
 import { api, socket } from '../../services/api';
 import { soundService } from '../../services/sound.service';
 import { useAuth } from '../../context/AuthContext';
 import { Task } from '../../types';
 import { CallModal } from '../telephony/CallModal';
+import { showToast } from '../common/ToastProvider';
 
 export interface ExtendedTask extends Task {
   deal?: {
@@ -62,20 +55,17 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
   const { currentUser, users } = useAuth();
   const [tasks, setTasks] = useState<ExtendedTask[]>([]);
   const [dealsWithoutTasks, setDealsWithoutTasks] = useState<DealWithoutTask[]>([]);
-  const [loading, setLoading] = useState(false);
-  
-  // Filter state
-  const [filterPeriod, setFilterPeriod] = useState<'all' | 'today' | 'tomorrow' | 'week' | 'overdue' | 'completed'>('all');
+  const [filterPeriod, setFilterPeriod] = useState<'all' | 'today' | 'tomorrow' | 'overdue' | 'completed'>('all');
   const [roleFilter, setRoleFilter] = useState<'my' | 'all' | 'without_task'>('my');
   const [search, setSearch] = useState('');
-  
-  // Quick inline add state
+
+  // Quick inline add
   const [quickText, setQuickText] = useState('');
   const [quickType, setQuickType] = useState('call');
-  const [quickDuePreset, setQuickDuePreset] = useState<'today' | 'tomorrow' | 'three_days' | 'no_date'>('today');
+  const [quickDuePreset, setQuickDuePreset] = useState<'today' | 'tomorrow' | 'three_days'>('today');
   const [isQuickSubmitting, setIsQuickSubmitting] = useState(false);
 
-  // Full modal creation state
+  // Detailed modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalText, setModalText] = useState('');
   const [modalDue, setModalDue] = useState('');
@@ -84,7 +74,6 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
   const [modalDealId, setModalDealId] = useState<string>('');
   const [isModalSubmitting, setIsModalSubmitting] = useState(false);
 
-  // Call modal trigger
   const [activeCallModal, setActiveCallModal] = useState<{
     dealId?: string;
     contactName: string;
@@ -93,18 +82,11 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
   } | null>(null);
 
   const fetchTasks = async () => {
-    setLoading(true);
     try {
-      const res = await api.get('/tasks', { 
-        params: { 
-          search: search.trim() || undefined
-        } 
-      });
+      const res = await api.get('/tasks', { params: { search: search.trim() || undefined } });
       setTasks(res.data || []);
     } catch (e) {
       console.error('Failed to load tasks:', e);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -121,7 +103,7 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
     const timer = setTimeout(() => {
       fetchTasks();
       fetchDealsWithoutTasks();
-    }, 200);
+    }, 180);
 
     const handleTaskEvent = () => {
       fetchTasks();
@@ -131,7 +113,6 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
     socket.on('task_created', handleTaskEvent);
     socket.on('task_updated', handleTaskEvent);
     socket.on('task_deleted', handleTaskEvent);
-
     return () => {
       clearTimeout(timer);
       socket.off('task_created', handleTaskEvent);
@@ -140,61 +121,45 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
     };
   }, [search]);
 
-  // Compute due date from preset
-  const getDueDateFromPreset = (preset: 'today' | 'tomorrow' | 'three_days' | 'no_date'): string => {
+  const getDueDateFromPreset = (preset: 'today' | 'tomorrow' | 'three_days'): string => {
     const now = new Date();
-    if (preset === 'today') {
-      const d = new Date(now);
-      d.setHours(18, 0, 0, 0);
-      if (d.getTime() < now.getTime()) {
-        d.setHours(now.getHours() + 2, 0, 0, 0);
-      }
-      return d.toISOString();
-    }
-    if (preset === 'tomorrow') {
-      const d = new Date(now);
-      d.setDate(d.getDate() + 1);
-      d.setHours(12, 0, 0, 0);
-      return d.toISOString();
-    }
-    if (preset === 'three_days') {
-      const d = new Date(now);
-      d.setDate(d.getDate() + 3);
-      d.setHours(18, 0, 0, 0);
-      return d.toISOString();
-    }
-    // no_date (default 30 days ahead)
     const d = new Date(now);
-    d.setDate(d.getDate() + 30);
+    if (preset === 'today') {
+      d.setHours(18, 0, 0, 0);
+      if (d.getTime() < now.getTime()) d.setHours(now.getHours() + 2, 0, 0, 0);
+    } else if (preset === 'tomorrow') {
+      d.setDate(d.getDate() + 1);
+      d.setHours(11, 0, 0, 0);
+    } else {
+      d.setDate(d.getDate() + 3);
+      d.setHours(15, 0, 0, 0);
+    }
     return d.toISOString();
   };
 
-  // Quick inline creation
   const handleQuickCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!quickText.trim() || isQuickSubmitting) return;
-
     setIsQuickSubmitting(true);
     try {
-      const dueDate = getDueDateFromPreset(quickDuePreset);
       await api.post('/tasks', {
         text: quickText.trim(),
-        dueDate,
+        dueDate: getDueDateFromPreset(quickDuePreset),
         type: quickType,
         responsibleId: currentUser?.id
       });
       soundService.playSuccess();
       setQuickText('');
+      showToast('Завдання створено');
       fetchTasks();
       fetchDealsWithoutTasks();
-    } catch (err: any) {
-      alert(err?.response?.data?.error || 'Не вдалося створити завдання');
+    } catch {
+      showToast('Не вдалося створити завдання', 'error');
     } finally {
       setIsQuickSubmitting(false);
     }
   };
 
-  // Open modal to assign task to specific deal without task
   const handleOpenCreateForDeal = (deal: DealWithoutTask) => {
     setModalDealId(deal.id);
     setModalText(`Передзвонити клієнту щодо угоди: ${deal.title}`);
@@ -204,11 +169,9 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
     setIsModalOpen(true);
   };
 
-  // Full modal creation
   const handleModalCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!modalText.trim() || isModalSubmitting) return;
-
     setIsModalSubmitting(true);
     try {
       await api.post('/tasks', {
@@ -223,103 +186,80 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
       setModalDue('');
       setModalDealId('');
       setIsModalOpen(false);
+      showToast('Завдання додано');
       fetchTasks();
       fetchDealsWithoutTasks();
-    } catch (err: any) {
-      alert(err?.response?.data?.error || 'Не вдалося створити завдання');
+    } catch {
+      showToast('Не вдалося створити завдання', 'error');
     } finally {
       setIsModalSubmitting(false);
     }
   };
 
-  // 1-Click Toggle completion
   const handleToggleTask = async (taskId: string, currentStatus: boolean) => {
     try {
-      if (!currentStatus) {
-        soundService.playSuccess();
-      }
-      // Optimistic update
-      setTasks(prev => prev.map(t => t.id === taskId ? { ...t, isCompleted: !currentStatus } : t));
+      if (!currentStatus) soundService.playSuccess();
+      setTasks(prev => prev.map(t => (t.id === taskId ? { ...t, isCompleted: !currentStatus } : t)));
       await api.put(`/tasks/${taskId}`, { isCompleted: !currentStatus });
-    } catch (e) {
-      console.error('Failed to toggle task:', e);
+      showToast(!currentStatus ? 'Завдання виконано' : 'Завдання повернено в роботу');
+    } catch {
       fetchTasks();
     }
   };
 
-  // Postpone by +1 day
   const handlePostponeTask = async (taskId: string, currentDueDate: string, e: React.MouseEvent) => {
     e.stopPropagation();
     try {
-      const nextDay = new Date(new Date(currentDueDate).getTime() + 86400000).toISOString();
-      setTasks(prev => prev.map(t => t.id === taskId ? { ...t, dueDate: nextDay } : t));
+      const nextDay = new Date(Math.max(Date.now(), new Date(currentDueDate).getTime()) + 86400000).toISOString();
+      setTasks(prev => prev.map(t => (t.id === taskId ? { ...t, dueDate: nextDay } : t)));
       await api.put(`/tasks/${taskId}`, { dueDate: nextDay });
-    } catch (e) {
-      console.error('Failed to postpone task:', e);
+      showToast('Перенесено на +1 день');
+    } catch {
       fetchTasks();
     }
   };
 
-  // Delete task
   const handleDeleteTask = async (taskId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!window.confirm('Ви дійсно хочете видалити це завдання?')) return;
+    if (!window.confirm('Видалити це завдання?')) return;
     try {
       setTasks(prev => prev.filter(t => t.id !== taskId));
       await api.delete(`/tasks/${taskId}`);
-    } catch (e) {
-      console.error('Failed to delete task:', e);
+      showToast('Завдання видалено');
+    } catch {
       fetchTasks();
     }
   };
 
-  // Date classification helpers
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
   const endOfTomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 23, 59, 59, 999);
-  const endOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7, 23, 59, 59, 999);
 
-  // Filter tasks based on role and period, then SORT BY TIME ASCENDING
+  const scopedTasks = useMemo(() => {
+    if (roleFilter === 'my' && currentUser?.id) return tasks.filter(t => t.responsibleId === currentUser.id);
+    return tasks;
+  }, [tasks, roleFilter, currentUser?.id]);
+
   const filteredTasks = useMemo(() => {
-    return tasks
+    return scopedTasks
       .filter(task => {
-        // 1. Role filter: 'my' shows only current user's tasks
-        if (roleFilter === 'my' && currentUser?.id && task.responsibleId !== currentUser.id) {
-          return false;
-        }
-
         const dueDate = new Date(task.dueDate);
         const isOverdue = !task.isCompleted && dueDate < now;
         const isToday = !task.isCompleted && dueDate >= startOfToday && dueDate <= endOfToday;
         const isTomorrow = !task.isCompleted && dueDate > endOfToday && dueDate <= endOfTomorrow;
-        const isThisWeek = !task.isCompleted && dueDate > endOfTomorrow && dueDate <= endOfWeek;
 
-        // 2. Period filter
         if (filterPeriod === 'completed') return task.isCompleted;
         if (filterPeriod === 'overdue') return isOverdue;
         if (filterPeriod === 'today') return isToday;
         if (filterPeriod === 'tomorrow') return isTomorrow;
-        if (filterPeriod === 'week') return isThisWeek;
-        if (filterPeriod === 'all') return !task.isCompleted;
-
-        return true;
+        return !task.isCompleted;
       })
       .sort((a, b) => {
-        // Completed at bottom
         if (a.isCompleted !== b.isCompleted) return a.isCompleted ? 1 : -1;
-        // Strict chronological sort by dueDate
         return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime();
       });
-  }, [tasks, roleFilter, filterPeriod, currentUser?.id]);
-
-  // Group counters (scoped to selected role: my vs all)
-  const scopedTasks = useMemo(() => {
-    if (roleFilter === 'my' && currentUser?.id) {
-      return tasks.filter(t => t.responsibleId === currentUser.id);
-    }
-    return tasks;
-  }, [tasks, roleFilter, currentUser?.id]);
+  }, [scopedTasks, filterPeriod]);
 
   const totalActive = scopedTasks.filter(t => !t.isCompleted).length;
   const countOverdue = scopedTasks.filter(t => !t.isCompleted && new Date(t.dueDate) < now).length;
@@ -327,454 +267,272 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
   const countTomorrow = scopedTasks.filter(t => !t.isCompleted && new Date(t.dueDate) > endOfToday && new Date(t.dueDate) <= endOfTomorrow).length;
   const countCompleted = scopedTasks.filter(t => t.isCompleted).length;
 
-  const countWithoutTasks = useMemo(() => {
-    if (roleFilter === 'my' && currentUser?.id) {
-      return dealsWithoutTasks.filter(d => d.responsible?.id === currentUser.id).length;
-    }
-    return dealsWithoutTasks.length;
-  }, [dealsWithoutTasks, roleFilter, currentUser?.id]);
-
   const scopedDealsWithoutTasks = useMemo(() => {
-    if (roleFilter === 'my' && currentUser?.id) {
-      return dealsWithoutTasks.filter(d => d.responsible?.id === currentUser.id);
-    }
+    if (roleFilter === 'my' && currentUser?.id) return dealsWithoutTasks.filter(d => d.responsible?.id === currentUser.id);
     return dealsWithoutTasks;
   }, [dealsWithoutTasks, roleFilter, currentUser?.id]);
 
   const getTypeIcon = (type?: string) => {
     switch (type) {
-      case 'call': return <Phone className="w-3.5 h-3.5 text-emerald-400" />;
-      case 'meeting': return <Handshake className="w-3.5 h-3.5 text-purple-400" />;
-      case 'invoice': return <CreditCard className="w-3.5 h-3.5 text-amber-400" />;
-      case 'presentation': return <FileText className="w-3.5 h-3.5 text-blue-400" />;
-      default: return <Clock className="w-3.5 h-3.5 text-slate-400" />;
-    }
-  };
-
-  const getTypeLabel = (type?: string) => {
-    switch (type) {
-      case 'call': return 'Дзвінок';
-      case 'meeting': return 'Зустріч';
-      case 'invoice': return 'Оплата / Рахунок';
-      case 'presentation': return 'КП / Документи';
-      default: return 'Нагадування';
+      case 'call': return <Phone className="w-3.5 h-3.5 text-ink-muted" strokeWidth={1.7} />;
+      case 'meeting': return <Handshake className="w-3.5 h-3.5 text-ink-muted" strokeWidth={1.7} />;
+      case 'invoice': return <CreditCard className="w-3.5 h-3.5 text-ink-muted" strokeWidth={1.7} />;
+      case 'presentation': return <FileText className="w-3.5 h-3.5 text-ink-muted" strokeWidth={1.7} />;
+      default: return <Clock className="w-3.5 h-3.5 text-ink-muted" strokeWidth={1.7} />;
     }
   };
 
   const formatTaskTime = (dateStr: string) => {
     const d = new Date(dateStr);
     const timeStr = d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
-    const isT = d >= startOfToday && d <= endOfToday;
-    const isTom = d > endOfToday && d <= endOfTomorrow;
-    if (isT) return `Сьогодні, ${timeStr}`;
-    if (isTom) return `Завтра, ${timeStr}`;
+    if (d >= startOfToday && d <= endOfToday) return `Сьогодні, ${timeStr}`;
+    if (d > endOfToday && d <= endOfTomorrow) return `Завтра, ${timeStr}`;
     return `${d.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit' })}, ${timeStr}`;
   };
 
   return (
-    <div className="flex-1 p-3 sm:p-5 md:p-6 overflow-y-auto bitrix-wallpaper font-sans">
-      <div className="max-w-7xl mx-auto space-y-4">
-        
-        {/* Header (Obsidian Specular Surface) */}
-        <div className="crm-surface-glass rounded-2xl p-5 sm:p-6 space-y-4 specular-rim">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center gap-1.5">
-                  <CheckSquare className="w-3 h-3" /> РОБОЧІ ЗАВДАННЯ
-                </span>
-                <span className="text-xs text-slate-400 font-mono">Контроль домовленостей з клієнтами та лідами</span>
-              </div>
-              <h1 className="font-display text-xl lg:text-2xl font-bold text-white tracking-tight flex items-center gap-3 flex-wrap">
-                <span>{roleFilter === 'my' ? 'Мої завдання по клієнтах' : 'Всі завдання компанії'}</span>
-                <span className="font-mono tabular-nums text-xs px-2.5 py-0.5 rounded-lg bg-white/[0.08] text-slate-200 font-semibold border border-white/[0.08]">
-                  {totalActive} в роботі
-                </span>
-                {countOverdue > 0 && (
-                  <span className="text-xs px-2.5 py-1 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold flex items-center gap-1 animate-pulse">
-                    <Flame className="w-3.5 h-3.5" />
-                    {countOverdue} прострочено
-                  </span>
-                )}
-              </h1>
-            </div>
+    <div className="flex-1 flex flex-col min-h-0 bg-canvas overflow-hidden font-sans">
+      {/* Slim 48px Linear Header */}
+      <header className="h-12 px-4 bg-surface border-b border-line flex items-center justify-between gap-3 flex-shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <h1 className="font-display text-sm font-semibold text-ink tracking-tight">Завдання</h1>
 
-            <div className="flex items-center gap-2.5 flex-wrap">
-              {/* Search Bar */}
-              <div className="relative min-w-[200px] sm:min-w-[260px]">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder="Пошук клієнта або завдання..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full bg-slate-900/90 border border-white/10 rounded-xl pl-8 pr-7 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500/50 transition"
-                />
-                {search && (
-                  <button 
-                    onClick={() => setSearch('')} 
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              {/* New Detailed Task Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  setModalDealId('');
-                  setIsModalOpen(true);
-                }}
-                className="crm-btn-primary h-9 px-4"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Створити завдання</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Role Filter Tabs (Мої клієнти vs Всі vs Без задач) */}
-          <div className="flex items-center justify-between gap-3 pt-3 border-t border-white/10 flex-wrap">
-            <div className="flex items-center gap-1 bg-slate-900/80 border border-white/10 p-1 rounded-2xl text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => setRoleFilter('my')}
-                className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${
-                  roleFilter === 'my' 
-                    ? 'bg-blue-600 text-white shadow-sm font-bold' 
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <UserCheck className="w-3.5 h-3.5" />
-                <span>Мої завдання ({currentUser?.name?.split(' ')[0] || 'Я'})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setRoleFilter('all')}
-                className={`px-3 py-1.5 rounded-xl transition ${
-                  roleFilter === 'all' 
-                    ? 'bg-blue-600 text-white shadow-sm font-bold' 
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Всі співробітники
-              </button>
-              <button
-                type="button"
-                onClick={() => setRoleFilter('without_task')}
-                className={`px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 ${
-                  roleFilter === 'without_task'
-                    ? 'bg-rose-600 text-white shadow-sm font-bold'
-                    : countWithoutTasks > 0
-                    ? 'text-rose-400 hover:text-rose-300 bg-rose-500/10'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <AlertTriangle className="w-3.5 h-3.5" />
-                <span>Угоди без задач ({countWithoutTasks})</span>
-              </button>
-            </div>
-
-            {/* Time / Status Filter Pills */}
-            {roleFilter !== 'without_task' && (
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <button
-                  type="button"
-                  onClick={() => setFilterPeriod('all')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
-                    filterPeriod === 'all'
-                      ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
-                      : 'bg-slate-900/60 text-slate-300 border-white/5 hover:border-white/20'
-                  }`}
-                >
-                  Всі активні ({totalActive})
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setFilterPeriod('today')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
-                    filterPeriod === 'today'
-                      ? 'bg-amber-600 text-white border-amber-500 shadow-sm font-bold'
-                      : 'bg-slate-900/60 text-amber-300/90 border-amber-500/20 hover:border-amber-500/40'
-                  }`}
-                >
-                  ☀️ Сьогодні ({countToday})
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setFilterPeriod('tomorrow')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
-                    filterPeriod === 'tomorrow'
-                      ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm font-bold'
-                      : 'bg-slate-900/60 text-indigo-300/90 border-indigo-500/20 hover:border-indigo-500/40'
-                  }`}
-                >
-                  📅 Завтра ({countTomorrow})
-                </button>
-
-                {countOverdue > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setFilterPeriod('overdue')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
-                      filterPeriod === 'overdue'
-                        ? 'bg-rose-600 text-white border-rose-500 shadow-sm font-bold'
-                        : 'bg-rose-950/40 text-rose-300 border-rose-500/30 hover:border-rose-500/50'
-                    }`}
-                  >
-                    🔥 Прострочені ({countOverdue})
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => setFilterPeriod('completed')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
-                    filterPeriod === 'completed'
-                      ? 'bg-emerald-600 text-white border-emerald-500 shadow-sm font-bold'
-                      : 'bg-slate-900/60 text-emerald-400 border-emerald-500/20 hover:border-emerald-500/40'
-                  }`}
-                >
-                  ✅ Виконані ({countCompleted})
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* System Alert: Leads without tasks banner */}
-        {countWithoutTasks > 0 && roleFilter !== 'without_task' && (
-          <div className="p-4 bg-gradient-to-r from-rose-950/70 via-rose-900/40 to-slate-900/80 border border-rose-500/40 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg shadow-rose-950/30 animate-in fade-in">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-300 flex-shrink-0 animate-pulse">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                  <span>Увага: {countWithoutTasks} {countWithoutTasks === 1 ? 'угода' : 'угод'} без запланованого завдання!</span>
-                </h4>
-                <p className="text-xs text-rose-200/80">
-                  За правилами CRM кожен клієнт повинен мати наступний запланований контакт, інакше лід втрачається.
-                </p>
-              </div>
-            </div>
+          <div className="flex items-center p-0.5 bg-subtle border border-line rounded-lg h-8 text-xs">
+            <button
+              type="button"
+              onClick={() => setRoleFilter('my')}
+              className={`h-full px-2.5 rounded-md font-medium transition ${
+                roleFilter === 'my' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
+              }`}
+            >
+              Мої
+            </button>
+            <button
+              type="button"
+              onClick={() => setRoleFilter('all')}
+              className={`h-full px-2.5 rounded-md font-medium transition ${
+                roleFilter === 'all' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
+              }`}
+            >
+              Всі
+            </button>
             <button
               type="button"
               onClick={() => setRoleFilter('without_task')}
-              className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0 shadow-md shadow-rose-600/30 active:scale-95"
+              className={`h-full px-2.5 rounded-md font-medium transition flex items-center gap-1.5 ${
+                roleFilter === 'without_task' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
+              }`}
             >
-              <span>Поставити завдання ({countWithoutTasks})</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <span>Без задач</span>
+              {scopedDealsWithoutTasks.length > 0 && (
+                <span className="font-mono text-[10.5px] text-amber-600 dark:text-amber-400">
+                  {scopedDealsWithoutTasks.length}
+                </span>
+              )}
             </button>
           </div>
-        )}
+        </div>
 
-        {/* Fast Inline 1-Click Task Creator Bar */}
-        {roleFilter !== 'without_task' && (
-          <form 
-            onSubmit={handleQuickCreate}
-            className="bitrix-glass rounded-2xl p-3 sm:p-4 border border-blue-500/30 bg-slate-900/80 backdrop-blur-xl shadow-xl flex flex-col md:flex-row items-stretch md:items-center gap-3"
-          >
-            <div className="flex-1 flex items-center gap-2">
-              <span className="w-8 h-8 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
-                <Plus className="w-4 h-4" />
-              </span>
-              <input
-                type="text"
-                placeholder="Швидке завдання (наприклад: Зателефонувати Олександру узгодити договір)..."
-                value={quickText}
-                onChange={(e) => setQuickText(e.target.value)}
-                className="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none font-medium"
-              />
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap shrink-0">
-              {/* Task Type selector */}
-              <select
-                value={quickType}
-                onChange={(e) => setQuickType(e.target.value)}
-                className="bg-slate-800 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none font-medium cursor-pointer"
-              >
-                <option value="call">📞 Дзвінок</option>
-                <option value="meeting">🤝 Зустріч</option>
-                <option value="invoice">💳 Рахунок / Оплата</option>
-                <option value="presentation">📄 КП / Договір</option>
-                <option value="follow_up">⏰ Нагадування</option>
-              </select>
-
-              {/* Deadline preset */}
-              <div className="flex items-center bg-slate-800 border border-white/10 rounded-xl p-0.5 text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setQuickDuePreset('today')}
-                  className={`px-2.5 py-1 rounded-lg transition ${quickDuePreset === 'today' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}
-                >
-                  Сьогодні
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setQuickDuePreset('tomorrow')}
-                  className={`px-2.5 py-1 rounded-lg transition ${quickDuePreset === 'tomorrow' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}
-                >
-                  Завтра
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setQuickDuePreset('three_days')}
-                  className={`px-2.5 py-1 rounded-lg transition ${quickDuePreset === 'three_days' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}
-                >
-                  +3 дні
-                </button>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isQuickSubmitting || !quickText.trim()}
-                className="flex-1 sm:flex-initial justify-center px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition shadow-md shadow-blue-600/30 flex items-center gap-1.5 shrink-0 active:scale-95"
-              >
-                <span>{isQuickSubmitting ? 'Збереження...' : '+ Додати'}</span>
+        <div className="flex items-center gap-1.5 flex-shrink-0">
+          <div className="hidden md:flex items-center relative">
+            <Search className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 pointer-events-none" strokeWidth={1.7} />
+            <input
+              type="text"
+              placeholder="Пошук завдання або клієнта..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-8 w-52 pl-8 pr-6 rounded-lg bg-subtle/70 border border-line focus:border-line-strong focus:bg-surface text-xs text-ink placeholder:text-ink-muted focus:outline-none transition"
+            />
+            {search && (
+              <button type="button" onClick={() => setSearch('')} className="absolute right-1.5 text-ink-muted hover:text-ink">
+                <X className="w-3 h-3" />
               </button>
-            </div>
-          </form>
-        )}
-
-        {/* View Mode: Leads Without Tasks */}
-        {roleFilter === 'without_task' ? (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between px-1">
-              <h3 className="text-sm font-bold text-rose-300 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-400" />
-                <span>Угоди, які потребують призначення завдання ({scopedDealsWithoutTasks.length})</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setRoleFilter('my')}
-                className="text-xs text-slate-400 hover:text-white transition underline"
-              >
-                Повернутися до моїх завдань
-              </button>
-            </div>
-
-            {scopedDealsWithoutTasks.length === 0 ? (
-              <div className="text-center py-16 bg-[#111827]/50 border border-emerald-500/20 rounded-3xl space-y-3">
-                <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
-                <h3 className="text-base font-bold text-slate-200">Чудова робота! Всі угоди мають заплановані завдання</h3>
-                <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                  Жоден клієнт не залишений без контролю. Продовжуйте своєчасно виконувати дедлайни.
-                </p>
-              </div>
-            ) : (
-              scopedDealsWithoutTasks.map((deal) => {
-                const clientName = deal.contact?.name || deal.company?.name || 'Клієнт';
-                const clientPhone = deal.contact?.phone || deal.company?.phone || '';
-
-                return (
-                  <div
-                    key={deal.id}
-                    className="bitrix-glass p-4 sm:p-5 rounded-2xl border border-rose-500/30 hover:border-rose-500/60 transition shadow-lg bg-rose-950/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                  >
-                    <div className="flex items-start gap-3 min-w-0 flex-1">
-                      <div className="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center font-black shrink-0">
-                        <AlertTriangle className="w-5 h-5" />
-                      </div>
-
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2 py-0.5 rounded-lg bg-rose-500/20 text-rose-300 text-[11px] font-bold border border-rose-500/30">
-                            Без наступної задачі
-                          </span>
-                          {deal.stage && (
-                            <span 
-                              className="px-2 py-0.5 rounded-lg text-[10px] font-bold text-white border"
-                              style={{ backgroundColor: `${deal.stage.color}30`, borderColor: `${deal.stage.color}60` }}
-                            >
-                              Етап: {deal.stage.name}
-                            </span>
-                          )}
-                          {deal.budget > 0 && (
-                            <span className="text-xs font-mono font-bold text-emerald-400">
-                              {deal.budget.toLocaleString()} грн
-                            </span>
-                          )}
-                        </div>
-
-                        <h4 
-                          onClick={() => onOpenDeal(deal.id)}
-                          className="text-sm font-bold text-white hover:text-blue-300 cursor-pointer transition truncate"
-                        >
-                          {deal.title}
-                        </h4>
-
-                        <div className="flex items-center gap-3 text-xs text-slate-400 flex-wrap">
-                          <span className="text-slate-200 font-semibold">{clientName}</span>
-                          {clientPhone && (
-                            <span className="font-mono text-slate-300">{clientPhone}</span>
-                          )}
-                          <span className="text-slate-500 text-[11px]">
-                            Відповідальний: {deal.responsible?.name || 'Менеджер'}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-white/5">
-                      {clientPhone && (
-                        <button
-                          type="button"
-                          onClick={() => setActiveCallModal({
-                            dealId: deal.id,
-                            contactName: clientName,
-                            phoneNumber: clientPhone,
-                            companyName: deal.company?.name
-                          })}
-                          className="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold transition flex items-center gap-1.5"
-                          title="Зателефонувати клієнту"
-                        >
-                          <PhoneCall className="w-3.5 h-3.5" />
-                          <span>Подзвонити</span>
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => handleOpenCreateForDeal(deal)}
-                        className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-blue-600/30 flex items-center gap-1.5 active:scale-95"
-                      >
-                        <Plus className="w-4 h-4" />
-                        <span>Поставити задачу</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => onOpenDeal(deal.id)}
-                        className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-white/10 transition"
-                        title="Відкрити картку угоди"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })
             )}
           </div>
-        ) : (
-          /* Tasks List (Sorted chronologically by time) */
-          filteredTasks.length === 0 ? (
-            <div className="text-center py-16 bg-[#111827]/50 border border-white/5 rounded-3xl space-y-3">
-              <CheckSquare className="w-12 h-12 text-slate-600 mx-auto" />
-              <h3 className="text-base font-bold text-slate-300">Немає завдань у цій категорії</h3>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                Всі заплановані завдання виконані. Додайте завдання у верхньому полі для контролю клієнтів.
-              </p>
+
+          <button
+            type="button"
+            onClick={() => {
+              setModalDealId('');
+              setIsModalOpen(true);
+            }}
+            className="crm-btn-primary h-8"
+          >
+            <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
+            <span className="hidden sm:inline">Створити завдання</span>
+          </button>
+        </div>
+      </header>
+
+      <div className="flex-1 overflow-y-auto p-3 sm:p-4">
+        <div className="max-w-6xl mx-auto space-y-3">
+          {/* Quick Inline Add Bar + Period Tabs */}
+          {roleFilter !== 'without_task' && (
+            <>
+              <form
+                onSubmit={handleQuickCreate}
+                className="bg-surface border border-line rounded-xl px-3 py-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shadow-xs"
+              >
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <Plus className="w-4 h-4 text-ink-muted flex-shrink-0" strokeWidth={1.8} />
+                  <input
+                    type="text"
+                    placeholder="Швидке завдання (наприклад: Зателефонувати клієнту щодо договору)..."
+                    value={quickText}
+                    onChange={(e) => setQuickText(e.target.value)}
+                    className="w-full bg-transparent text-xs text-ink placeholder:text-ink-muted focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-wrap flex-shrink-0">
+                  <select
+                    value={quickType}
+                    onChange={(e) => setQuickType(e.target.value)}
+                    className="crm-input h-7 w-auto text-xs py-0 px-2"
+                  >
+                    <option value="call">Дзвінок</option>
+                    <option value="meeting">Зустріч</option>
+                    <option value="invoice">Рахунок</option>
+                    <option value="presentation">КП / Договір</option>
+                    <option value="follow_up">Нагадування</option>
+                  </select>
+
+                  <div className="flex items-center p-0.5 bg-subtle border border-line rounded-lg h-7 text-[11px]">
+                    {[
+                      { id: 'today' as const, label: 'Сьогодні' },
+                      { id: 'tomorrow' as const, label: 'Завтра' },
+                      { id: 'three_days' as const, label: '+3 д' }
+                    ].map(p => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setQuickDuePreset(p.id)}
+                        className={`h-full px-2 rounded-md font-medium transition ${
+                          quickDuePreset === p.id ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
+                        }`}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isQuickSubmitting || !quickText.trim()}
+                    className="crm-btn-primary h-7 px-3 text-xs"
+                  >
+                    {isQuickSubmitting ? '...' : 'Додати'}
+                  </button>
+                </div>
+              </form>
+
+              {/* Period Filter Strip */}
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+                {[
+                  { id: 'all' as const, label: 'Активні', count: totalActive },
+                  { id: 'overdue' as const, label: 'Прострочені', count: countOverdue, dot: 'bg-rose-500' },
+                  { id: 'today' as const, label: 'Сьогодні', count: countToday, dot: 'bg-amber-500' },
+                  { id: 'tomorrow' as const, label: 'Завтра', count: countTomorrow, dot: 'bg-blue-500' },
+                  { id: 'completed' as const, label: 'Виконані', count: countCompleted, dot: 'bg-emerald-500' }
+                ].map(p => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setFilterPeriod(p.id)}
+                    className={`h-7 px-2.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition flex-shrink-0 ${
+                      filterPeriod === p.id
+                        ? 'bg-surface text-ink border-line-strong shadow-xs'
+                        : 'bg-transparent text-ink-2 border-transparent hover:bg-hover hover:text-ink'
+                    }`}
+                  >
+                    {p.dot && <span className={`w-1.5 h-1.5 rounded-full ${p.dot}`} />}
+                    <span>{p.label}</span>
+                    <span className="font-mono text-[10.5px] text-ink-muted">{p.count}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* List View */}
+          {roleFilter === 'without_task' ? (
+            scopedDealsWithoutTasks.length === 0 ? (
+              <div className="bg-surface border border-line rounded-xl p-12 text-center">
+                <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
+                <div className="text-sm font-semibold text-ink">Усі угоди мають заплановані завдання</div>
+                <p className="text-xs text-ink-muted mt-1">Жоден клієнт не залишений без наступного кроку</p>
+              </div>
+            ) : (
+              <div className="bg-surface border border-line rounded-xl divide-y divide-line overflow-hidden shadow-xs">
+                {scopedDealsWithoutTasks.map(deal => {
+                  const clientName = deal.contact?.name || deal.company?.name || 'Клієнт';
+                  const clientPhone = deal.contact?.phone || deal.company?.phone || '';
+                  return (
+                    <div key={deal.id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-subtle/50 transition">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <AlertTriangle className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" strokeWidth={1.75} />
+                        <div className="min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => onOpenDeal(deal.id)}
+                            className="text-xs font-semibold text-ink hover:text-blue-600 dark:hover:text-blue-400 transition truncate block text-left"
+                          >
+                            {deal.title}
+                          </button>
+                          <div className="flex items-center gap-2 text-[11px] text-ink-muted mt-0.5 flex-wrap">
+                            <span>{clientName}</span>
+                            {clientPhone && <span className="font-mono">{clientPhone}</span>}
+                            {deal.stage && (
+                              <span className="inline-flex items-center gap-1">
+                                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: deal.stage.color }} />
+                                {deal.stage.name}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 flex-shrink-0">
+                        {clientPhone && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveCallModal({
+                                dealId: deal.id,
+                                contactName: clientName,
+                                phoneNumber: clientPhone,
+                                companyName: deal.company?.name
+                              })
+                            }
+                            className="crm-btn-secondary h-7 px-2.5 text-xs"
+                          >
+                            <PhoneCall className="w-3 h-3" />
+                            <span>Дзвінок</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleOpenCreateForDeal(deal)}
+                          className="crm-btn-primary h-7 px-2.5 text-xs"
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span>Поставити задачу</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )
+          ) : filteredTasks.length === 0 ? (
+            <div className="bg-surface border border-line rounded-xl p-12 text-center">
+              <CheckSquare className="w-8 h-8 text-ink-muted mx-auto mb-2" strokeWidth={1.5} />
+              <div className="text-sm font-semibold text-ink">Немає завдань у цій категорії</div>
+              <p className="text-xs text-ink-muted mt-1">Додайте нове завдання у верхньому полі для контролю кроків</p>
             </div>
           ) : (
-            <div className="space-y-3">
-              {filteredTasks.map((task) => {
+            <div className="bg-surface border border-line rounded-xl divide-y divide-line overflow-hidden shadow-xs">
+              {filteredTasks.map(task => {
                 const dueDate = new Date(task.dueDate);
                 const isOverdue = !task.isCompleted && dueDate < now;
                 const isToday = !task.isCompleted && dueDate >= startOfToday && dueDate <= endOfToday;
@@ -784,286 +542,227 @@ export const TasksView: React.FC<TasksViewProps> = ({ onOpenDeal }) => {
                 return (
                   <div
                     key={task.id}
-                    className={`bitrix-glass p-4 sm:p-5 rounded-2xl border transition-all duration-200 group flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                      task.isCompleted
-                        ? 'border-white/5 opacity-60 bg-slate-950/40'
-                        : isOverdue
-                        ? 'border-rose-500/50 hover:border-rose-500/80 shadow-lg shadow-rose-500/10 bg-rose-950/20'
-                        : isToday
-                        ? 'border-amber-500/40 hover:border-amber-500/70 bg-amber-950/15 shadow-md shadow-amber-500/5'
-                        : 'border-white/10 hover:border-blue-500/40'
+                    className={`px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-subtle/50 transition group ${
+                      task.isCompleted ? 'opacity-60' : ''
                     }`}
                   >
-                    {/* Left part: Checkbox + Text + Deal & Client Info */}
-                    <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
                       <button
                         type="button"
                         onClick={() => handleToggleTask(task.id, task.isCompleted)}
-                        className="mt-0.5 text-slate-500 hover:text-emerald-400 transition shrink-0"
-                        title={task.isCompleted ? 'Позначити як невиконане' : 'Завершити завдання'}
+                        title={task.isCompleted ? 'Повернути в роботу' : 'Виконати завдання'}
+                        className="mt-0.5 flex-shrink-0"
                       >
                         {task.isCompleted ? (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-400 animate-in zoom-in-75" />
+                          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                         ) : (
-                          <div className="w-5 h-5 rounded-lg border-2 border-slate-600 hover:border-emerald-400 flex items-center justify-center transition" />
+                          <span className="block w-4 h-4 rounded-full border border-line-strong hover:border-emerald-500 hover:bg-emerald-500/10 transition" />
                         )}
                       </button>
 
-                      <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          {/* Type badge */}
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-800 text-[11px] font-semibold text-slate-300 border border-white/5">
-                            {getTypeIcon(task.type)}
-                            <span>{getTypeLabel(task.type)}</span>
+                          {getTypeIcon(task.type)}
+                          <span className={`text-xs font-medium ${task.isCompleted ? 'line-through text-ink-muted' : 'text-ink'}`}>
+                            {task.text}
                           </span>
-
-                          {/* Time badge with exact clock */}
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-mono font-bold ${
-                            isOverdue
-                              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-                              : isToday
-                              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                              : 'bg-slate-800 text-slate-300 border border-white/5'
-                          }`}>
-                            <Clock className="w-3 h-3" />
-                            <span>{formatTaskTime(task.dueDate)}</span>
-                          </span>
-
-                          {/* Overdue alert badge */}
-                          {isOverdue && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-black uppercase tracking-wider animate-pulse shadow-sm">
-                              <Flame className="w-3 h-3 text-white" />
-                              <span>Прострочено!</span>
-                            </span>
-                          )}
-
-                          {/* Deal Stage badge if available */}
-                          {task.deal?.stage && (
-                            <span 
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold text-white border"
-                              style={{ backgroundColor: `${task.deal.stage.color}25`, borderColor: `${task.deal.stage.color}50` }}
-                            >
-                              {task.deal.stage.name}
-                            </span>
-                          )}
                         </div>
 
-                        {/* Main Task Description */}
-                        <p className={`text-sm font-semibold leading-snug break-words ${task.isCompleted ? 'line-through text-slate-500' : 'text-white'}`}>
-                          {task.text}
-                        </p>
+                        <div className="flex items-center gap-2.5 mt-1 text-[11px] text-ink-muted flex-wrap">
+                          <span
+                            className={`font-mono inline-flex items-center gap-1 ${
+                              isOverdue
+                                ? 'text-rose-600 dark:text-rose-400 font-medium'
+                                : isToday
+                                ? 'text-amber-600 dark:text-amber-400 font-medium'
+                                : ''
+                            }`}
+                          >
+                            <Clock className="w-3 h-3" />
+                            {formatTaskTime(task.dueDate)}
+                          </span>
 
-                        {/* Client details & Deal link */}
-                        {task.deal && (
-                          <div className="flex items-center gap-3 text-xs flex-wrap pt-0.5">
+                          {task.deal && (
                             <button
                               type="button"
                               onClick={() => onOpenDeal(task.deal!.id)}
-                              className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 font-semibold transition hover:underline"
-                              title="Відкрити картку угоди"
+                              className="inline-flex items-center gap-1 text-ink-2 hover:text-ink hover:underline transition max-w-[240px] truncate"
                             >
-                              <Building2 className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-                              <span className="truncate max-w-[200px] sm:max-w-xs">{task.deal.title}</span>
-                              <ExternalLink className="w-3 h-3" />
+                              <Building2 className="w-3 h-3 flex-shrink-0" />
+                              <span className="truncate">{task.deal.title}</span>
+                              <ExternalLink className="w-2.5 h-2.5 flex-shrink-0" />
                             </button>
+                          )}
 
-                            {clientName && (
-                              <span className="text-slate-300 font-medium flex items-center gap-1">
-                                <span className="text-slate-500">•</span>
-                                <span>{clientName}</span>
-                              </span>
-                            )}
-
-                            {clientPhone && (
-                              <span className="font-mono text-emerald-400 text-[11px] flex items-center gap-1">
-                                <span className="text-slate-500">•</span>
-                                <span>{clientPhone}</span>
-                              </span>
-                            )}
-                          </div>
-                        )}
+                          {clientName && <span>{clientName}</span>}
+                          {clientPhone && <span className="font-mono">{clientPhone}</span>}
+                        </div>
                       </div>
                     </div>
 
-                    {/* Right part: Actions & Manager */}
-                    <div className="flex items-center justify-between sm:justify-end gap-2.5 sm:gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-white/5">
-                      {/* 1-Click Call Contact Button */}
+                    <div className="flex items-center gap-1.5 flex-shrink-0 pl-7 sm:pl-0">
                       {clientPhone && !task.isCompleted && (
                         <button
                           type="button"
-                          onClick={() => setActiveCallModal({
-                            dealId: task.deal?.id,
-                            contactName: clientName || 'Клієнт',
-                            phoneNumber: clientPhone,
-                            companyName: task.deal?.company?.name
-                          })}
-                          className="px-2.5 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold transition flex items-center gap-1.5 active:scale-95"
-                          title={`Зателефонувати: ${clientPhone}`}
+                          onClick={() =>
+                            setActiveCallModal({
+                              dealId: task.deal?.id,
+                              contactName: clientName || 'Клієнт',
+                              phoneNumber: clientPhone,
+                              companyName: task.deal?.company?.name
+                            })
+                          }
+                          className="crm-btn-secondary h-7 px-2 text-[11px]"
                         >
-                          <PhoneCall className="w-3.5 h-3.5 text-emerald-400" />
+                          <PhoneCall className="w-3 h-3" />
                           <span className="hidden md:inline">Дзвінок</span>
                         </button>
                       )}
 
-                      {/* Quick Postpone (+1 день) button */}
                       {!task.isCompleted && (
                         <button
                           type="button"
                           onClick={(e) => handlePostponeTask(task.id, task.dueDate, e)}
-                          className="px-2.5 py-1.5 bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-[11px] font-semibold transition border border-white/5 flex items-center gap-1"
-                          title="Перенести дедлайн на +1 день"
+                          className="crm-btn-secondary h-7 px-2 text-[11px]"
+                          title="Перенести на +1 день"
                         >
-                          <Calendar className="w-3 h-3 text-indigo-400" />
-                          <span className="hidden sm:inline">+1 день</span>
+                          <Calendar className="w-3 h-3" />
+                          <span>+1 д</span>
                         </button>
                       )}
 
-                      {/* Responsible User */}
-                      <div className="text-right pl-1">
-                        <div className="text-[11px] font-semibold text-slate-300 truncate max-w-[100px]">
-                          {task.responsible?.name || 'Менеджер'}
-                        </div>
-                      </div>
+                      <span className="text-[11px] text-ink-muted hidden lg:inline px-1 max-w-[100px] truncate">
+                        {task.responsible?.name || ''}
+                      </span>
 
-                      {/* Delete button */}
                       <button
                         type="button"
                         onClick={(e) => handleDeleteTask(task.id, e)}
-                        className="p-1.5 text-slate-500 hover:text-rose-400 rounded-xl hover:bg-rose-500/10 transition"
-                        title="Видалити завдання"
+                        className="crm-btn-ghost w-7 h-7 p-0 hover:text-rose-600"
+                        title="Видалити"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
                 );
               })}
             </div>
-          )
-        )}
+          )}
+        </div>
+      </div>
 
-        {/* Modal: Create Detailed Task */}
-        {isModalOpen && (
-          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 font-['Inter',sans-serif]">
-            <div className="bg-[#111827] border border-slate-700/80 rounded-3xl p-6 w-full max-w-md shadow-2xl space-y-4 animate-in fade-in zoom-in-95 text-white">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <CheckSquare className="w-4 h-4 text-blue-400" />
-                  <span>{modalDealId ? 'Завдання для вибраної угоди' : 'Нове завдання по клієнту'}</span>
-                </h3>
+      {/* Create Detailed Task Modal */}
+      {isModalOpen && (
+        <div
+          className="crm-modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setIsModalOpen(false);
+              setModalDealId('');
+            }
+          }}
+        >
+          <div className="crm-modal-shell max-w-md p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
+              <h3 className="font-display text-sm font-semibold text-ink">
+                {modalDealId ? 'Завдання для угоди' : 'Нове завдання'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsModalOpen(false);
+                  setModalDealId('');
+                }}
+                className="crm-btn-ghost w-7 h-7 p-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleModalCreate} className="space-y-3 text-xs">
+              <div>
+                <label className="block text-ink-2 font-medium mb-1">Суть завдання *</label>
+                <textarea
+                  required
+                  rows={2}
+                  placeholder="Наприклад: Узгодити умови договору та надіслати рахунок..."
+                  value={modalText}
+                  onChange={(e) => setModalText(e.target.value)}
+                  className="crm-input py-2 resize-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-2 font-medium mb-1">Тип дії</label>
+                  <select value={modalType} onChange={(e) => setModalType(e.target.value)} className="crm-input h-9">
+                    <option value="call">Дзвінок</option>
+                    <option value="meeting">Зустріч / Zoom</option>
+                    <option value="invoice">Рахунок / Оплата</option>
+                    <option value="presentation">КП / Договір</option>
+                    <option value="follow_up">Нагадування</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-ink-2 font-medium mb-1">Дедлайн</label>
+                  <input
+                    type="datetime-local"
+                    value={modalDue}
+                    onChange={(e) => setModalDue(e.target.value)}
+                    className="crm-input h-9"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-ink-2 font-medium mb-1">Відповідальний</label>
+                <select
+                  value={modalAssigneeId}
+                  onChange={(e) => setModalAssigneeId(e.target.value)}
+                  className="crm-input h-9"
+                >
+                  {users.map(u => (
+                    <option key={u.id} value={u.id}>
+                      {u.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => {
                     setIsModalOpen(false);
                     setModalDealId('');
                   }}
-                  className="p-1.5 text-slate-400 hover:text-white rounded-xl transition hover:bg-slate-800"
+                  className="crm-btn-secondary h-8"
                 >
-                  <X className="w-4 h-4" />
+                  Скасувати
+                </button>
+                <button type="submit" disabled={isModalSubmitting} className="crm-btn-primary h-8">
+                  {isModalSubmitting ? 'Збереження...' : 'Створити'}
                 </button>
               </div>
-
-              <form onSubmit={handleModalCreate} className="space-y-4">
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Суть завдання *
-                  </label>
-                  <textarea
-                    required
-                    rows={2}
-                    placeholder="Наприклад: Зателефонувати щодо узгодження умов договору та виставити рахунок..."
-                    value={modalText}
-                    onChange={(e) => setModalText(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-blue-500 resize-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs font-semibold text-slate-300 block mb-1">
-                      Тип дії
-                    </label>
-                    <select
-                      value={modalType}
-                      onChange={(e) => setModalType(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-blue-500"
-                    >
-                      <option value="call">📞 Дзвінок</option>
-                      <option value="meeting">🤝 Зустріч / Zoom</option>
-                      <option value="invoice">💳 Рахунок / Оплата</option>
-                      <option value="presentation">📄 КП / Договір</option>
-                      <option value="follow_up">⏰ Нагадування</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-semibold text-slate-300 block mb-1">
-                      Дедлайн
-                    </label>
-                    <input
-                      type="datetime-local"
-                      value={modalDue}
-                      onChange={(e) => setModalDue(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-blue-500"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Відповідальний менеджер
-                  </label>
-                  <select
-                    value={modalAssigneeId}
-                    onChange={(e) => setModalAssigneeId(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-blue-500"
-                  >
-                    {users.map(u => (
-                      <option key={u.id} value={u.id}>{u.name} ({u.role})</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="flex items-center justify-end gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsModalOpen(false);
-                      setModalDealId('');
-                    }}
-                    className="px-4 py-2.5 text-xs text-slate-400 hover:text-white rounded-xl transition"
-                  >
-                    Скасувати
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isModalSubmitting}
-                    className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-blue-600/30"
-                  >
-                    {isModalSubmitting ? 'Збереження...' : 'Створити завдання'}
-                  </button>
-                </div>
-              </form>
-            </div>
+            </form>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Real Active Call Modal */}
-        {activeCallModal && (
-          <CallModal
-            dealId={activeCallModal.dealId}
-            contactName={activeCallModal.contactName}
-            phoneNumber={activeCallModal.phoneNumber}
-            companyName={activeCallModal.companyName}
-            onClose={() => {
-              setActiveCallModal(null);
-              fetchTasks();
-              fetchDealsWithoutTasks();
-            }}
-          />
-        )}
-
-      </div>
+      {activeCallModal && (
+        <CallModal
+          dealId={activeCallModal.dealId}
+          contactName={activeCallModal.contactName}
+          phoneNumber={activeCallModal.phoneNumber}
+          companyName={activeCallModal.companyName}
+          onClose={() => {
+            setActiveCallModal(null);
+            fetchTasks();
+            fetchDealsWithoutTasks();
+          }}
+        />
+      )}
     </div>
   );
 };

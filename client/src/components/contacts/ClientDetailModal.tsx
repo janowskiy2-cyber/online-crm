@@ -397,17 +397,17 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
   const displayEmail = company?.email || contact?.email || '';
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xl flex items-center justify-center p-2 sm:p-4 md:p-6 font-sans">
+    <div className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-xl flex items-center justify-center p-2 sm:p-4 md:p-6 font-sans">
       <div 
         role="dialog"
         aria-modal="true"
-        className="relative flex flex-col w-full h-full sm:max-w-[1500px] 2xl:max-w-[1750px] sm:h-[95vh] rounded-3xl shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden border border-white/[0.12] bg-[#0a0f1c]/95 backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-200"
+        className="relative flex flex-col w-full h-full sm:max-w-[1500px] 2xl:max-w-[1750px] sm:h-[95vh] rounded-3xl shadow-popover overflow-hidden border border-line bg-surface backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-200"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/55 to-transparent pointer-events-none z-20" />
         {/* Top Header Bar */}
-        <div className="h-16 px-4 sm:px-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02] backdrop-blur-xl flex-shrink-0">
+        <div className="h-16 px-4 sm:px-6 border-b border-line flex items-center justify-between bg-subtle backdrop-blur-xl flex-shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-[#0071E3]/10 dark:bg-[#0071E3]/20 border border-[#0071E3]/20 flex items-center justify-center text-[#0071E3] dark:text-blue-400 flex-shrink-0 shadow-sm">
+            <div className="w-10 h-10 rounded-2xl bg-surface dark:bg-surface border border-[#0071E3]/20 flex items-center justify-center text-[#0071E3] dark:text-blue-400 flex-shrink-0 shadow-sm">
               <Building2 className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -436,7 +436,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 border active:scale-95 ${
                 copiedLink 
                   ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' 
-                  : 'bg-black/[0.04] dark:bg-white/10 hover:bg-black/[0.08] dark:hover:bg-white/15 text-[#1D1D1F] dark:text-slate-200 border-black/[0.06] dark:border-white/10'
+                  : 'bg-black/[0.04] dark:bg-subtle hover:bg-black/[0.08] dark:hover:bg-hover text-[#1D1D1F] dark:text-slate-200 border-black/[0.06] dark:border-line'
               }`}
               title="Скопіювати пряме посилання на клієнта"
             >
@@ -447,7 +447,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-black/[0.05] hover:bg-black/[0.1] dark:bg-white/10 dark:hover:bg-white/20 text-[#86868B] hover:text-[#1D1D1F] dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition active:scale-95"
+              className="w-8 h-8 rounded-full bg-black/[0.05] hover:bg-black/[0.1] dark:bg-subtle dark:hover:bg-hover text-[#86868B] hover:text-[#1D1D1F] dark:text-slate-300 dark:hover:text-ink flex items-center justify-center transition active:scale-95"
               title="Закрити картку"
             >
               <X className="w-4 h-4" />
@@ -456,15 +456,15 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
         </div>
 
         {/* Navigation Tabs Bar - iOS Segmented Control */}
-        <div className="px-4 sm:px-6 py-2.5 border-b border-black/[0.06] dark:border-white/10 bg-white/60 dark:bg-black/20 backdrop-blur-md flex items-center justify-between gap-2 overflow-x-auto scrollbar-none flex-shrink-0">
-          <div className="flex items-center gap-1 bg-black/[0.04] dark:bg-white/[0.06] p-1 rounded-full border border-black/[0.04] dark:border-white/5">
+        <div className="px-4 sm:px-6 py-2.5 border-b border-black/[0.06] dark:border-line bg-white/60 dark:bg-black/20 backdrop-blur-md flex items-center justify-between gap-2 overflow-x-auto scrollbar-none flex-shrink-0">
+          <div className="flex items-center gap-1 bg-black/[0.04] dark:bg-subtle p-1 rounded-full border border-black/[0.04] dark:border-line">
             <button
               type="button"
               onClick={() => setActiveTab('info')}
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 ${
                 activeTab === 'info'
-                  ? 'bg-white dark:bg-[#0071E3] text-[#1D1D1F] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
-                  : 'text-[#86868B] dark:text-slate-400 hover:text-[#1D1D1F] dark:hover:text-white'
+                  ? 'bg-white dark:bg-surface text-[#1D1D1F] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
+                  : 'text-[#86868B] dark:text-slate-400 hover:text-[#1D1D1F] dark:hover:text-ink'
               }`}
             >
               <Building2 className="w-3.5 h-3.5" />
@@ -476,8 +476,8 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
               onClick={() => setActiveTab('candidates')}
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 ${
                 activeTab === 'candidates'
-                  ? 'bg-white dark:bg-[#0071E3] text-[#1D1D1F] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
-                  : 'text-[#86868B] dark:text-slate-400 hover:text-[#1D1D1F] dark:hover:text-white'
+                  ? 'bg-white dark:bg-surface text-[#1D1D1F] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
+                  : 'text-[#86868B] dark:text-slate-400 hover:text-[#1D1D1F] dark:hover:text-ink'
               }`}
             >
               <Users className="w-3.5 h-3.5" />
@@ -489,8 +489,8 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
               onClick={() => setActiveTab('tasks')}
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 ${
                 activeTab === 'tasks'
-                  ? 'bg-white dark:bg-[#0071E3] text-[#1D1D1F] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
-                  : 'text-[#86868B] dark:text-slate-400 hover:text-[#1D1D1F] dark:hover:text-white'
+                  ? 'bg-white dark:bg-surface text-[#1D1D1F] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
+                  : 'text-[#86868B] dark:text-slate-400 hover:text-[#1D1D1F] dark:hover:text-ink'
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -502,8 +502,8 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
               onClick={() => setActiveTab('notes')}
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 ${
                 activeTab === 'notes'
-                  ? 'bg-white dark:bg-[#0071E3] text-[#1D1D1F] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
-                  : 'text-[#86868B] dark:text-slate-400 hover:text-[#1D1D1F] dark:hover:text-white'
+                  ? 'bg-white dark:bg-surface text-[#1D1D1F] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
+                  : 'text-[#86868B] dark:text-slate-400 hover:text-[#1D1D1F] dark:hover:text-ink'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -515,8 +515,8 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
               onClick={() => setActiveTab('deals')}
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 ${
                 activeTab === 'deals'
-                  ? 'bg-white dark:bg-[#0071E3] text-[#1D1D1F] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
-                  : 'text-[#86868B] dark:text-slate-400 hover:text-[#1D1D1F] dark:hover:text-white'
+                  ? 'bg-white dark:bg-surface text-[#1D1D1F] dark:text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] font-semibold'
+                  : 'text-[#86868B] dark:text-slate-400 hover:text-[#1D1D1F] dark:hover:text-ink'
               }`}
             >
               <Briefcase className="w-3.5 h-3.5" />
@@ -538,8 +538,8 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in duration-150">
               {/* Left 2 Cols: Detailed Form */}
               <div className="lg:col-span-2 space-y-5">
-                <div className="bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/10 rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-5">
-                  <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-white/10 pb-3">
+                <div className="bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-line rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-5">
+                  <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-line pb-3">
                     <h3 className="text-sm font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-2">
                       <Building2 className="w-4 h-4 text-[#0071E3]" />
                       <span>Паспорт підприємства та реквізити</span>
@@ -547,7 +547,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsEditingInfo(!isEditingInfo)}
-                      className="px-3.5 py-1.5 bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/10 dark:hover:bg-white/20 text-[#1D1D1F] dark:text-white rounded-full text-xs font-medium transition flex items-center gap-1.5 border border-black/[0.06] dark:border-white/10 active:scale-95"
+                      className="px-3.5 py-1.5 bg-black/[0.04] hover:bg-black/[0.08] dark:bg-subtle dark:hover:bg-hover text-[#1D1D1F] dark:text-white rounded-full text-xs font-medium transition flex items-center gap-1.5 border border-black/[0.06] dark:border-line active:scale-95"
                     >
                       <Edit3 className="w-3.5 h-3.5 text-[#0071E3]" />
                       <span>{isEditingInfo ? 'Скасувати' : 'Редагувати'}</span>
@@ -564,7 +564,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                             required
                             value={companyForm.name}
                             onChange={(e) => setCompanyForm({ ...companyForm, name: e.target.value })}
-                            className="w-full bg-black/[0.03] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
+                            className="w-full bg-black/[0.03] dark:bg-subtle border border-black/[0.08] dark:border-line rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
                           />
                         </div>
 
@@ -574,7 +574,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                             type="text"
                             value={companyForm.industry}
                             onChange={(e) => setCompanyForm({ ...companyForm, industry: e.target.value })}
-                            className="w-full bg-black/[0.03] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
+                            className="w-full bg-black/[0.03] dark:bg-subtle border border-black/[0.08] dark:border-line rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
                           />
                         </div>
 
@@ -584,7 +584,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                             type="tel"
                             value={companyForm.phone}
                             onChange={(e) => setCompanyForm({ ...companyForm, phone: e.target.value })}
-                            className="w-full bg-black/[0.03] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
+                            className="w-full bg-black/[0.03] dark:bg-subtle border border-black/[0.08] dark:border-line rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
                           />
                         </div>
 
@@ -594,7 +594,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                             type="email"
                             value={companyForm.email}
                             onChange={(e) => setCompanyForm({ ...companyForm, email: e.target.value })}
-                            className="w-full bg-black/[0.03] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
+                            className="w-full bg-black/[0.03] dark:bg-subtle border border-black/[0.08] dark:border-line rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
                           />
                         </div>
 
@@ -605,7 +605,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                             value={companyForm.website}
                             onChange={(e) => setCompanyForm({ ...companyForm, website: e.target.value })}
                             placeholder="https://company.com"
-                            className="w-full bg-black/[0.03] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
+                            className="w-full bg-black/[0.03] dark:bg-subtle border border-black/[0.08] dark:border-line rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
                           />
                         </div>
 
@@ -615,12 +615,12 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                             type="text"
                             value={companyForm.address}
                             onChange={(e) => setCompanyForm({ ...companyForm, address: e.target.value })}
-                            className="w-full bg-black/[0.03] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
+                            className="w-full bg-black/[0.03] dark:bg-subtle border border-black/[0.08] dark:border-line rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
                           />
                         </div>
                       </div>
 
-                      <div className="pt-3 border-t border-black/[0.06] dark:border-white/10">
+                      <div className="pt-3 border-t border-black/[0.06] dark:border-line">
                         <h4 className="text-xs font-semibold text-[#1D1D1F] dark:text-white mb-2.5">Контактна особа (Директор / HR):</h4>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                           <div>
@@ -630,7 +630,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                               value={companyForm.contactName}
                               onChange={(e) => setCompanyForm({ ...companyForm, contactName: e.target.value })}
                               placeholder="Коваль Петро Іванович"
-                              className="w-full bg-black/[0.03] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
+                              className="w-full bg-black/[0.03] dark:bg-subtle border border-black/[0.08] dark:border-line rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
                             />
                           </div>
 
@@ -641,7 +641,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                               value={companyForm.contactPosition}
                               onChange={(e) => setCompanyForm({ ...companyForm, contactPosition: e.target.value })}
                               placeholder="Керівник відділу персоналу"
-                              className="w-full bg-black/[0.03] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
+                              className="w-full bg-black/[0.03] dark:bg-subtle border border-black/[0.08] dark:border-line rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
                             />
                           </div>
 
@@ -652,7 +652,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                               value={companyForm.contactPhone}
                               onChange={(e) => setCompanyForm({ ...companyForm, contactPhone: e.target.value })}
                               placeholder="+48 ... або +380 ..."
-                              className="w-full bg-black/[0.03] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
+                              className="w-full bg-black/[0.03] dark:bg-subtle border border-black/[0.08] dark:border-line rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
                             />
                           </div>
 
@@ -663,24 +663,24 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                               value={companyForm.contactEmail}
                               onChange={(e) => setCompanyForm({ ...companyForm, contactEmail: e.target.value })}
                               placeholder="hr@company.com"
-                              className="w-full bg-black/[0.03] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
+                              className="w-full bg-black/[0.03] dark:bg-subtle border border-black/[0.08] dark:border-line rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
                             />
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-end gap-2 pt-3 border-t border-black/[0.06] dark:border-white/10">
+                      <div className="flex items-center justify-end gap-2 pt-3 border-t border-black/[0.06] dark:border-line">
                         <button
                           type="button"
                           onClick={() => setIsEditingInfo(false)}
-                          className="px-4 py-2 bg-black/[0.05] hover:bg-black/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-[#1D1D1F] dark:text-slate-300 rounded-full text-xs font-medium transition active:scale-95"
+                          className="px-4 py-2 bg-black/[0.05] hover:bg-black/[0.08] dark:bg-subtle dark:hover:bg-hover text-[#1D1D1F] dark:text-slate-300 rounded-full text-xs font-medium transition active:scale-95"
                         >
                           Скасувати
                         </button>
                         <button
                           type="submit"
                           disabled={isSavingInfo}
-                          className="px-5 py-2 bg-[#0071E3] hover:bg-[#0077ED] text-white rounded-full text-xs font-medium transition shadow-sm flex items-center gap-1.5 active:scale-95"
+                          className="px-5 py-2 bg-surface hover:bg-surface text-ink rounded-full text-xs font-medium transition shadow-sm flex items-center gap-1.5 active:scale-95"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>{isSavingInfo ? 'Збереження...' : 'Зберегти зміни'}</span>
@@ -691,12 +691,12 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                     /* Readonly Overview Grid */
                     <div className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                        <div className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06] space-y-1">
+                        <div className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-subtle border border-black/[0.04] dark:border-line space-y-1">
                           <span className="text-[#86868B] block font-medium">Галузь діяльності:</span>
                           <span className="text-[#1D1D1F] dark:text-white font-semibold text-sm">{companyForm.industry || 'Міжнародне виробництво'}</span>
                         </div>
 
-                        <div className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06] space-y-1">
+                        <div className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-subtle border border-black/[0.04] dark:border-line space-y-1">
                           <span className="text-[#86868B] block font-medium">Адреса та локація:</span>
                           <span className="text-[#1D1D1F] dark:text-white font-semibold flex items-center gap-1.5">
                             <MapPin className="w-3.5 h-3.5 text-[#FF3B30]" />
@@ -704,7 +704,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                           </span>
                         </div>
 
-                        <div className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06] space-y-1">
+                        <div className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-subtle border border-black/[0.04] dark:border-line space-y-1">
                           <span className="text-[#86868B] block font-medium">Телефон компанії:</span>
                           {displayPhone ? (
                             <div className="flex items-center justify-between">
@@ -721,7 +721,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                                 </a>
                                 <a
                                   href={`tel:${displayPhone}`}
-                                  className="p-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] hover:bg-[#0071E3]/20 transition text-[10px] font-semibold"
+                                  className="p-1 rounded-full bg-surface text-[#0071E3] hover:bg-surface transition text-[10px] font-semibold"
                                   title="Виклик"
                                 >
                                   <Phone className="w-3 h-3" />
@@ -733,7 +733,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                           )}
                         </div>
 
-                        <div className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/[0.04] dark:border-white/[0.06] space-y-1">
+                        <div className="p-3.5 rounded-2xl bg-black/[0.02] dark:bg-subtle border border-black/[0.04] dark:border-line space-y-1">
                           <span className="text-[#86868B] block font-medium">Email / Сайт:</span>
                           <div className="space-y-0.5">
                             {displayEmail && <div className="text-[#1D1D1F] dark:text-white truncate font-medium">{displayEmail}</div>}
@@ -754,7 +754,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                       </div>
 
                       {/* Contact Person Card */}
-                      <div className="p-4 rounded-2xl bg-[#0071E3]/[0.04] dark:bg-blue-950/20 border border-[#0071E3]/15 space-y-2">
+                      <div className="p-4 rounded-2xl bg-surface dark:bg-blue-500/10 border border-[#0071E3]/15 space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-[11px] font-semibold text-[#0071E3] dark:text-blue-300 uppercase tracking-wider flex items-center gap-1.5">
                             <Shield className="w-3.5 h-3.5 text-[#0071E3]" />
@@ -789,7 +789,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
 
               {/* Right Col: Quick Stats & Direct Actions */}
               <div className="space-y-4">
-                <div className="bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/10 rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-4">
+                <div className="bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-line rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] space-y-4">
                   <h3 className="text-sm font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-purple-500" />
                     <span>Потреба в персоналі</span>
@@ -808,7 +808,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveTab('candidates')}
-                    className="w-full py-2.5 bg-[#0071E3] hover:bg-[#0077ED] text-white rounded-full text-xs font-medium transition shadow-sm flex items-center justify-center gap-2 active:scale-95"
+                    className="w-full py-2.5 bg-surface hover:bg-surface text-ink rounded-full text-xs font-medium transition shadow-sm flex items-center justify-center gap-2 active:scale-95"
                   >
                     <UserPlus className="w-4 h-4" />
                     <span>Керувати кандидатами</span>
@@ -817,7 +817,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveTab('tasks')}
-                    className="w-full py-2.5 bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-[#1D1D1F] dark:text-white border border-black/[0.06] dark:border-white/10 rounded-full text-xs font-medium transition flex items-center justify-center gap-2 active:scale-95"
+                    className="w-full py-2.5 bg-black/[0.04] hover:bg-black/[0.08] dark:bg-subtle dark:hover:bg-hover text-[#1D1D1F] dark:text-white border border-black/[0.06] dark:border-line rounded-full text-xs font-medium transition flex items-center justify-center gap-2 active:scale-95"
                   >
                     <CheckCircle2 className="w-4 h-4 text-amber-500" />
                     <span>Поставити завдання менеджеру</span>
@@ -830,7 +830,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
           {/* TAB 2: CANDIDATE ASSIGNMENT (БІЛЬШ ЗРУЧНО ПРИВ'ЯЗАТИ КАНДИДАТІВ) */}
           {activeTab === 'candidates' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#2C2C2E] p-4 rounded-2xl border border-black/[0.06] dark:border-white/10 shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#2C2C2E] p-4 rounded-2xl border border-black/[0.06] dark:border-line shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
                 <div>
                   <h3 className="text-base font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-2">
                     <Users className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -844,7 +844,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                 <button
                   type="button"
                   onClick={openAttachCandidateModal}
-                  className="px-4 py-2 bg-[#0071E3] hover:bg-[#0077ED] text-white rounded-full text-xs font-medium transition shadow-sm flex items-center gap-1.5 self-start sm:self-auto active:scale-95"
+                  className="px-4 py-2 bg-surface hover:bg-surface text-ink rounded-full text-xs font-medium transition shadow-sm flex items-center gap-1.5 self-start sm:self-auto active:scale-95"
                 >
                   <Plus className="w-4 h-4" />
                   <span>+ Прив'язати кандидата з бази</span>
@@ -853,7 +853,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
 
               {/* Assigned Candidates List */}
               {assignedCandidates.length === 0 ? (
-                <div className="text-center py-16 bg-white/70 dark:bg-[#2C2C2E]/60 rounded-3xl border border-dashed border-black/[0.08] dark:border-white/10 p-8 space-y-3">
+                <div className="text-center py-16 bg-white/70 dark:bg-[#2C2C2E]/60 rounded-3xl border border-dashed border-black/[0.08] dark:border-line p-8 space-y-3">
                   <div className="w-14 h-14 mx-auto rounded-2xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
                     <Users className="w-7 h-7" />
                   </div>
@@ -864,7 +864,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={openAttachCandidateModal}
-                    className="px-4 py-2 bg-[#0071E3] hover:bg-[#0077ED] text-white rounded-full text-xs font-medium transition shadow-sm active:scale-95"
+                    className="px-4 py-2 bg-surface hover:bg-surface text-ink rounded-full text-xs font-medium transition shadow-sm active:scale-95"
                   >
                     Обрати кандидатів
                   </button>
@@ -874,7 +874,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                   {assignedCandidates.map(c => (
                     <div
                       key={c.id}
-                      className="bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/10 hover:border-[#0071E3]/40 rounded-2xl p-4 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md space-y-3 transition flex flex-col justify-between"
+                      className="bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-line hover:border-[#0071E3]/40 rounded-2xl p-4 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md space-y-3 transition flex flex-col justify-between"
                     >
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-2">
@@ -893,7 +893,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                           </span>
                         </div>
 
-                        <div className="space-y-1 text-xs text-[#86868B] pt-1 border-t border-black/[0.04] dark:border-white/5">
+                        <div className="space-y-1 text-xs text-[#86868B] pt-1 border-t border-black/[0.04] dark:border-line">
                           {c.phone && (
                             <div className="flex items-center gap-2">
                               <Phone className="w-3 h-3 text-emerald-600" />
@@ -908,11 +908,11 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-black/[0.06] dark:border-white/10 gap-2">
+                      <div className="flex items-center justify-between pt-2 border-t border-black/[0.06] dark:border-line gap-2">
                         <button
                           type="button"
                           onClick={() => openPrintableCandidateDossier(c)}
-                          className="px-3 py-1 bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/10 dark:hover:bg-white/20 text-[#1D1D1F] dark:text-slate-200 rounded-full text-xs font-medium transition flex items-center gap-1 active:scale-95"
+                          className="px-3 py-1 bg-black/[0.04] hover:bg-black/[0.08] dark:bg-subtle dark:hover:bg-hover text-[#1D1D1F] dark:text-slate-200 rounded-full text-xs font-medium transition flex items-center gap-1 active:scale-95"
                         >
                           <FileText className="w-3 h-3 text-[#0071E3]" />
                           <span>Досьє (PDF)</span>
@@ -937,7 +937,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
           {/* TAB 3: CLIENT TASKS (ПОСТАВИТИ ЗАДАЧУ) */}
           {activeTab === 'tasks' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#2C2C2E] p-4 rounded-2xl border border-black/[0.06] dark:border-white/10 shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#2C2C2E] p-4 rounded-2xl border border-black/[0.06] dark:border-line shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
                 <div>
                   <h3 className="text-base font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-amber-500" />
@@ -951,7 +951,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsCreatingTask(!isCreatingTask)}
-                  className="px-4 py-2 bg-[#0071E3] hover:bg-[#0077ED] text-white rounded-full text-xs font-medium transition shadow-sm flex items-center gap-1.5 self-start sm:self-auto active:scale-95"
+                  className="px-4 py-2 bg-surface hover:bg-surface text-ink rounded-full text-xs font-medium transition shadow-sm flex items-center gap-1.5 self-start sm:self-auto active:scale-95"
                 >
                   <Plus className="w-4 h-4" />
                   <span>{isCreatingTask ? 'Скасувати' : '+ Поставити завдання'}</span>
@@ -971,7 +971,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                         placeholder="Наприклад: Зателефонувати щодо узгодження дати заїзду 5 зварювальників..."
                         value={taskForm.text}
                         onChange={(e) => setTaskForm({ ...taskForm, text: e.target.value })}
-                        className="w-full bg-black/[0.03] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
+                        className="w-full bg-black/[0.03] dark:bg-subtle border border-black/[0.08] dark:border-line rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
                       />
                     </div>
 
@@ -980,7 +980,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                       <select
                         value={taskForm.type}
                         onChange={(e) => setTaskForm({ ...taskForm, type: e.target.value })}
-                        className="w-full bg-black/[0.03] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none"
+                        className="w-full bg-black/[0.03] dark:bg-subtle border border-black/[0.08] dark:border-line rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none"
                       >
                         <option value="call">📞 Телефонний дзвінок</option>
                         <option value="meeting">🤝 Зустріч / Онлайн зум</option>
@@ -995,7 +995,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                         type="datetime-local"
                         value={taskForm.dueDate}
                         onChange={(e) => setTaskForm({ ...taskForm, dueDate: e.target.value })}
-                        className="w-full bg-black/[0.03] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none"
+                        className="w-full bg-black/[0.03] dark:bg-subtle border border-black/[0.08] dark:border-line rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none"
                       />
                     </div>
 
@@ -1004,7 +1004,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                       <select
                         value={taskForm.responsibleId}
                         onChange={(e) => setTaskForm({ ...taskForm, responsibleId: e.target.value })}
-                        className="w-full bg-black/[0.03] dark:bg-white/[0.06] border border-black/[0.08] dark:border-white/10 rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none"
+                        className="w-full bg-black/[0.03] dark:bg-subtle border border-black/[0.08] dark:border-line rounded-xl px-3 py-2 text-[#1D1D1F] dark:text-white focus:outline-none"
                       >
                         {users.map(u => (
                           <option key={u.id} value={u.id}>{u.name} ({u.role})</option>
@@ -1015,7 +1015,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                     <div className="flex items-end">
                       <button
                         type="submit"
-                        className="w-full py-2 bg-[#0071E3] hover:bg-[#0077ED] text-white rounded-xl text-xs font-medium transition shadow-sm active:scale-95"
+                        className="w-full py-2 bg-surface hover:bg-surface text-ink rounded-xl text-xs font-medium transition shadow-sm active:scale-95"
                       >
                         Створити завдання
                       </button>
@@ -1026,7 +1026,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
 
               {/* Tasks List */}
               {tasks.length === 0 ? (
-                <div className="text-center py-12 bg-white/70 dark:bg-[#2C2C2E]/60 rounded-3xl border border-dashed border-black/[0.08] dark:border-white/10 p-6 space-y-2 text-[#86868B] text-xs">
+                <div className="text-center py-12 bg-white/70 dark:bg-[#2C2C2E]/60 rounded-3xl border border-dashed border-black/[0.08] dark:border-line p-6 space-y-2 text-[#86868B] text-xs">
                   <CheckCircle2 className="w-8 h-8 text-[#86868B]/40 mx-auto" />
                   <p>Завдань по цьому клієнту поки немає. Поставте нове завдання вище!</p>
                 </div>
@@ -1037,8 +1037,8 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                       key={t.id}
                       className={`p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 text-xs ${
                         t.isCompleted
-                          ? 'bg-black/[0.02] dark:bg-white/[0.02] border-black/[0.04] dark:border-white/5 text-[#86868B]'
-                          : 'bg-white dark:bg-[#2C2C2E] border-black/[0.06] dark:border-white/10 text-[#1D1D1F] dark:text-white shadow-sm'
+                          ? 'bg-black/[0.02] dark:bg-subtle border-black/[0.04] dark:border-line text-[#86868B]'
+                          : 'bg-white dark:bg-[#2C2C2E] border-black/[0.06] dark:border-line text-[#1D1D1F] dark:text-white shadow-sm'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -1047,8 +1047,8 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                           onClick={() => handleToggleTask(t.id, t.isCompleted)}
                           className={`w-5 h-5 rounded-md border flex items-center justify-center transition flex-shrink-0 active:scale-90 ${
                             t.isCompleted 
-                              ? 'bg-[#34C759] border-[#34C759] text-white' 
-                              : 'border-black/[0.2] dark:border-white/20 hover:border-[#0071E3] text-transparent'
+                              ? 'bg-[#34C759] border-[#34C759] text-ink' 
+                              : 'border-black/[0.2] dark:border-line hover:border-[#0071E3] text-transparent'
                           }`}
                         >
                           <Check className="w-3.5 h-3.5" />
@@ -1085,7 +1085,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
           {/* TAB 4: INTERNAL NOTES ONLY (БЕЗ ПЕРЕПИСОК ТІЛЬКИ ЗАМІТКИ) */}
           {activeTab === 'notes' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="bg-white dark:bg-[#2C2C2E] p-5 rounded-3xl border border-black/[0.06] dark:border-white/10 shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
+              <div className="bg-white dark:bg-[#2C2C2E] p-5 rounded-3xl border border-black/[0.06] dark:border-line shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-2">
                     <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -1097,7 +1097,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                     onClick={toggleVoiceDictation}
                     className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 transition active:scale-95 ${
                       isDictating 
-                        ? 'bg-[#FF3B30] text-white animate-pulse' 
+                        ? 'bg-[#FF3B30] text-ink animate-pulse' 
                         : 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20'
                     }`}
                   >
@@ -1112,15 +1112,15 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                     placeholder="Зафіксуйте домовленості, особливості підприємства, вимоги до персоналу..."
                     value={noteText}
                     onChange={(e) => setNoteText(e.target.value)}
-                    className={`w-full bg-black/[0.03] dark:bg-white/[0.06] border rounded-2xl p-3 text-xs text-[#1D1D1F] dark:text-white placeholder-[#86868B] focus:outline-none transition resize-none ${
-                      isDictating ? 'border-[#FF3B30] ring-2 ring-[#FF3B30]/20' : 'border-black/[0.08] dark:border-white/10 focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20'
+                    className={`w-full bg-black/[0.03] dark:bg-subtle border rounded-2xl p-3 text-xs text-[#1D1D1F] dark:text-white placeholder-[#86868B] focus:outline-none transition resize-none ${
+                      isDictating ? 'border-[#FF3B30] ring-2 ring-[#FF3B30]/20' : 'border-black/[0.08] dark:border-line focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/20'
                     }`}
                   />
                   <div className="flex justify-end">
                     <button
                       type="submit"
                       disabled={isSavingNote || !noteText.trim()}
-                      className="px-4 py-1.5 bg-[#0071E3] hover:bg-[#0077ED] disabled:opacity-50 text-white rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 shadow-sm"
+                      className="px-4 py-1.5 bg-surface hover:bg-surface disabled:opacity-50 text-ink rounded-full text-xs font-medium transition flex items-center gap-1.5 active:scale-95 shadow-sm"
                     >
                       <Check className="w-3.5 h-3.5" />
                       <span>{isSavingNote ? 'Збереження...' : 'Зберегти замітку'}</span>
@@ -1132,14 +1132,14 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
               {/* Notes Stream */}
               <div className="space-y-3">
                 {notes.length === 0 ? (
-                  <div className="text-center py-12 bg-white/70 dark:bg-[#2C2C2E]/60 rounded-3xl border border-dashed border-black/[0.08] dark:border-white/10 p-6 text-[#86868B] text-xs">
+                  <div className="text-center py-12 bg-white/70 dark:bg-[#2C2C2E]/60 rounded-3xl border border-dashed border-black/[0.08] dark:border-line p-6 text-[#86868B] text-xs">
                     Заміток по цьому клієнту поки немає. Додайте першу замітку вище або надиктуйте голосом!
                   </div>
                 ) : (
                   notes.map((n: any) => (
                     <div
                       key={n.id}
-                      className="bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/10 rounded-2xl p-4 space-y-1.5 shadow-[0_2px_6px_rgba(0,0,0,0.02)]"
+                      className="bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-line rounded-2xl p-4 space-y-1.5 shadow-[0_2px_6px_rgba(0,0,0,0.02)]"
                     >
                       <div className="flex items-center justify-between text-[#86868B] text-[11px]">
                         <span className="font-semibold text-[#1D1D1F] dark:text-white">
@@ -1160,7 +1160,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
           {/* TAB 5: DEALS & ORDERS */}
           {activeTab === 'deals' && (
             <div className="space-y-3 animate-in fade-in duration-150">
-              <div className="bg-white dark:bg-[#2C2C2E] p-4 rounded-2xl border border-black/[0.06] dark:border-white/10 shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex items-center justify-between">
+              <div className="bg-white dark:bg-[#2C2C2E] p-4 rounded-2xl border border-black/[0.06] dark:border-line shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-2">
                     <Briefcase className="w-4 h-4 text-[#0071E3]" />
@@ -1173,7 +1173,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
               </div>
 
               {((company as any)?.deals || []).length === 0 ? (
-                <div className="text-center py-12 bg-white/70 dark:bg-[#2C2C2E]/60 rounded-3xl border border-dashed border-black/[0.08] dark:border-white/10 p-6 text-[#86868B] text-xs">
+                <div className="text-center py-12 bg-white/70 dark:bg-[#2C2C2E]/60 rounded-3xl border border-dashed border-black/[0.08] dark:border-line p-6 text-[#86868B] text-xs">
                   Активних угод у CRM для цього клієнта поки немає.
                 </div>
               ) : (
@@ -1187,7 +1187,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                           onClose();
                         }
                       }}
-                      className="bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/10 hover:border-[#0071E3]/40 rounded-2xl p-4 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md cursor-pointer transition space-y-2 group active:scale-[0.99]"
+                      className="bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-line hover:border-[#0071E3]/40 rounded-2xl p-4 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md cursor-pointer transition space-y-2 group active:scale-[0.99]"
                     >
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold text-sm text-[#1D1D1F] dark:text-white group-hover:text-[#0071E3] transition truncate">
@@ -1195,11 +1195,11 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                         </h4>
                         <ChevronRight className="w-4 h-4 text-[#86868B] group-hover:text-[#0071E3] transition flex-shrink-0" />
                       </div>
-                      <div className="flex items-center justify-between text-xs pt-1 border-t border-black/[0.04] dark:border-white/5">
+                      <div className="flex items-center justify-between text-xs pt-1 border-t border-black/[0.04] dark:border-line">
                         <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
                           {new Intl.NumberFormat('uk-UA').format(d.budget || 0)} ₴
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/10 text-[#86868B] font-medium text-[10px]">
+                        <span className="px-2.5 py-0.5 rounded-full bg-black/[0.04] dark:bg-subtle text-[#86868B] font-medium text-[10px]">
                           {d.stage?.name || 'Угода'}
                         </span>
                       </div>
@@ -1215,8 +1215,8 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
       {/* POPUP MODAL: ATTACH CANDIDATE FROM POOL */}
       {isAttachCandidateModalOpen && (
         <div className="fixed inset-0 z-60 bg-black/40 backdrop-blur-xl flex items-center justify-center p-4">
-          <div className="bg-[#F5F5F7] dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/10 rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.2)] overflow-hidden animate-in fade-in zoom-in-95">
-            <div className="p-4 border-b border-black/[0.06] dark:border-white/10 flex items-center justify-between bg-white/70 dark:bg-black/30 backdrop-blur-md">
+          <div className="bg-[#F5F5F7] dark:bg-surface border border-black/[0.08] dark:border-line rounded-3xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-[0_24px_70px_rgba(0,0,0,0.2)] overflow-hidden animate-in fade-in zoom-in-95">
+            <div className="p-4 border-b border-black/[0.06] dark:border-line flex items-center justify-between bg-white/70 dark:bg-black/30 backdrop-blur-md">
               <div>
                 <h3 className="text-sm font-semibold text-[#1D1D1F] dark:text-white flex items-center gap-2">
                   <UserPlus className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -1227,14 +1227,14 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsAttachCandidateModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-black/[0.05] hover:bg-black/[0.1] dark:bg-white/10 text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white flex items-center justify-center transition active:scale-95"
+                className="w-8 h-8 rounded-full bg-black/[0.05] hover:bg-black/[0.1] dark:bg-subtle text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-ink flex items-center justify-center transition active:scale-95"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Search filter in modal */}
-            <div className="p-3 border-b border-black/[0.06] dark:border-white/10 bg-white/50 dark:bg-black/20">
+            <div className="p-3 border-b border-black/[0.06] dark:border-line bg-white/50 dark:bg-black/20">
               <div className="relative">
                 <Search className="w-4 h-4 text-[#86868B] absolute left-3 top-2.5" />
                 <input
@@ -1242,7 +1242,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                   placeholder="Пошук за посадою, країною або ПІБ кандидата..."
                   value={candidateSearch}
                   onChange={(e) => setCandidateSearch(e.target.value)}
-                  className="w-full bg-white dark:bg-[#2C2C2E] border border-black/[0.08] dark:border-white/10 rounded-full pl-9 pr-3 py-1.5 text-xs text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
+                  className="w-full bg-white dark:bg-[#2C2C2E] border border-black/[0.08] dark:border-line rounded-full pl-9 pr-3 py-1.5 text-xs text-[#1D1D1F] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 focus:border-[#0071E3] transition"
                 />
               </div>
             </div>
@@ -1261,7 +1261,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                   return (
                     <div
                       key={cand.id}
-                      className="p-3 rounded-2xl bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-white/10 hover:border-[#0071E3]/30 flex items-center justify-between gap-3 text-xs transition shadow-sm"
+                      className="p-3 rounded-2xl bg-white dark:bg-[#2C2C2E] border border-black/[0.06] dark:border-line hover:border-[#0071E3]/30 flex items-center justify-between gap-3 text-xs transition shadow-sm"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-700 dark:text-purple-300 font-semibold flex items-center justify-center flex-shrink-0">
@@ -1284,7 +1284,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                           type="button"
                           disabled={attachingId === cand.id}
                           onClick={() => handleAttachCandidate(cand.id)}
-                          className="px-3.5 py-1.5 bg-[#0071E3] hover:bg-[#0077ED] text-white rounded-full text-xs font-medium transition flex items-center gap-1 flex-shrink-0 active:scale-95 shadow-sm"
+                          className="px-3.5 py-1.5 bg-surface hover:bg-surface text-ink rounded-full text-xs font-medium transition flex items-center gap-1 flex-shrink-0 active:scale-95 shadow-sm"
                         >
                           <UserCheck className="w-3.5 h-3.5" />
                           <span>{attachingId === cand.id ? 'Прикріплення...' : 'Прив’язати'}</span>

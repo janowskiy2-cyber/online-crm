@@ -36,41 +36,41 @@ export const LossReasonModal: React.FC<LossReasonModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150">
       <div
         role="dialog"
         aria-modal="true"
-        className="relative bg-[#0a0f1c]/95 border border-white/[0.12] rounded-3xl w-full max-w-md shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden backdrop-blur-2xl"
+        className="relative bg-surface border border-line rounded-3xl w-full max-w-md shadow-popover overflow-hidden backdrop-blur-2xl"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-rose-400/50 to-transparent pointer-events-none" />
-        <div className="h-16 px-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+        <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-subtle">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30">
+            <div className="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center border border-rose-500/30">
               <AlertOctagon className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                 <span>Причина закриття угоди</span>
-                <span className="text-[10px] bg-rose-500/20 text-rose-300 font-extrabold px-2 py-0.5 rounded-full border border-rose-500/30">
+                <span className="text-[10px] bg-rose-500/20 text-rose-700 dark:text-rose-300 font-extrabold px-2 py-0.5 rounded-full border border-rose-500/30">
                   ВТРАТА
                 </span>
               </h3>
-              <p className="text-[11px] text-slate-400">Фіксація аналітики та причин відмови клієнта</p>
+              <p className="text-[11px] text-ink-muted">Фіксація аналітики та причин відмови клієнта</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-white rounded-xl transition hover:bg-white/10">
+          <button onClick={onClose} className="p-2 text-ink-muted hover:text-ink rounded-xl transition hover:bg-subtle">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
-          <div className="p-3 bg-white/5 border border-white/10 rounded-2xl">
-            <p className="text-[11px] text-slate-400 font-medium mb-0.5">Угода:</p>
-            <p className="text-white font-bold truncate text-sm">{dealTitle}</p>
+          <div className="p-3 bg-subtle border border-line rounded-2xl">
+            <p className="text-[11px] text-ink-muted font-medium mb-0.5">Угода:</p>
+            <p className="text-ink font-bold truncate text-sm">{dealTitle}</p>
           </div>
 
           <div className="space-y-2">
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+            <label className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
               Оберіть причину відмови:
             </label>
             <div className="space-y-2">
@@ -79,8 +79,8 @@ export const LossReasonModal: React.FC<LossReasonModalProps> = ({
                   key={idx}
                   className={`flex items-center gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
                     selectedReason === r
-                      ? 'bg-rose-500/20 border-rose-500/60 text-white font-bold shadow-md shadow-rose-900/20'
-                      : 'bg-slate-900/50 border-white/10 text-slate-300 hover:bg-white/5 hover:border-white/20'
+                      ? 'bg-rose-500/20 border-rose-500/60 text-ink font-bold shadow-md shadow-rose-900/20'
+                      : 'bg-surface border-line text-ink-2 hover:bg-subtle hover:border-line'
                   }`}
                 >
                   <input
@@ -98,7 +98,7 @@ export const LossReasonModal: React.FC<LossReasonModalProps> = ({
 
           {selectedReason.includes('Інша причина') && (
             <div>
-              <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+              <label className="text-[11px] font-semibold text-ink-2 block mb-1">
                 Опишіть детальну причину:
               </label>
               <textarea
@@ -106,17 +106,17 @@ export const LossReasonModal: React.FC<LossReasonModalProps> = ({
                 value={customReason}
                 onChange={(e) => setCustomReason(e.target.value)}
                 placeholder="Вкажіть, що саме пішло не так..."
-                className="w-full bg-slate-900/80 border border-white/15 rounded-2xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 transition"
+                className="w-full bg-surface border border-line rounded-2xl p-3 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-rose-500 transition"
                 required
               />
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/10">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 rounded-xl text-xs font-semibold transition border border-white/10"
+              className="px-4 py-2 bg-subtle hover:bg-hover text-ink-2 rounded-xl text-xs font-semibold transition border border-line"
             >
               Скасувати
             </button>

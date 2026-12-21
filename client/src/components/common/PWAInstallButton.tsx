@@ -91,7 +91,7 @@ export const PWAInstallButton: React.FC = () => {
           onClick={() => setShowIOSTip(false)}
         >
           <div 
-            className="bg-[#0e131f] border border-slate-700/80 rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 animate-in fade-in slide-in-from-bottom-6"
+            className="bg-surface border border-slate-700/80 rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 animate-in fade-in slide-in-from-bottom-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

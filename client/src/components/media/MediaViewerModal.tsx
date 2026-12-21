@@ -90,15 +90,15 @@ export const MediaViewerModal: React.FC<MediaViewerModalProps> = ({
   const handleRotate = () => setRotation(prev => (prev + 90) % 360);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col justify-between p-4 font-['Inter',sans-serif] animate-in fade-in">
+    <div className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex flex-col justify-between p-4 font-['Inter',sans-serif] animate-in fade-in">
       
       {/* Top Toolbar */}
-      <div className="h-14 px-6 bg-[#0e1320]/90 border border-slate-800 rounded-2xl flex items-center justify-between text-white flex-shrink-0 mb-3 shadow-2xl">
+      <div className="h-14 px-6 bg-surface border border-line rounded-2xl flex items-center justify-between text-ink flex-shrink-0 mb-3 shadow-2xl">
         <div className="flex items-center gap-3 min-w-0">
-          <FileText className="w-5 h-5 text-blue-400 flex-shrink-0" />
+          <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
           <div className="truncate">
             <h3 className="font-bold text-xs sm:text-sm truncate">{title}</h3>
-            <span className="text-[10px] text-slate-400 uppercase font-mono">{mediaType}</span>
+            <span className="text-[10px] text-ink-muted uppercase font-mono">{mediaType}</span>
           </div>
         </div>
 
@@ -109,21 +109,21 @@ export const MediaViewerModal: React.FC<MediaViewerModalProps> = ({
               <button
                 onClick={handleZoomOut}
                 title="Зменшити"
-                className="p-2 text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 rounded-xl transition"
+                className="p-2 text-ink-2 hover:text-ink bg-subtle hover:bg-hover rounded-xl transition"
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
               <button
                 onClick={handleZoomIn}
                 title="Збільшити"
-                className="p-2 text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 rounded-xl transition"
+                className="p-2 text-ink-2 hover:text-ink bg-subtle hover:bg-hover rounded-xl transition"
               >
                 <ZoomIn className="w-4 h-4" />
               </button>
               <button
                 onClick={handleRotate}
                 title="Повернути на 90°"
-                className="p-2 text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 rounded-xl transition"
+                className="p-2 text-ink-2 hover:text-ink bg-subtle hover:bg-hover rounded-xl transition"
               >
                 <RotateCw className="w-4 h-4" />
               </button>
@@ -135,7 +135,7 @@ export const MediaViewerModal: React.FC<MediaViewerModalProps> = ({
             target="_blank"
             rel="noreferrer"
             title="Відкрити у новій вкладці"
-            className="p-2 text-slate-300 hover:text-blue-400 bg-slate-800/80 hover:bg-slate-700 rounded-xl transition flex items-center gap-1.5 text-xs font-bold"
+            className="p-2 text-ink-2 hover:text-blue-400 bg-subtle hover:bg-hover rounded-xl transition flex items-center gap-1.5 text-xs font-bold"
           >
             <ExternalLink className="w-4 h-4" />
             <span className="hidden sm:inline">Відкрити</span>
@@ -147,7 +147,7 @@ export const MediaViewerModal: React.FC<MediaViewerModalProps> = ({
             target="_blank"
             rel="noreferrer"
             title="Завантажити файл"
-            className="p-2 text-slate-300 hover:text-emerald-400 bg-slate-800/80 hover:bg-slate-700 rounded-xl transition flex items-center gap-1.5 text-xs font-bold"
+            className="p-2 text-ink-2 hover:text-emerald-400 bg-subtle hover:bg-hover rounded-xl transition flex items-center gap-1.5 text-xs font-bold"
           >
             <Download className="w-4 h-4" />
             <span className="hidden sm:inline">Завантажити</span>
@@ -156,7 +156,7 @@ export const MediaViewerModal: React.FC<MediaViewerModalProps> = ({
           <button
             onClick={onClose}
             title="Закрити"
-            className="p-2 text-slate-400 hover:text-white hover:bg-rose-500/20 rounded-xl transition ml-2"
+            className="p-2 text-ink-muted hover:text-ink hover:bg-rose-500/20 rounded-xl transition ml-2"
           >
             <X className="w-5 h-5" />
           </button>
@@ -164,27 +164,27 @@ export const MediaViewerModal: React.FC<MediaViewerModalProps> = ({
       </div>
 
       {/* Main Media Canvas */}
-      <div className="flex-1 flex items-center justify-center overflow-hidden relative rounded-2xl bg-[#080c14] border border-slate-800/60 p-2">
+      <div className="flex-1 flex items-center justify-center overflow-hidden relative rounded-2xl bg-surface border border-line p-2">
         {hasError ? (
-          <div className="max-w-md w-full bg-[#111827]/95 border border-amber-500/30 rounded-2xl p-6 text-center space-y-4 shadow-2xl backdrop-blur-md animate-in fade-in zoom-in-95">
-            <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto shadow-lg shadow-amber-500/10">
+          <div className="max-w-md w-full bg-surface border border-amber-500/30 rounded-2xl p-6 text-center space-y-4 shadow-2xl backdrop-blur-md animate-in fade-in zoom-in-95">
+            <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto shadow-lg shadow-amber-500/10">
               <FileText className="w-7 h-7" />
             </div>
             <div>
-              <h4 className="font-bold text-white text-sm sm:text-base">Файл недоступний у сховищі</h4>
-              <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              <h4 className="font-bold text-ink text-sm sm:text-base">Файл недоступний у сховищі</h4>
+              <p className="text-xs text-ink-muted mt-1.5 leading-relaxed">
                 Тимчасове посилання на цей файл застаріло або сервер оновлювався (HTTP 404).
               </p>
               {title && (
-                <div className="mt-2 text-[11px] font-mono text-slate-300 bg-slate-900/90 px-3 py-1.5 rounded-lg truncate border border-slate-800">
+                <div className="mt-2 text-[11px] font-mono text-ink-2 bg-surface px-3 py-1.5 rounded-lg truncate border border-line">
                   {title}
                 </div>
               )}
             </div>
 
-            <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3 text-left text-[11px] text-blue-300 space-y-1.5">
-              <p className="font-semibold text-blue-200">💡 Що робити:</p>
-              <ul className="list-disc list-inside space-y-0.5 text-slate-300">
+            <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3 text-left text-[11px] text-blue-700 dark:text-blue-300 space-y-1.5">
+              <p className="font-semibold text-blue-800 dark:text-blue-200">💡 Що робити:</p>
+              <ul className="list-disc list-inside space-y-0.5 text-ink-2">
                 {title?.toLowerCase().includes('кп') || title?.toLowerCase().includes('комерці') || title?.toLowerCase().includes('кошторис') ? (
                   <li>Сформуйте свіжу Комерційну Пропозицію (КП) у картці угоди в один клік.</li>
                 ) : null}
@@ -194,7 +194,7 @@ export const MediaViewerModal: React.FC<MediaViewerModalProps> = ({
             </div>
 
             {refetchError && (
-              <p className="text-[11px] text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg p-2 text-center">
+              <p className="text-[11px] text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg p-2 text-center">
                 ⚠️ {refetchError}
               </p>
             )}
@@ -214,7 +214,7 @@ export const MediaViewerModal: React.FC<MediaViewerModalProps> = ({
                 href={resolvedUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5"
+                className="px-4 py-2 bg-subtle hover:bg-hover text-ink-2 hover:text-ink rounded-xl text-xs font-semibold transition flex items-center gap-1.5"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>Пряме посилання</span>
@@ -269,12 +269,12 @@ export const MediaViewerModal: React.FC<MediaViewerModalProps> = ({
             autoPlay
             src={resolvedUrl}
             onError={() => setHasError(true)}
-            className="max-h-full max-w-full rounded-2xl shadow-2xl border border-slate-800"
+            className="max-h-full max-w-full rounded-2xl shadow-2xl border border-line"
           />
         ) : (
-          <div className="text-center text-slate-400 space-y-4 p-8">
+          <div className="text-center text-ink-muted space-y-4 p-8">
             <FileText className="w-16 h-16 text-blue-500 mx-auto" />
-            <h4 className="font-bold text-white text-base">{title}</h4>
+            <h4 className="font-bold text-ink text-base">{title}</h4>
             <p className="text-xs">Цей формат документа оптимізовано для перегляду у зовнішньому вікні.</p>
             <a
               href={resolvedUrl}

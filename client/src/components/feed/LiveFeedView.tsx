@@ -1,30 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  MessageSquare, 
-  CheckSquare, 
-  Calendar, 
-  HelpCircle, 
-  Paperclip, 
-  Send, 
-  Heart, 
-  Eye, 
-  Share2, 
-  FileText, 
-  MoreHorizontal, 
-  Search, 
-  Smile, 
-  ThumbsUp, 
+import {
+  MessageSquare,
+  CheckSquare,
+  Calendar,
+  HelpCircle,
+  Paperclip,
+  Send,
+  Heart,
+  Eye,
+  FileText,
+  Search,
   MessageCircle,
   Download,
-  Edit3,
-  Filter,
-  CheckCircle2,
-  Sparkles,
   Pin,
   Loader2
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import { showToast } from '../common/ToastProvider';
 
 interface FeedComment {
   id: string;
@@ -59,23 +52,19 @@ export const LiveFeedView: React.FC = () => {
   const { currentUser } = useAuth();
   const [activeTab, setActiveTab] = useState<'message' | 'task' | 'event' | 'poll' | 'file'>('message');
   const [postText, setPostText] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [isPinnedPost, setIsPinnedPost] = useState(false);
   const [activeReactionPostId, setActiveReactionPostId] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [isPosting, setIsPosting] = useState(false);
-
-  // Comments state
   const [commentInputs, setCommentInputs] = useState<{ [postId: string]: string }>({});
   const [posts, setPosts] = useState<FeedPost[]>([]);
 
   const fetchPosts = async () => {
     try {
-      setIsLoading(true);
       const res = await api.get('/feed');
       if (res.data && Array.isArray(res.data) && res.data.length > 0) {
         setPosts(res.data);
       } else {
-        // Default seed fallback if DB is initially empty
         setPosts([
           {
             id: '1',
@@ -84,35 +73,17 @@ export const LiveFeedView: React.FC = () => {
             authorRole: 'Юрист (Візи)',
             recipient: 'Всім співробітникам',
             date: 'Сьогодні о 10:35',
-            text: 'Шановні колеги! Оновили шаблон комерційної пропозиції для заводів та додали новий розрахунок траншів 4х25%. Прохання ознайомитися та використовувати в роботі з новими роботодавцями.',
-            file: {
-              name: 'Новий_договір_та_КП_2026.docx',
-              size: '6.43 КБ',
-              version: 4
-            },
-            reactions: [
-              { type: '👍', count: 3, users: ['Катерина Шеленкова', 'Дмитро Філаткін', 'Олег Строкатий'] },
-              { type: '❤️', count: 2, users: ['Оксана Черезова', 'Роман Яновський'] }
-            ],
+            text: 'Шановні колеги! Оновили шаблон комерційної пропозиції для заводів та додали новий розрахунок траншів 4×25%. Прохання ознайомитися та використовувати в роботі.',
+            file: { name: 'Новий_договір_та_КП_2026.docx', size: '6.43 КБ', version: 4 },
+            reactions: [{ type: '👍', count: 3, users: ['Катерина Шеленкова', 'Дмитро Філаткін', 'Олег Строкатий'] }],
             views: 18,
             isPinned: true,
-            comments: [
-              {
-                id: 'c1',
-                author: 'Катерина Шеленкова',
-                avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=face',
-                date: 'Сьогодні о 10:48',
-                text: 'Завантажила нову редакцію зі змінами юридичного відділу щодо відповідальності за робочу візу D.',
-                likes: 2
-              }
-            ]
+            comments: []
           }
         ]);
       }
     } catch (e) {
       console.warn('Live feed fetch error:', e);
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -123,7 +94,6 @@ export const LiveFeedView: React.FC = () => {
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!postText.trim() || isPosting) return;
-
     try {
       setIsPosting(true);
       const res = await api.post('/feed', {
@@ -132,14 +102,14 @@ export const LiveFeedView: React.FC = () => {
         type: activeTab,
         isPinned: isPinnedPost
       });
-
       if (res.data) {
         setPosts(prev => [res.data, ...prev]);
         setPostText('');
         setIsPinnedPost(false);
+        showToast('Повідомлення опубліковано');
       }
-    } catch (e) {
-      alert('Помилка створення публікації в базі даних');
+    } catch {
+      showToast('Помилка створення публікації', 'error');
     } finally {
       setIsPosting(false);
     }
@@ -149,32 +119,29 @@ export const LiveFeedView: React.FC = () => {
     try {
       const res = await api.post(`/feed/${postId}/reactions`, { emoji });
       if (res.data?.reactions) {
-        setPosts(prev => prev.map(p => p.id === postId ? { ...p, reactions: res.data.reactions } : p));
+        setPosts(prev => prev.map(p => (p.id === postId ? { ...p, reactions: res.data.reactions } : p)));
       }
-    } catch (e) {
-      // optimistic fallback
-      setPosts(prev => prev.map(p => {
-        if (p.id !== postId) return p;
-        const myName = currentUser?.name || 'Ви';
-        const existing = p.reactions.find(r => r.type === emoji);
-        let updatedReactions = [...p.reactions];
-
-        if (existing) {
-          if (existing.users.includes(myName)) {
-            updatedReactions = updatedReactions.map(r => 
-              r.type === emoji ? { ...r, count: r.count - 1, users: r.users.filter(u => u !== myName) } : r
-            ).filter(r => r.count > 0);
+    } catch {
+      setPosts(prev =>
+        prev.map(p => {
+          if (p.id !== postId) return p;
+          const myName = currentUser?.name || 'Ви';
+          const existing = p.reactions.find(r => r.type === emoji);
+          let updated = [...p.reactions];
+          if (existing) {
+            if (existing.users.includes(myName)) {
+              updated = updated
+                .map(r => (r.type === emoji ? { ...r, count: r.count - 1, users: r.users.filter(u => u !== myName) } : r))
+                .filter(r => r.count > 0);
+            } else {
+              updated = updated.map(r => (r.type === emoji ? { ...r, count: r.count + 1, users: [...r.users, myName] } : r));
+            }
           } else {
-            updatedReactions = updatedReactions.map(r => 
-              r.type === emoji ? { ...r, count: r.count + 1, users: [...r.users, myName] } : r
-            );
+            updated.push({ type: emoji, count: 1, users: [myName] });
           }
-        } else {
-          updatedReactions.push({ type: emoji, count: 1, users: [myName] });
-        }
-
-        return { ...p, reactions: updatedReactions };
-      }));
+          return { ...p, reactions: updated };
+        })
+      );
     }
     setActiveReactionPostId(null);
   };
@@ -182,18 +149,14 @@ export const LiveFeedView: React.FC = () => {
   const handleAddComment = async (postId: string) => {
     const text = commentInputs[postId];
     if (!text?.trim()) return;
-
     try {
       const res = await api.post(`/feed/${postId}/comments`, { text: text.trim() });
       if (res.data) {
-        setPosts(prev => prev.map(p => p.id === postId ? {
-          ...p,
-          comments: [...p.comments, res.data]
-        } : p));
+        setPosts(prev => prev.map(p => (p.id === postId ? { ...p, comments: [...p.comments, res.data] } : p)));
         setCommentInputs(prev => ({ ...prev, [postId]: '' }));
       }
-    } catch (e) {
-      alert('Помилка надсилання коментаря');
+    } catch {
+      showToast('Помилка надсилання коментаря', 'error');
     }
   };
 
@@ -201,329 +164,259 @@ export const LiveFeedView: React.FC = () => {
     try {
       const res = await api.post(`/feed/${postId}/pin`);
       if (res.data?.success) {
-        setPosts(prev => prev.map(p => p.id === postId ? { ...p, isPinned: res.data.isPinned } : p));
+        setPosts(prev => prev.map(p => (p.id === postId ? { ...p, isPinned: res.data.isPinned } : p)));
+        showToast(res.data.isPinned ? 'Закріплено як оголошення' : 'Відкріплено');
       }
-    } catch (e) {}
+    } catch {}
   };
 
-  const availableEmojis = ['👍', '❤️', '😆', '😮', '😢', '😡', '🎉', '🔥'];
+  const visiblePosts = searchQuery.trim()
+    ? posts.filter(p => `${p.author} ${p.text}`.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+    : posts;
+
+  const availableEmojis = ['👍', '❤️', '🎉', '🔥', '👏'];
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 font-sans text-slate-100">
-      
-      {/* Top Publisher Canvas */}
-      <div className="crm-surface-glass rounded-2xl overflow-hidden specular-rim">
-        {/* Action Tabs */}
-        <div className="flex items-center gap-1 sm:gap-2 px-4 pt-3 border-b border-white/10 overflow-x-auto text-xs font-semibold">
-          {[
-            { id: 'message', label: 'Повідомлення', icon: MessageSquare },
-            { id: 'task', label: 'Завдання', icon: CheckSquare },
-            { id: 'event', label: 'Подія', icon: Calendar },
-            { id: 'poll', label: 'Опитування', icon: HelpCircle },
-            { id: 'file', label: 'Файл', icon: Paperclip },
-          ].map(tab => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`pb-2.5 px-3 flex items-center gap-1.5 transition whitespace-nowrap border-b-2 ${
-                  isActive 
-                    ? 'border-blue-500 text-blue-400 font-bold' 
-                    : 'border-transparent text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+    <div className="flex-1 flex flex-col min-h-0 bg-canvas overflow-hidden font-sans">
+      <header className="h-12 px-4 bg-surface border-b border-line flex items-center justify-between gap-3 flex-shrink-0">
+        <div className="flex items-center gap-2.5">
+          <h1 className="font-display text-sm font-semibold text-ink tracking-tight">Стрічка команди</h1>
+          <span className="font-mono text-xs text-ink-muted">{posts.length} подій</span>
         </div>
 
-        {/* Input Area */}
-        <form onSubmit={handleCreatePost} className="p-4 space-y-3">
-          <textarea
-            rows={3}
-            placeholder="Написати повідомлення для команди чи відділу..."
-            value={postText}
-            onChange={(e) => setPostText(e.target.value)}
-            className="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none resize-none"
+        <div className="relative w-52 hidden sm:block">
+          <Search className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" strokeWidth={1.7} />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Пошук у стрічці..."
+            className="crm-input h-8 pl-8 text-xs"
           />
-
-          <div className="flex items-center justify-between pt-2 border-t border-white/10">
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <span>Одержувач:</span>
-              <span className="px-2 py-0.5 rounded-lg bg-blue-500/20 text-blue-300 font-bold border border-blue-500/30">
-                Всім співробітникам
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsPinnedPost(!isPinnedPost)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
-                  isPinnedPost
-                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                    : 'text-slate-400 hover:text-slate-200 border-white/10'
-                }`}
-                title="Закріпити як важливе оголошення в правому віджеті"
-              >
-                <Pin className="w-3 h-3" />
-                <span>Важливе оголошення</span>
-              </button>
-            </div>
-
-            <button
-              type="submit"
-              disabled={!postText.trim() || isPosting}
-              className="px-5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-blue-500/20 flex items-center gap-1.5"
-            >
-              {isPosting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-              <span>{isPosting ? 'Публікація...' : 'Опублікувати'}</span>
-            </button>
-          </div>
-        </form>
-      </div>
-
-      {/* Subheader: Feed Title & Filter Search */}
-      <div className="flex items-center justify-between px-1 pt-1">
-        <h2 className="font-display text-lg font-bold text-white flex items-center gap-2.5 tracking-tight">
-          <span>Жива стрічка</span>
-          <span className="font-mono tabular-nums text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-400/25">
-            {posts.length} подій
-          </span>
-        </h2>
-
-        <div className="flex items-center gap-2">
-          <div className="relative hidden sm:block">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Фільтр + пошук..."
-              className="pl-8 pr-4 py-1.5 bg-slate-900/60 border border-white/10 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 w-48"
-            />
-          </div>
         </div>
-      </div>
+      </header>
 
-      {/* Posts Stream */}
-      <div className="space-y-4">
-        {posts.map(post => (
-          <div 
-            key={post.id}
-            className="bitrix-widget-card p-5 space-y-4 transition hover:border-white/[0.16] specular-rim"
-          >
-            {/* Header: Author & Recipient */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                {post.authorAvatar ? (
-                  <img
-                    src={post.authorAvatar}
-                    alt={post.author}
-                    className="w-9 h-9 rounded-2xl object-cover border border-white/20 shadow-md flex-shrink-0"
-                  />
-                ) : (
-                  <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-blue-600 to-sky-400 flex items-center justify-center font-bold text-xs text-white shadow-md flex-shrink-0">
-                    {post.author?.[0] || 'U'}
-                  </div>
-                )}
-                <div>
-                  <div className="flex items-center gap-1.5 text-xs">
-                    <span className="font-bold text-white hover:text-blue-400 cursor-pointer">{post.author}</span>
-                    <span className="text-slate-500">➔</span>
-                    <span className="text-blue-400 font-semibold">{post.recipient}</span>
-                    {post.isPinned && (
-                      <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold flex items-center gap-1">
-                        <Pin className="w-2.5 h-2.5" />
-                        <span>Закріплено</span>
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-[10px] text-slate-400 flex items-center gap-2">
-                    <span>{post.date}</span>
-                    {post.authorRole && (
-                      <span className="text-slate-500">• {post.authorRole}</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <button 
-                onClick={() => handleTogglePin(post.id)}
-                title={post.isPinned ? 'Відкріпити оголошення' : 'Закріпити оголошення'}
-                className={`p-1.5 rounded-lg transition ${
-                  post.isPinned ? 'text-amber-400 bg-amber-500/10' : 'text-slate-500 hover:text-white'
-                }`}
-              >
-                <Pin className="w-3.5 h-3.5" />
-              </button>
+      <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+        <div className="max-w-3xl mx-auto space-y-4">
+          {/* Publisher Card */}
+          <div className="bg-surface border border-line rounded-xl overflow-hidden shadow-xs">
+            <div className="flex items-center gap-1 px-3 pt-2 border-b border-line overflow-x-auto text-xs">
+              {[
+                { id: 'message' as const, label: 'Повідомлення', icon: MessageSquare },
+                { id: 'task' as const, label: 'Завдання', icon: CheckSquare },
+                { id: 'event' as const, label: 'Подія', icon: Calendar },
+                { id: 'poll' as const, label: 'Опитування', icon: HelpCircle },
+                { id: 'file' as const, label: 'Файл', icon: Paperclip }
+              ].map(tab => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`pb-2 px-2.5 flex items-center gap-1.5 border-b-2 transition whitespace-nowrap ${
+                      isActive ? 'border-ink text-ink font-medium' : 'border-transparent text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" strokeWidth={1.65} />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Post Content */}
-            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-              {post.text}
-            </p>
-
-            {/* Attached Document Card (if any) */}
-            {post.file && (
-              <div className="p-3 bg-white/[0.03] border border-white/10 rounded-2xl flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-400 flex-shrink-0">
-                    <FileText className="w-4 h-4" />
-                  </div>
-                  <div className="truncate">
-                    <div className="font-bold text-slate-200 truncate">{post.file.name}</div>
-                    <div className="text-[10px] text-slate-400">
-                      {post.file.size} {post.file.version ? `• Версія ${post.file.version}` : ''}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button className="px-2.5 py-1 text-[11px] font-semibold text-blue-400 hover:bg-blue-500/10 rounded-lg transition">
-                    Редагувати
-                  </button>
-                  <button className="p-1.5 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition" title="Завантажити">
-                    <Download className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Social Action Bar & Reaction Picker */}
-            <div className="pt-2 border-t border-white/10 flex items-center justify-between relative">
-              <div className="flex items-center gap-3 text-xs">
-                {/* Like / Reaction Button with Emoji Picker popup on hover/click */}
-                <div className="relative">
+            <form onSubmit={handleCreatePost} className="p-4 space-y-3">
+              <textarea
+                rows={3}
+                placeholder="Написати повідомлення або оголошення для команди..."
+                value={postText}
+                onChange={(e) => setPostText(e.target.value)}
+                className="w-full bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none resize-none"
+              />
+              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-line flex-wrap">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="crm-badge bg-subtle border-line text-ink-2">Всім співробітникам</span>
                   <button
                     type="button"
-                    onClick={() => setActiveReactionPostId(activeReactionPostId === post.id ? null : post.id)}
-                    className="flex items-center gap-1.5 font-semibold text-slate-400 hover:text-rose-400 transition"
+                    onClick={() => setIsPinnedPost(p => !p)}
+                    className={`h-7 px-2.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 transition ${
+                      isPinnedPost
+                        ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30'
+                        : 'bg-surface text-ink-2 border-line hover:bg-hover'
+                    }`}
                   >
-                    <Heart className="w-4 h-4 text-rose-400" />
-                    <span>Мені подобається</span>
+                    <Pin className="w-3 h-3" />
+                    <span>Закріпити в «Сьогодні»</span>
                   </button>
-
-                  {/* Reaction Hover Menu */}
-                  {activeReactionPostId === post.id && (
-                    <div className="absolute -top-12 left-0 z-30 p-1.5 bg-slate-800/95 backdrop-blur-md border border-white/20 rounded-2xl shadow-2xl flex items-center gap-1 animate-in fade-in zoom-in-95">
-                      {availableEmojis.map(emoji => (
-                        <button
-                          key={emoji}
-                          type="button"
-                          onClick={() => handleAddReaction(post.id, emoji)}
-                          className="w-8 h-8 rounded-xl hover:bg-white/10 flex items-center justify-center text-base transition transform hover:scale-125"
-                        >
-                          {emoji}
-                        </button>
-                      ))}
-                    </div>
-                  )}
                 </div>
 
-                <button 
-                  onClick={() => {
-                    const el = document.getElementById(`comment-input-${post.id}`);
-                    el?.focus();
-                  }}
-                  className="flex items-center gap-1.5 font-semibold text-slate-400 hover:text-blue-400 transition"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>Коментувати</span>
+                <button type="submit" disabled={!postText.trim() || isPosting} className="crm-btn-primary h-8">
+                  {isPosting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                  <span>Опублікувати</span>
                 </button>
               </div>
+            </form>
+          </div>
 
-              <div className="flex items-center gap-1 text-[11px] text-slate-500 font-mono">
-                <Eye className="w-3.5 h-3.5" />
-                <span>{post.views}</span>
-              </div>
-            </div>
-
-            {/* Reaction Pill Counters */}
-            {post.reactions.length > 0 && (
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {post.reactions.map((r, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => handleAddReaction(post.id, r.type)}
-                    title={r.users.join(', ')}
-                    className="px-2.5 py-1 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 flex items-center gap-1.5 text-xs font-semibold transition"
-                  >
-                    <span>{r.type}</span>
-                    <span className="text-slate-300 font-bold">{r.count}</span>
-                    <span className="text-[10px] text-slate-400 hidden sm:inline truncate max-w-[120px]">
-                      {r.users[0]}{r.users.length > 1 ? ` та ще ${r.users.length - 1}` : ''}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Comments Thread */}
-            {post.comments.length > 0 && (
-              <div className="space-y-2.5 pt-2 pl-3 sm:pl-4 border-l-2 border-white/10">
-                {post.comments.map(comment => (
-                  <div key={comment.id} className="flex gap-2.5 items-start text-xs">
-                    {comment.avatar ? (
-                      <img
-                        src={comment.avatar}
-                        alt={comment.author}
-                        className="w-7 h-7 rounded-xl object-cover border border-white/20 flex-shrink-0 mt-0.5"
-                      />
+          {/* Posts Stream */}
+          <div className="space-y-3">
+            {visiblePosts.map(post => (
+              <article key={post.id} className="bg-surface border border-line rounded-xl p-5 shadow-xs space-y-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {post.authorAvatar ? (
+                      <img src={post.authorAvatar} alt={post.author} className="w-8 h-8 rounded-full object-cover ring-1 ring-line flex-shrink-0" />
                     ) : (
-                      <div className="w-7 h-7 rounded-xl bg-slate-800 flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0 mt-0.5">
-                        {comment.author?.[0] || 'U'}
+                      <div className="w-8 h-8 rounded-full bg-subtle border border-line flex items-center justify-center font-semibold text-xs text-ink flex-shrink-0">
+                        {post.author?.[0] || 'U'}
                       </div>
                     )}
-                    <div className="flex-1 space-y-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-white truncate">{comment.author}</span>
-                        <span className="text-[10px] text-slate-500">{comment.date}</span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 text-xs flex-wrap">
+                        <span className="font-semibold text-ink">{post.author}</span>
+                        <span className="text-ink-muted">·</span>
+                        <span className="text-ink-2">{post.recipient}</span>
+                        {post.isPinned && (
+                          <span className="crm-badge bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25">
+                            Закріплено
+                          </span>
+                        )}
                       </div>
-                      <p className="text-slate-300 leading-relaxed bg-white/[0.02] p-2.5 rounded-xl border border-white/5">
-                        {comment.text}
-                      </p>
-                      {comment.file && (
-                        <div className="text-[11px] text-blue-400 flex items-center gap-1 pl-1">
-                          <FileText className="w-3 h-3" />
-                          <span>{comment.file.name}</span>
+                      <div className="text-[11px] text-ink-muted">
+                        {post.date} {post.authorRole ? `· ${post.authorRole}` : ''}
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleTogglePin(post.id)}
+                    title={post.isPinned ? 'Відкріпити' : 'Закріпити'}
+                    className={`crm-btn-ghost w-7 h-7 p-0 ${post.isPinned ? 'text-amber-500' : ''}`}
+                  >
+                    <Pin className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <p className="text-sm text-ink leading-relaxed whitespace-pre-wrap">{post.text}</p>
+
+                {post.file && (
+                  <div className="p-3 bg-subtle border border-line rounded-lg flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <FileText className="w-4 h-4 text-ink-2 flex-shrink-0" />
+                      <div className="min-w-0">
+                        <div className="font-medium text-ink truncate">{post.file.name}</div>
+                        <div className="text-[11px] text-ink-muted">
+                          {post.file.size} {post.file.version ? `· Версія ${post.file.version}` : ''}
+                        </div>
+                      </div>
+                    </div>
+                    <button type="button" className="crm-btn-ghost w-7 h-7 p-0" title="Завантажити">
+                      <Download className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+
+                <div className="pt-2.5 border-t border-line flex items-center justify-between gap-2 text-xs relative">
+                  <div className="flex items-center gap-4">
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setActiveReactionPostId(activeReactionPostId === post.id ? null : post.id)}
+                        className="flex items-center gap-1.5 text-ink-2 hover:text-ink transition"
+                      >
+                        <Heart className="w-3.5 h-3.5" strokeWidth={1.7} />
+                        <span>Реакція</span>
+                      </button>
+
+                      {activeReactionPostId === post.id && (
+                        <div className="absolute -top-11 left-0 z-30 p-1 bg-surface border border-line rounded-xl shadow-popover flex items-center gap-1">
+                          {availableEmojis.map(emoji => (
+                            <button
+                              key={emoji}
+                              type="button"
+                              onClick={() => handleAddReaction(post.id, emoji)}
+                              className="w-7 h-7 rounded-lg hover:bg-hover flex items-center justify-center text-sm transition"
+                            >
+                              {emoji}
+                            </button>
+                          ))}
                         </div>
                       )}
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => document.getElementById(`comment-input-${post.id}`)?.focus()}
+                      className="flex items-center gap-1.5 text-ink-2 hover:text-ink transition"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" strokeWidth={1.7} />
+                      <span>Коментувати</span>
+                    </button>
                   </div>
-                ))}
-              </div>
-            )}
 
-            {/* Add Comment Input */}
-            <div className="flex items-center gap-2 pt-2">
-              <input
-                id={`comment-input-${post.id}`}
-                type="text"
-                placeholder="Написати коментар..."
-                value={commentInputs[post.id] || ''}
-                onChange={(e) => setCommentInputs({ ...commentInputs, [post.id]: e.target.value })}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleAddComment(post.id);
-                  }
-                }}
-                className="flex-1 bg-white/[0.04] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-              />
-              <button
-                type="button"
-                onClick={() => handleAddComment(post.id)}
-                className="p-2 bg-blue-600/30 hover:bg-blue-600/50 text-blue-400 border border-blue-500/40 rounded-xl transition"
-              >
-                <Send className="w-3.5 h-3.5" />
-              </button>
-            </div>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-mono text-ink-muted">
+                    <Eye className="w-3.5 h-3.5" />
+                    {post.views}
+                  </span>
+                </div>
+
+                {post.reactions.length > 0 && (
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {post.reactions.map((r, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => handleAddReaction(post.id, r.type)}
+                        title={r.users.join(', ')}
+                        className="px-2 py-0.5 rounded-full bg-subtle hover:bg-hover border border-line flex items-center gap-1 text-xs transition"
+                      >
+                        <span>{r.type}</span>
+                        <span className="font-mono text-[11px] font-medium text-ink">{r.count}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {post.comments.length > 0 && (
+                  <div className="space-y-2 pt-2 pl-3 border-l-2 border-line">
+                    {post.comments.map(c => (
+                      <div key={c.id} className="text-xs space-y-0.5">
+                        <div className="flex items-center justify-between">
+                          <span className="font-medium text-ink">{c.author}</span>
+                          <span className="text-[10.5px] text-ink-muted">{c.date}</span>
+                        </div>
+                        <p className="text-ink-2 leading-relaxed">{c.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex items-center gap-2 pt-1">
+                  <input
+                    id={`comment-input-${post.id}`}
+                    type="text"
+                    placeholder="Написати коментар..."
+                    value={commentInputs[post.id] || ''}
+                    onChange={(e) => setCommentInputs({ ...commentInputs, [post.id]: e.target.value })}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddComment(post.id);
+                      }
+                    }}
+                    className="crm-input h-8 text-xs flex-1"
+                  />
+                  <button type="button" onClick={() => handleAddComment(post.id)} className="crm-btn-secondary h-8 w-8 p-0">
+                    <Send className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </article>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
-
     </div>
   );
 };

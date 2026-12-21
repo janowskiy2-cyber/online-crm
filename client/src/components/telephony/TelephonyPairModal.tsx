@@ -62,47 +62,47 @@ export const TelephonyPairModal: React.FC<TelephonyPairModalProps> = ({ onClose 
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150">
       <div
         role="dialog"
         aria-modal="true"
-        className="relative overflow-hidden bg-[#0a0f1c]/95 border border-blue-400/25 rounded-3xl w-full max-w-lg shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl text-slate-100"
+        className="relative overflow-hidden bg-surface border border-blue-400/25 rounded-3xl w-full max-w-lg shadow-popover backdrop-blur-2xl text-ink"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/55 to-transparent pointer-events-none" />
 
         {/* Header */}
-        <div className="h-16 px-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+        <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-subtle">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30 shadow-[0_0_12px_rgba(59,130,246,0.3)]">
+            <div className="w-10 h-10 rounded-2xl bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-500/30 shadow-xs">
               <Smartphone className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
+              <h3 className="text-sm font-extrabold text-ink flex items-center gap-2">
                 <span>Android GSM SIM-Шлюз</span>
-                <span className="text-[10px] bg-emerald-500/20 text-emerald-300 font-extrabold px-2 py-0.5 rounded-full border border-emerald-500/30">
+                <span className="text-[10px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-extrabold px-2 py-0.5 rounded-full border border-emerald-500/30">
                   v2.0 GATEWAY
                 </span>
               </h3>
-              <p className="text-[11px] text-slate-400">Синхронізація викликів, запис та спливаюча картка клієнта</p>
+              <p className="text-[11px] text-ink-muted">Синхронізація викликів, запис та спливаюча картка клієнта</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white rounded-xl transition hover:bg-white/10"
+            className="p-2 text-ink-muted hover:text-ink rounded-xl transition hover:bg-subtle"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-white/[0.08] bg-black/20 p-1.5 gap-1.5">
+        <div className="flex border-b border-line bg-black/20 p-1.5 gap-1.5">
           <button
             type="button"
             onClick={() => setActiveTab('download')}
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${
               activeTab === 'download'
                 ? 'bg-blue-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-white hover:bg-white/5'
+                : 'text-ink-muted hover:text-ink hover:bg-subtle'
             }`}
           >
             <Download className="w-4 h-4" />
@@ -114,7 +114,7 @@ export const TelephonyPairModal: React.FC<TelephonyPairModalProps> = ({ onClose 
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${
               activeTab === 'pair'
                 ? 'bg-blue-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-white hover:bg-white/5'
+                : 'text-ink-muted hover:text-ink hover:bg-subtle'
             }`}
           >
             <QrCode className="w-4 h-4" />
@@ -127,10 +127,10 @@ export const TelephonyPairModal: React.FC<TelephonyPairModalProps> = ({ onClose 
           {activeTab === 'download' ? (
             <>
               {/* Download Action Box */}
-              <div className="p-4 bg-gradient-to-r from-blue-900/30 via-indigo-900/30 to-purple-900/30 border border-blue-500/40 rounded-2xl flex items-center justify-between gap-3 shadow-lg">
+              <div className="p-4 bg-gradient-to-r from-blue-500/10 via-indigo-500/5 to-transparent border border-blue-500/40 rounded-2xl flex items-center justify-between gap-3 shadow-lg">
                 <div>
-                  <h4 className="font-extrabold text-white text-sm">OnlineCRM Gateway (.apk)</h4>
-                  <p className="text-[11px] text-slate-300 mt-0.5">
+                  <h4 className="font-extrabold text-ink text-sm">OnlineCRM Gateway (.apk)</h4>
+                  <p className="text-[11px] text-ink-2 mt-0.5">
                     Підписаний релізний APK для швидкого встановлення на будь-який Android
                   </p>
                 </div>
@@ -148,7 +148,7 @@ export const TelephonyPairModal: React.FC<TelephonyPairModalProps> = ({ onClose 
                     href={GITHUB_APK_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-2.5 bg-white/10 hover:bg-white/15 text-slate-300 hover:text-white rounded-xl font-medium text-[11px] flex items-center justify-center transition whitespace-nowrap"
+                    className="px-3 py-2.5 bg-subtle hover:bg-hover text-ink-2 hover:text-ink rounded-xl font-medium text-[11px] flex items-center justify-center transition whitespace-nowrap"
                     title="Резервне пряме посилання з GitHub Releases"
                   >
                     <span>Резервне (GitHub)</span>
@@ -157,10 +157,10 @@ export const TelephonyPairModal: React.FC<TelephonyPairModalProps> = ({ onClose 
               </div>
 
               {/* QR Code for direct phone camera scan */}
-              <div className="flex flex-col items-center justify-center p-4 bg-[#080c16] border border-white/[0.08] rounded-2xl space-y-2.5">
+              <div className="flex flex-col items-center justify-center p-4 bg-surface border border-line rounded-2xl space-y-2.5">
                 {loading ? (
-                  <div className="w-40 h-40 flex items-center justify-center text-slate-400">
-                    <RefreshCw className="w-6 h-6 animate-spin text-blue-400" />
+                  <div className="w-40 h-40 flex items-center justify-center text-ink-muted">
+                    <RefreshCw className="w-6 h-6 animate-spin text-blue-600 dark:text-blue-400" />
                   </div>
                 ) : downloadQrCode ? (
                   <div className="p-2.5 bg-white rounded-2xl shadow-xl border-4 border-blue-500/30">
@@ -169,21 +169,21 @@ export const TelephonyPairModal: React.FC<TelephonyPairModalProps> = ({ onClose 
                 ) : null}
 
                 <div className="text-center">
-                  <span className="text-slate-200 font-bold block text-xs">
+                  <span className="text-ink font-bold block text-xs">
                     Наведіть камеру смартфона на цей QR-код
                   </span>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-ink-muted">
                     щоб завантажити .apk файл прямо на ваш телефон без шнурів
                   </span>
                 </div>
               </div>
 
               {/* How it works after install */}
-              <div className="space-y-1.5 p-3 bg-white/[0.02] border border-white/[0.06] rounded-2xl">
-                <span className="text-[11px] font-bold text-sky-300 block mb-1">
+              <div className="space-y-1.5 p-3 bg-subtle border border-line rounded-2xl">
+                <span className="text-[11px] font-bold text-sky-700 dark:text-sky-300 block mb-1">
                   ⚡ Як легко запустити після встановлення:
                 </span>
-                <div className="space-y-1 text-[11px] text-slate-300">
+                <div className="space-y-1 text-[11px] text-ink-2">
                   <p>1. Відкрийте додаток — на екрані з'являться <strong>4 кнопки дозволів</strong>.</p>
                   <p>2. Натисніть кожну кнопку (дзвінки, спливаюче вікно Caller ID, батарея, записи розмов).</p>
                   <p>3. Введіть свій <strong>Email та пароль</strong> співробітника — додаток відразу активується!</p>
@@ -194,28 +194,28 @@ export const TelephonyPairModal: React.FC<TelephonyPairModalProps> = ({ onClose 
             <>
               {/* Active Status Badge */}
               {connectedDevices.length > 0 ? (
-                <div className="p-3 bg-emerald-950/40 border border-emerald-500/40 rounded-2xl flex items-center justify-between">
+                <div className="p-3 bg-emerald-500/10 border border-emerald-500/40 rounded-2xl flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                     <div>
-                      <span className="font-bold text-white block">
+                      <span className="font-bold text-ink block">
                         {connectedDevices[0].deviceName} • Підключено
                       </span>
-                      <span className="text-[11px] text-emerald-300">
+                      <span className="text-[11px] text-emerald-700 dark:text-emerald-300">
                         SIM-карта: {connectedDevices[0].simNumber || 'Активна'} ({connectedDevices[0].operator || 'GSM'})
                       </span>
                     </div>
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                     ONLINE
                   </span>
                 </div>
               ) : (
-                <div className="p-3 bg-blue-950/30 border border-blue-500/30 rounded-2xl flex items-center gap-2.5">
-                  <PhoneCall className="w-4 h-4 text-blue-400 flex-shrink-0" />
+                <div className="p-3 bg-blue-500/10 border border-blue-500/30 rounded-2xl flex items-center gap-2.5">
+                  <PhoneCall className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0" />
                   <div>
-                    <span className="font-bold text-white block">Смартфон очікує входу</span>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="font-bold text-ink block">Смартфон очікує входу</span>
+                    <span className="text-[11px] text-ink-muted">
                       Увійдіть за Email/паролем або відскануйте QR-код нижче
                     </span>
                   </div>
@@ -223,37 +223,37 @@ export const TelephonyPairModal: React.FC<TelephonyPairModalProps> = ({ onClose 
               )}
 
               {/* QR Code Container for quick login */}
-              <div className="flex flex-col items-center justify-center p-4 bg-[#080c16] border border-white/[0.08] rounded-2xl space-y-2.5">
+              <div className="flex flex-col items-center justify-center p-4 bg-surface border border-line rounded-2xl space-y-2.5">
                 {loading ? (
-                  <div className="w-40 h-40 flex items-center justify-center text-slate-400">
-                    <RefreshCw className="w-6 h-6 animate-spin text-blue-400" />
+                  <div className="w-40 h-40 flex items-center justify-center text-ink-muted">
+                    <RefreshCw className="w-6 h-6 animate-spin text-blue-600 dark:text-blue-400" />
                   </div>
                 ) : error ? (
-                  <div className="text-center py-6 text-rose-400">{error}</div>
+                  <div className="text-center py-6 text-rose-600 dark:text-rose-400">{error}</div>
                 ) : qrCodeData ? (
                   <div className="p-2.5 bg-white rounded-2xl shadow-xl border-4 border-blue-500/30">
                     <img src={qrCodeData} alt="Telephony QR Pair" className="w-36 h-36 object-contain rounded-lg" />
                   </div>
                 ) : null}
 
-                <p className="text-[11px] text-slate-400 text-center max-w-xs">
+                <p className="text-[11px] text-ink-muted text-center max-w-xs">
                   Для швидкого входу без введення пароля: відскануйте цей QR-код у додатку.
                 </p>
               </div>
 
-              <div className="p-3 bg-white/[0.02] border border-white/[0.06] rounded-2xl text-[11px] text-slate-300">
-                <span className="font-bold text-amber-300 block mb-0.5">💡 Підтримка Dual-SIM:</span>
+              <div className="p-3 bg-subtle border border-line rounded-2xl text-[11px] text-ink-2">
+                <span className="font-bold text-amber-700 dark:text-amber-300 block mb-0.5">💡 Підтримка Dual-SIM:</span>
                 У налаштуваннях додатку на телефоні ви зможете обрати тільки робочу SIM-карту, щоб ваші особисті дзвінки ніколи не потрапляли в CRM.
               </div>
             </>
           )}
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-between pt-3 border-t border-white/[0.08]">
+          <div className="flex items-center justify-between pt-3 border-t border-line">
             <button
               type="button"
               onClick={fetchPairingInfo}
-              className="text-slate-400 hover:text-white flex items-center gap-1.5 transition font-medium"
+              className="text-ink-muted hover:text-ink flex items-center gap-1.5 transition font-medium"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Оновити статус</span>

@@ -1,35 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Users, 
-  Search, 
-  Globe2, 
-  CheckCircle2, 
-  FileText, 
-  Video, 
-  Calendar, 
-  Building2, 
-  Plus, 
-  Filter, 
-  Trash2, 
-  Phone, 
-  Mail, 
-  X, 
-  Check, 
+import {
+  Users,
+  Search,
+  FileText,
+  Video,
+  Plus,
+  Trash2,
+  X,
   Sparkles,
-  ExternalLink,
-  Briefcase,
-  Play,
-  ArrowRight,
-  UserCheck,
-  ChevronDown,
   Download,
   Upload,
-  CheckSquare,
-  Square,
-  Layers
+  Check,
+  LayoutGrid,
+  Table2,
+  Phone
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { api, resolveMediaUrl } from '../../services/api';
+import { api } from '../../services/api';
 import { Contact, Company } from '../../types';
 import { ImportCsvModal } from '../modals/ImportCsvModal';
 import { ResumeImportModal } from '../modals/ResumeImportModal';
@@ -37,12 +24,28 @@ import { CandidateFilesModal } from '../modals/CandidateFilesModal';
 import { CandidateDetailModal } from './CandidateDetailModal';
 import { openPrintableCandidateDossier } from '../../utils/candidateDossierGenerator';
 import { ErrorBoundary } from '../common/ErrorBoundary';
+import { showToast } from '../common/ToastProvider';
+
+const COUNTRIES = ['all', 'Узбекистан', 'Індія', 'Туреччина', 'Бангладеш', 'Філіппіни', 'Непал'];
+const PROFESSIONS = [
+  { id: 'all', label: 'Всі професії' },
+  { id: 'водій', label: 'Водії (B, C, CE)' },
+  { id: 'зварювальник', label: 'Зварювальники' },
+  { id: 'оператор', label: 'Оператори / Склад' },
+  { id: 'будівельник', label: 'Будівельники' },
+  { id: 'електрик', label: 'Електрики' },
+  { id: 'кухар', label: 'Кухарі / HoReCa' },
+  { id: 'монтажник', label: 'Монтажники' },
+  { id: 'арматурник', label: 'Арматурники' },
+  { id: 'різноробочий', label: 'Різноробочі' }
+];
 
 export const CandidatesView: React.FC = () => {
   const navigate = useNavigate();
   const { candidateId } = useParams<{ candidateId?: string }>();
   const [candidates, setCandidates] = useState<Contact[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
+  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
   const [search, setSearch] = useState('');
   const [filterEmployerId, setFilterEmployerId] = useState('all');
   const [filterCountry, setFilterCountry] = useState('all');
@@ -56,48 +59,38 @@ export const CandidatesView: React.FC = () => {
   const [selectedCandidateForDetail, setSelectedCandidateForDetail] = useState<Contact | null>(null);
   const [candidateDetailTab, setCandidateDetailTab] = useState<'overview' | 'resume' | 'documents' | 'employer'>('overview');
 
-  const handleUpdateCandidate = (updated: Contact) => {
-    setCandidates(prev => prev.map(c => c.id === updated.id ? { ...c, ...updated } : c));
-    if (selectedCandidateForFiles?.id === updated.id) {
-      setSelectedCandidateForFiles(updated);
-    }
-    if (selectedCandidateForDetail?.id === updated.id) {
-      setSelectedCandidateForDetail(updated);
-    }
-  };
-
-  // Deep linking: Automatically open candidate if candidateId in URL
-  useEffect(() => {
-    if (!candidateId) return;
-    const found = candidates.find(c => c.id === candidateId);
-    if (found) {
-      setSelectedCandidateForDetail(found);
-    } else {
-      api.get(`/contacts/${candidateId}`).then(res => {
-        if (res.data) setSelectedCandidateForDetail(res.data);
-      }).catch(() => {});
-    }
-  }, [candidateId, candidates]);
-
-  // Batch Selection State
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [batchCompanyId, setBatchCompanyId] = useState('');
   const [batchStatus, setBatchStatus] = useState('');
   const [isBatchBusy, setIsBatchBusy] = useState(false);
 
-  // Form State
   const [formData, setFormData] = useState({
     name: '',
     phone: '+380',
     whatsapp: '+380',
     telegram: '@',
     email: '',
-    companyId: '', // Employer linking
+    companyId: '',
     profession: 'Оператор автоматичної лінії / Склад',
     country: 'Узбекистан',
     status: 'Скринінг / Анкета',
     videoUrl: ''
   });
+
+  const handleUpdateCandidate = (updated: Contact) => {
+    setCandidates(prev => prev.map(c => (c.id === updated.id ? { ...c, ...updated } : c)));
+    if (selectedCandidateForFiles?.id === updated.id) setSelectedCandidateForFiles(updated);
+    if (selectedCandidateForDetail?.id === updated.id) setSelectedCandidateForDetail(updated);
+  };
+
+  useEffect(() => {
+    if (!candidateId) return;
+    const found = candidates.find(c => c.id === candidateId);
+    if (found) setSelectedCandidateForDetail(found);
+    else {
+      api.get(`/contacts/${candidateId}`).then(res => { if (res.data) setSelectedCandidateForDetail(res.data); }).catch(() => {});
+    }
+  }, [candidateId, candidates]);
 
   useEffect(() => {
     if (!isCreateOpen && !isImportModalOpen && !isResumeModalOpen && !selectedCandidateForFiles && !selectedCandidateForDetail) return;
@@ -117,23 +110,15 @@ export const CandidatesView: React.FC = () => {
   const fetchCompanies = async () => {
     try {
       const res = await api.get('/contacts/companies/all');
-      if (res.data && Array.isArray(res.data)) {
-        setCompanies(res.data);
-      }
-    } catch (e) {
-      console.warn('Companies fetch error:', e);
-    }
+      if (res.data && Array.isArray(res.data)) setCompanies(res.data);
+    } catch {}
   };
 
   const fetchCandidates = async () => {
     try {
       const res = await api.get('/contacts', { params: { search, type: 'candidate' } });
-      if (res.data && Array.isArray(res.data)) {
-        setCandidates(res.data);
-      }
-    } catch (e) {
-      console.warn('Candidates fetch:', e);
-    }
+      if (res.data && Array.isArray(res.data)) setCandidates(res.data);
+    } catch {}
   };
 
   useEffect(() => {
@@ -173,22 +158,22 @@ export const CandidatesView: React.FC = () => {
         status: 'Скринінг / Анкета',
         videoUrl: ''
       });
+      showToast('Кандидата додано до пулу');
       fetchCandidates();
-    } catch (e) {
-      alert('Помилка збереження кандидата');
+    } catch {
+      showToast('Помилка збереження кандидата', 'error');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleAssignEmployer = async (candidateId: string, companyId: string) => {
+  const handleAssignEmployer = async (candId: string, companyId: string) => {
     try {
-      await api.put(`/contacts/${candidateId}`, {
-        companyId: companyId ? companyId : null
-      });
+      await api.put(`/contacts/${candId}`, { companyId: companyId || null });
+      showToast('Роботодавця оновлено');
       fetchCandidates();
-    } catch (e) {
-      alert('Не вдалося призначити роботодавця');
+    } catch {
+      showToast('Не вдалося призначити роботодавця', 'error');
     }
   };
 
@@ -197,9 +182,8 @@ export const CandidatesView: React.FC = () => {
     try {
       await api.delete(`/contacts/${id}`);
       setCandidates(prev => prev.filter(c => c.id !== id));
-    } catch (e) {
-      console.error(e);
-    }
+      showToast('Кандидата видалено');
+    } catch {}
   };
 
   const handleExportCsv = async () => {
@@ -212,32 +196,25 @@ export const CandidatesView: React.FC = () => {
       document.body.appendChild(link);
       link.click();
       link.remove();
-    } catch (err) {
-      console.error(err);
-      alert('Помилка завантаження експорту');
+      showToast('Експорт кандидатів завантажено');
+    } catch {
+      showToast('Помилка експорту', 'error');
     }
   };
 
   const toggleSelectCandidate = (id: string) => {
     setSelectedIds(prev => {
       const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
       return next;
     });
   };
 
-  const toggleSelectAll = (visibleCandidateIds: string[]) => {
+  const toggleSelectAll = (visibleIds: string[]) => {
     setSelectedIds(prev => {
-      const allSelected = visibleCandidateIds.every(id => prev.has(id));
-      if (allSelected) {
-        return new Set();
-      } else {
-        return new Set(visibleCandidateIds);
-      }
+      const all = visibleIds.length > 0 && visibleIds.every(id => prev.has(id));
+      return all ? new Set() : new Set(visibleIds);
     });
   };
 
@@ -245,15 +222,13 @@ export const CandidatesView: React.FC = () => {
     if (selectedIds.size === 0) return;
     setIsBatchBusy(true);
     try {
-      await api.post('/contacts/batch-assign', {
-        contactIds: Array.from(selectedIds),
-        companyId: batchCompanyId || null
-      });
+      await api.post('/contacts/batch-assign', { contactIds: Array.from(selectedIds), companyId: batchCompanyId || null });
       await fetchCandidates();
       setSelectedIds(new Set());
       setBatchCompanyId('');
-    } catch (e) {
-      alert('Помилка масового призначення роботодавця');
+      showToast('Роботодавця призначено');
+    } catch {
+      showToast('Помилка масового призначення', 'error');
     } finally {
       setIsBatchBusy(false);
     }
@@ -263,15 +238,13 @@ export const CandidatesView: React.FC = () => {
     if (selectedIds.size === 0 || !batchStatus) return;
     setIsBatchBusy(true);
     try {
-      await api.post('/contacts/batch-status', {
-        contactIds: Array.from(selectedIds),
-        status: batchStatus
-      });
+      await api.post('/contacts/batch-status', { contactIds: Array.from(selectedIds), status: batchStatus });
       await fetchCandidates();
       setSelectedIds(new Set());
       setBatchStatus('');
-    } catch (e) {
-      alert('Помилка масової зміни статусу');
+      showToast('Статус масово оновлено');
+    } catch {
+      showToast('Помилка зміни статусу', 'error');
     } finally {
       setIsBatchBusy(false);
     }
@@ -282,797 +255,571 @@ export const CandidatesView: React.FC = () => {
     if (!window.confirm(`Видалити обраних кандидатів (${selectedIds.size} чол.)?`)) return;
     setIsBatchBusy(true);
     try {
-      await api.post('/contacts/batch-delete', {
-        contactIds: Array.from(selectedIds)
-      });
+      await api.post('/contacts/batch-delete', { contactIds: Array.from(selectedIds) });
       await fetchCandidates();
       setSelectedIds(new Set());
-    } catch (e) {
-      alert('Помилка масового видалення кандидатів');
+      showToast('Кандидатів видалено');
+    } catch {
+      showToast('Помилка видалення', 'error');
     } finally {
       setIsBatchBusy(false);
     }
   };
 
-  // Filter candidates
   const filteredCandidates = candidates.filter(cand => {
     if (filterEmployerId !== 'all') {
       if (filterEmployerId === 'unassigned') {
         if (cand.companyId) return false;
-      } else {
-        if (cand.companyId !== filterEmployerId) return false;
-      }
+      } else if (cand.companyId !== filterEmployerId) return false;
     }
-    if (filterCountry !== 'all') {
-      if ((cand as any).country !== filterCountry) return false;
-    }
+    if (filterCountry !== 'all' && (cand as any).country !== filterCountry) return false;
     if (filterProfession !== 'all') {
       const candAny = cand as any;
-      const profText = `${cand.position || ''} ${candAny.profession || ''} ${Array.isArray(candAny.skills) ? candAny.skills.join(' ') : (candAny.skills || '')}`.toLowerCase();
+      const profText = `${cand.position || ''} ${candAny.profession || ''} ${
+        Array.isArray(candAny.skills) ? candAny.skills.join(' ') : candAny.skills || ''
+      }`.toLowerCase();
       if (!profText.includes(filterProfession.toLowerCase())) return false;
     }
     return true;
   });
 
+  const assignedCount = candidates.filter(c => c.companyId).length;
+  const reserveCount = candidates.length - assignedCount;
+
   return (
-    <div className="flex-1 p-4 md:p-6 overflow-y-auto bitrix-wallpaper font-sans">
-      <div className="max-w-7xl mx-auto space-y-5">
-        
-        {/* Header */}
-        <div className="crm-surface-glass rounded-2xl p-5 sm:p-6 specular-rim">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
-                  <Users className="w-3 h-3" /> ПУЛ КАНДИДАТІВ
-                </span>
-                <span className="text-xs text-slate-400 font-mono">Пошукачі роботи & Працевлаштування</span>
-              </div>
-              <h1 className="font-display text-xl lg:text-2xl font-bold text-white tracking-tight flex items-center gap-3">
-                <span>База кандидатів</span>
-                <span className="font-mono tabular-nums text-xs px-2.5 py-0.5 rounded-lg bg-white/[0.08] text-slate-200 font-semibold border border-white/[0.08]">
-                  {candidates.length} анкет
-                </span>
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
-                Міжнародні та локальні кандидати для працевлаштування. Кожного кандидата можна закріпити за конкретним роботодавцем або тримати в загальному резерві.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <button
-                onClick={handleExportCsv}
-                className="px-3.5 py-2 bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-white/10 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95"
-                title="Завантажити список кандидатів у форматі Excel (CSV)"
-              >
-                <Download className="w-4 h-4 text-emerald-400" />
-                <span>Експорт в Excel</span>
-              </button>
-
-              <button
-                onClick={() => setIsImportModalOpen(true)}
-                className="px-3.5 py-2 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95"
-                title="Імпортувати кандидатів з Excel (CSV файлу)"
-              >
-                <Upload className="w-4 h-4 text-blue-400" />
-                <span>Імпорт з Excel</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setResumeTab('single');
-                  setIsResumeModalOpen(true);
-                }}
-                className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold rounded-xl text-xs flex items-center gap-2 transition shadow-lg shadow-purple-600/25 active:scale-95 border border-purple-400/40"
-                title="ШІ-парсер та автоматичний переклад резюме (PDF/DOCX або текст)"
-              >
-                <Sparkles className="w-4 h-4 text-purple-200" />
-                <span>ШІ-Парсинг резюме</span>
-              </button>
-
-              <button
-                onClick={() => setIsCreateOpen(true)}
-                className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-lg shadow-emerald-600/30 active:scale-95"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Додати кандидата</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Quick Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-white/10">
-            <div className="bg-slate-900/60 p-3 rounded-xl border border-white/5">
-              <div className="text-[11px] text-slate-400 font-medium">Всього в базі</div>
-              <div className="text-xl font-black text-white mt-0.5">{candidates.length} чол.</div>
-            </div>
-            <div className="bg-slate-900/60 p-3 rounded-xl border border-white/5">
-              <div className="text-[11px] text-slate-400 font-medium">Прив'язані до роботодавців</div>
-              <div className="text-xl font-black text-blue-400 mt-0.5">
-                {candidates.filter(c => c.companyId).length} чол.
-              </div>
-            </div>
-            <div className="bg-slate-900/60 p-3 rounded-xl border border-white/5">
-              <div className="text-[11px] text-slate-400 font-medium">Вільний резерв</div>
-              <div className="text-xl font-black text-amber-400 mt-0.5">
-                {candidates.filter(c => !c.companyId).length} чол.
-              </div>
-            </div>
-            <div className="bg-slate-900/60 p-3 rounded-xl border border-white/5">
-              <div className="text-[11px] text-slate-400 font-medium">Доступні роботодавці</div>
-              <div className="text-xl font-black text-purple-400 mt-0.5">{companies.length} компаній</div>
-            </div>
+    <div className="flex-1 flex flex-col min-h-0 bg-canvas overflow-hidden font-sans">
+      {/* Slim 48px View Header */}
+      <header className="h-12 px-4 bg-surface border-b border-line flex items-center justify-between gap-2 flex-shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <h1 className="font-display text-sm font-semibold text-ink tracking-tight">Кандидати</h1>
+          <div className="hidden lg:flex items-center gap-2 text-xs text-ink-muted font-mono tabular-nums">
+            <span>{candidates.length} анкет</span>
+            <span className="text-line-strong">·</span>
+            <span>Закріплено: {assignedCount}</span>
+            <span className="text-line-strong">·</span>
+            <span>Резерв: {reserveCount}</span>
           </div>
         </div>
 
-        {/* Filter & Search Bar */}
-        <div className="bitrix-glass p-3 rounded-xl border border-white/10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Пошук за ім'ям, телефоном, спеціальністю..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-slate-900/80 border border-white/10 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 transition"
-            />
-          </div>
-
-          {/* Employer Filter Dropdown */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-400 font-medium hidden sm:inline">Фільтр роботодавця:</span>
-            <select
-              value={filterEmployerId}
-              onChange={(e) => setFilterEmployerId(e.target.value)}
-              className="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-semibold focus:outline-none focus:border-blue-500 cursor-pointer"
-            >
-              <option value="all">Всі роботодавці ({candidates.length})</option>
-              <option value="unassigned">⚠️ Не закріплені в резерві ({candidates.filter(c => !c.companyId).length})</option>
-              {companies.map(c => (
-                <option key={c.id} value={c.id}>
-                  🏢 {c.name} ({candidates.filter(cand => cand.companyId === c.id).length})
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Country Filter Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 text-xs">
-          <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1 mr-1 flex-shrink-0">
-            <Globe2 className="w-3.5 h-3.5 text-emerald-400" /> Країна:
-          </span>
-          {['all', 'Узбекистан', 'Індія', 'Туреччина', 'Бангладеш', 'Філіппіни', 'Непал'].map(c => (
+        <div className="flex items-center gap-1.5 flex-shrink-0">
+          <div className="hidden sm:flex items-center p-0.5 bg-subtle border border-line rounded-lg h-8">
             <button
-              key={c}
-              onClick={() => setFilterCountry(c)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition border flex-shrink-0 ${
-                filterCountry === c
-                  ? 'bg-emerald-600 text-white border-emerald-500 shadow-sm'
-                  : 'bg-slate-900/60 text-slate-300 border-white/10 hover:border-white/20 hover:text-white'
+              type="button"
+              onClick={() => setViewMode('table')}
+              title="Таблиця"
+              className={`h-full w-7 rounded-md flex items-center justify-center transition ${
+                viewMode === 'table' ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
               }`}
             >
-              {c === 'all' ? 'Всі країни' : c}
+              <Table2 className="w-3.5 h-3.5" />
             </button>
-          ))}
-        </div>
-
-        {/* Profession Filter Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 text-xs">
-          <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1 mr-1 flex-shrink-0">
-            <Briefcase className="w-3.5 h-3.5 text-blue-400" /> Професія:
-          </span>
-          {[
-            { id: 'all', label: 'Всі професії' },
-            { id: 'водій', label: '🚛 Водії (B, C, CE)' },
-            { id: 'зварювальник', label: '⚡ Зварювальники' },
-            { id: 'оператор', label: '📦 Оператори / Склад' },
-            { id: 'будівельник', label: '🏗️ Будівельники' },
-            { id: 'електрик', label: '💡 Електрики' },
-            { id: 'кухар', label: '👨‍🍳 Кухарі / HoReCa' },
-            { id: 'монтажник', label: '🔩 Монтажники' },
-            { id: 'арматурник', label: '🧱 Арматурники' },
-            { id: 'різноробочий', label: '🛠️ Різноробочі' }
-          ].map(p => (
             <button
-              key={p.id}
-              onClick={() => setFilterProfession(p.id)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold transition border flex-shrink-0 ${
-                filterProfession === p.id
-                  ? 'bg-blue-600 text-white border-blue-400 shadow-sm shadow-blue-500/30'
-                  : 'bg-slate-900/70 text-slate-300 border-white/10 hover:border-white/20 hover:text-white'
+              type="button"
+              onClick={() => setViewMode('cards')}
+              title="Картки"
+              className={`h-full w-7 rounded-md flex items-center justify-center transition ${
+                viewMode === 'cards' ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
               }`}
             >
-              {p.label}
+              <LayoutGrid className="w-3.5 h-3.5" />
             </button>
-          ))}
-        </div>
-
-        {/* Quick Batch Drag & Drop Upload Banner */}
-        <div 
-          onClick={() => { setResumeTab('batch'); setIsResumeModalOpen(true); }}
-          className="border-2 border-dashed border-amber-500/30 hover:border-amber-400/70 bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-slate-900/60 p-3.5 rounded-2xl flex items-center justify-between cursor-pointer transition-all group shadow-sm hover:shadow-amber-500/10 backdrop-blur-xl"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center group-hover:scale-110 transition shadow-inner flex-shrink-0">
-              <Upload className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-black text-white flex items-center gap-2">
-                <span>⚡ Масовий імпорт резюме кандидатів</span>
-                <span className="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/25 text-amber-300 font-extrabold uppercase border border-amber-500/30">
-                  Пакетний режим до 20 PDF
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-300 mt-0.5">
-                Натисніть сюди або перетягніть файли PDF / DOCX — ШІ автоматично розпізнає контакти, досвід, категорію прав та збереже кандидатів у базу.
-              </p>
-            </div>
           </div>
-          <button 
+
+          <button type="button" onClick={handleExportCsv} className="crm-btn-secondary h-8" title="Експорт CSV">
+            <Download className="w-3.5 h-3.5" strokeWidth={1.7} />
+            <span className="hidden xl:inline">CSV</span>
+          </button>
+          <button type="button" onClick={() => setIsImportModalOpen(true)} className="crm-btn-secondary h-8" title="Імпорт CSV">
+            <Upload className="w-3.5 h-3.5" strokeWidth={1.7} />
+            <span className="hidden xl:inline">Імпорт</span>
+          </button>
+          <button
             type="button"
-            className="hidden sm:inline-flex px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs transition shadow-md group-hover:shadow-amber-500/30"
+            onClick={() => {
+              setResumeTab('batch');
+              setIsResumeModalOpen(true);
+            }}
+            className="crm-btn-secondary h-8"
+            title="Масовий або одиночний AI-парсинг резюме (PDF / DOCX)"
           >
-            Завантажити пачку
+            <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" strokeWidth={1.75} />
+            <span className="hidden md:inline">Імпорт PDF (AI)</span>
+          </button>
+          <button type="button" onClick={() => setIsCreateOpen(true)} className="crm-btn-primary h-8">
+            <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
+            <span className="hidden sm:inline">Додати кандидата</span>
           </button>
         </div>
+      </header>
 
-        {/* Batch Selection Header Toolbar */}
-        <div className="flex items-center justify-between bg-slate-900/40 p-2.5 rounded-xl border border-white/5 text-xs text-slate-300">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => toggleSelectAll(filteredCandidates.map(c => c.id))}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-white font-medium border border-white/10 transition"
-            >
-              {filteredCandidates.length > 0 && filteredCandidates.every(c => selectedIds.has(c.id)) ? (
-                <>
-                  <CheckSquare className="w-4 h-4 text-emerald-400" />
-                  <span>Зняти виділення</span>
-                </>
-              ) : (
-                <>
-                  <Square className="w-4 h-4 text-slate-400" />
-                  <span>Вибрати всіх ({filteredCandidates.length})</span>
-                </>
-              )}
-            </button>
-
-            {selectedIds.size > 0 && (
-              <span className="text-emerald-400 font-bold">
-                Вибрано: {selectedIds.size}
-              </span>
-            )}
-          </div>
-
-          {selectedIds.size > 0 && (
-            <button
-              onClick={() => setSelectedIds(new Set())}
-              className="text-slate-400 hover:text-white transition text-xs"
-            >
-              Скинути вибір
+      {/* Compact Single-Row Filter Strip (Clean Monochrome, Zero Emojis) */}
+      <div className="px-4 py-2 bg-surface/60 border-b border-line flex flex-wrap items-center gap-2 flex-shrink-0">
+        <div className="relative flex-1 min-w-[180px] max-w-xs">
+          <Search className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.7} />
+          <input
+            type="text"
+            placeholder="Пошук за ім'ям, телефоном, професією..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="crm-input h-8 pl-8 pr-6 text-xs"
+          />
+          {search && (
+            <button type="button" onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink">
+              <X className="w-3 h-3" />
             </button>
           )}
         </div>
 
-        {/* Candidates Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredCandidates.length === 0 ? (
-            <div className="col-span-full bitrix-glass rounded-2xl p-12 text-center border border-white/10">
-              <Users className="w-12 h-12 text-slate-500 mx-auto mb-3 opacity-50" />
-              <h3 className="text-lg font-bold text-white">Кандидатів не знайдено</h3>
-              <p className="text-xs text-slate-400 mt-1">Додайте нового кандидата або змініть критерії фільтрації</p>
-              <button
-                onClick={() => setIsCreateOpen(true)}
-                className="mt-4 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold inline-flex items-center gap-2"
-              >
-                <Plus className="w-4 h-4" /> Додати кандидата
-              </button>
-            </div>
-          ) : (
-            filteredCandidates.map((cand) => {
-              let parsedSkills: string[] = [];
-              if (Array.isArray(cand.skills)) {
-                parsedSkills = cand.skills;
-              } else if (typeof cand.skills === 'string' && cand.skills.trim()) {
-                try {
-                  if (cand.skills.startsWith('[')) {
-                    parsedSkills = JSON.parse(cand.skills);
-                  } else {
-                    parsedSkills = cand.skills.split(',').map(s => s.trim()).filter(Boolean);
-                  }
-                } catch {
-                  parsedSkills = cand.skills.split(',').map(s => s.trim()).filter(Boolean);
-                }
-              }
+        <select
+          value={filterEmployerId}
+          onChange={(e) => setFilterEmployerId(e.target.value)}
+          aria-label="Фільтр роботодавця"
+          className="crm-input h-8 w-auto text-xs cursor-pointer"
+        >
+          <option value="all">Всі роботодавці ({candidates.length})</option>
+          <option value="unassigned">Вільний резерв ({reserveCount})</option>
+          {companies.map(c => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
 
-              return (
-                <div
-                  key={cand.id}
-                  onClick={() => {
-                    setCandidateDetailTab('overview');
-                    setSelectedCandidateForDetail(cand);
-                  }}
-                  className={`crm-card-luxury rounded-2xl p-5 flex flex-col justify-between group cursor-pointer ${
-                    selectedIds.has(cand.id)
-                      ? 'border-emerald-400/70 bg-emerald-950/25 ring-1 ring-emerald-400/40'
-                      : 'hover:border-emerald-400/40'
-                  }`}
-                  title="Натисніть, щоб відкрити повну анкету та резюме кандидата"
-                >
-                  <div>
-                    {/* Card Header: Checkbox, Avatar & Info */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleSelectCandidate(cand.id);
-                          }}
-                          className="p-1 -ml-1 text-slate-400 hover:text-emerald-400 transition"
-                          title={selectedIds.has(cand.id) ? 'Зняти позначку' : 'Вибрати кандидата'}
-                        >
-                          {selectedIds.has(cand.id) ? (
-                            <CheckSquare className="w-5 h-5 text-emerald-400" />
-                          ) : (
-                            <Square className="w-5 h-5 text-slate-500" />
-                          )}
-                        </button>
+        <select
+          value={filterCountry}
+          onChange={(e) => setFilterCountry(e.target.value)}
+          aria-label="Фільтр країни"
+          className="crm-input h-8 w-auto text-xs cursor-pointer"
+        >
+          {COUNTRIES.map(c => (
+            <option key={c} value={c}>
+              {c === 'all' ? 'Всі країни' : c}
+            </option>
+          ))}
+        </select>
 
-                        <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-600/30 to-teal-600/30 border border-emerald-500/30 flex items-center justify-center text-emerald-300 font-black text-base shadow-inner flex-shrink-0">
-                          {cand.name.charAt(0)}
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <h3 className="font-extrabold text-sm text-white group-hover:text-emerald-400 transition tracking-tight">
-                              {cand.name}
-                            </h3>
-                            {cand.country && (
-                              <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 border border-white/10 font-semibold">
-                                {cand.country}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-emerald-400 font-medium mt-0.5">
-                            {cand.profession || cand.position || 'Пошукач роботи'}
-                          </p>
-                        </div>
-                      </div>
+        <select
+          value={filterProfession}
+          onChange={(e) => setFilterProfession(e.target.value)}
+          aria-label="Фільтр професії"
+          className="crm-input h-8 w-auto text-xs cursor-pointer"
+        >
+          {PROFESSIONS.map(p => (
+            <option key={p.id} value={p.id}>
+              {p.label}
+            </option>
+          ))}
+        </select>
 
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteCandidate(cand.id, cand.name);
-                        }}
-                        className="opacity-0 group-hover:opacity-100 p-1.5 text-slate-500 hover:text-rose-400 transition"
-                        title="Видалити"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
+        {(filterEmployerId !== 'all' || filterCountry !== 'all' || filterProfession !== 'all') && (
+          <button
+            type="button"
+            onClick={() => {
+              setFilterEmployerId('all');
+              setFilterCountry('all');
+              setFilterProfession('all');
+            }}
+            className="crm-btn-ghost h-8 text-xs"
+          >
+            Скинути
+          </button>
+        )}
+      </div>
 
-                    {/* Rich Badges: Experience, Salary, Driver's License */}
-                    <div className="flex flex-wrap gap-1.5 mt-3 pt-2.5 border-t border-white/5 text-[11px]">
-                      {cand.experienceYears !== undefined && cand.experienceYears !== null && (
-                        <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-bold">
-                          ⏳ {cand.experienceYears} {cand.experienceYears === 1 ? 'рік' : (cand.experienceYears < 5 ? 'роки' : 'років')} досвіду
-                        </span>
-                      )}
-                      {cand.salaryExpectation && (
-                        <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/20 font-bold">
-                          💵 {cand.salaryExpectation}
-                        </span>
-                      )}
-                      {cand.driverLicense && (
-                        <span className="px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-300 border border-blue-500/20 font-medium truncate max-w-[170px]" title={cand.driverLicense}>
-                          🚗 {cand.driverLicense}
-                        </span>
-                      )}
-                      {cand.languages && (
-                        <span className="px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-300 border border-purple-500/20 font-medium truncate max-w-[170px]" title={cand.languages}>
-                          🗣️ {cand.languages}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Skills Chips */}
-                    {parsedSkills.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-2.5">
-                        {parsedSkills.slice(0, 3).map((skill, sIdx) => (
-                          <span
-                            key={sIdx}
-                            className="text-[10px] px-2 py-0.5 bg-slate-800/90 text-slate-300 rounded-md border border-white/5 font-medium"
-                          >
-                            ✓ {skill}
-                          </span>
-                        ))}
-                        {parsedSkills.length > 3 && (
-                          <span className="text-[10px] px-1.5 py-0.5 bg-slate-800/50 text-slate-400 rounded-md">
-                            +{parsedSkills.length - 3}
-                          </span>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Contact Links */}
-                    <div className="mt-3 space-y-1.5 text-xs text-slate-300 pt-2.5 border-t border-white/5">
-                      {cand.phone && (
-                        <div className="flex items-center gap-2 text-slate-300">
-                          <Phone className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
-                          <a
-                            href={`tel:${cand.phone}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="hover:text-emerald-400 transition"
-                          >
-                            {cand.phone}
-                          </a>
-                        </div>
-                      )}
-                      {cand.whatsapp && (
-                        <div className="flex items-center gap-2 text-slate-300">
-                          <span className="text-[10px] font-bold text-emerald-400">WA:</span>
-                          <a
-                            href={`https://wa.me/${cand.whatsapp.replace(/[^0-9]/g, '')}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="hover:text-emerald-400 transition"
-                          >
-                            {cand.whatsapp}
-                          </a>
-                        </div>
-                      )}
-                      {cand.telegram && (
-                        <div className="flex items-center gap-2 text-slate-300">
-                          <span className="text-[10px] font-bold text-sky-400">TG:</span>
-                          <a
-                            href={`tg://resolve?phone=${cand.phone || cand.telegram}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="hover:text-sky-400 transition"
-                          >
-                            {cand.telegram}
-                          </a>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Assigned Employer */}
-                    <div 
-                      className="mt-3.5 p-2.5 rounded-xl bg-slate-900/80 border border-white/5 space-y-1.5"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-slate-400 font-semibold flex items-center gap-1.5">
-                          <Building2 className="w-3.5 h-3.5 text-blue-400" />
-                          <span>Роботодавець:</span>
-                        </span>
-                        {cand.company ? (
-                          <span className="font-bold text-blue-400 truncate max-w-[130px]">
-                            {cand.company.name}
-                          </span>
-                        ) : (
-                          <span className="font-semibold text-amber-400 text-[10px]">
-                            В резерві
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Quick Select / Reassign Employer */}
-                      <div className="pt-1 border-t border-white/5">
-                        <select
-                          value={cand.companyId || ''}
-                          onChange={(e) => handleAssignEmployer(cand.id, e.target.value)}
-                          className="w-full bg-slate-800/90 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer"
-                        >
-                          <option value="">-- Призначити роботодавця --</option>
-                          {companies.map(c => (
-                            <option key={c.id} value={c.id}>
-                              🏢 {c.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Card Footer: Status, Video & Files */}
-                  <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
-                        ● {cand.status || 'Активний'}
-                      </span>
-                      {cand.videoUrl && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center gap-1">
-                          <Play className="w-2.5 h-2.5 fill-purple-300" /> Відео
-                        </span>
-                      )}
+      {/* Main Content */}
+      <div className="flex-1 overflow-y-auto p-3 sm:p-4">
+        {filteredCandidates.length === 0 ? (
+          <div className="bg-surface border border-line rounded-xl p-12 text-center max-w-md mx-auto mt-10">
+            <Users className="w-8 h-8 text-ink-muted mx-auto mb-2.5" strokeWidth={1.5} />
+            <h3 className="text-sm font-semibold text-ink">Кандидатів не знайдено</h3>
+            <p className="text-xs text-ink-muted mt-1">Додайте кандидата вручну або завантажте резюме через AI-парсер</p>
+            <button type="button" onClick={() => setIsCreateOpen(true)} className="crm-btn-primary h-8 mt-4 mx-auto">
+              <Plus className="w-3.5 h-3.5" />
+              <span>Додати кандидата</span>
+            </button>
+          </div>
+        ) : viewMode === 'table' ? (
+          <div className="bg-surface border border-line rounded-xl overflow-hidden shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-subtle border-b border-line text-[11px] font-medium text-ink-muted">
+                  <tr>
+                    <th className="py-2.5 pl-4 pr-2 w-9">
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setCandidateDetailTab('resume');
+                        onClick={() => toggleSelectAll(filteredCandidates.map(c => c.id))}
+                        className={`w-4 h-4 rounded border flex items-center justify-center transition ${
+                          filteredCandidates.length > 0 && filteredCandidates.every(c => selectedIds.has(c.id))
+                            ? 'bg-blue-600 border-blue-600 text-white'
+                            : 'bg-surface border-line-strong'
+                        }`}
+                      >
+                        {filteredCandidates.length > 0 && filteredCandidates.every(c => selectedIds.has(c.id)) && (
+                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        )}
+                      </button>
+                    </th>
+                    <th className="py-2.5 px-3">Кандидат</th>
+                    <th className="py-2.5 px-3">Спеціальність</th>
+                    <th className="py-2.5 px-3">Країна</th>
+                    <th className="py-2.5 px-3">Роботодавець</th>
+                    <th className="py-2.5 px-3">Статус</th>
+                    <th className="py-2.5 px-3">Контакти</th>
+                    <th className="py-2.5 px-4 text-right">Дії</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {filteredCandidates.map(cand => {
+                    const isSelected = selectedIds.has(cand.id);
+                    return (
+                      <tr
+                        key={cand.id}
+                        onClick={() => {
+                          setCandidateDetailTab('overview');
                           setSelectedCandidateForDetail(cand);
                         }}
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-500/20 text-purple-200 border border-purple-500/40 hover:bg-purple-500/35 flex items-center gap-1.5 transition active:scale-95 shadow-sm"
-                        title="Відкрити оригінал резюме (PDF) у 1 клік"
+                        className={`group cursor-pointer transition-colors ${
+                          isSelected ? 'bg-blue-500/[0.06]' : 'hover:bg-subtle/60'
+                        }`}
                       >
-                        <FileText className="w-3 h-3 text-purple-300" />
-                        <span>📄 Резюме</span>
-                      </button>
-
+                        <td className="py-2.5 pl-4 pr-2" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            onClick={() => toggleSelectCandidate(cand.id)}
+                            className={`w-4 h-4 rounded border flex items-center justify-center transition ${
+                              isSelected ? 'bg-blue-600 border-blue-600 text-white' : 'bg-surface border-line-strong'
+                            }`}
+                          >
+                            {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                          </button>
+                        </td>
+                        <td className="py-2.5 px-3 font-medium text-ink">
+                          <div className="flex items-center gap-2">
+                            <div className="w-7 h-7 rounded-full bg-subtle border border-line flex items-center justify-center text-xs font-semibold text-ink flex-shrink-0">
+                              {cand.name.charAt(0)}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="truncate max-w-[180px]">{cand.name}</div>
+                              {cand.experienceYears != null && (
+                                <div className="text-[10.5px] text-ink-muted">Досвід: {cand.experienceYears} р.</div>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3 text-ink-2 max-w-[180px] truncate">
+                          {cand.profession || cand.position || '—'}
+                        </td>
+                        <td className="py-2.5 px-3 text-ink-2">{cand.country || '—'}</td>
+                        <td className="py-2.5 px-3" onClick={(e) => e.stopPropagation()}>
+                          <select
+                            value={cand.companyId || ''}
+                            onChange={(e) => handleAssignEmployer(cand.id, e.target.value)}
+                            className="crm-input h-7 w-40 text-xs py-0 px-2"
+                          >
+                            <option value="">В резерві</option>
+                            {companies.map(c => (
+                              <option key={c.id} value={c.id}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span className="crm-badge bg-subtle border-line text-ink-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                            {cand.status || 'Активний'}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 font-mono text-[11.5px] text-ink-2">{cand.phone || '—'}</td>
+                        <td className="py-2.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCandidateDetailTab('resume');
+                                setSelectedCandidateForDetail(cand);
+                              }}
+                              title="Резюме (PDF)"
+                              className="crm-btn-secondary h-7 px-2 text-[11px]"
+                            >
+                              <FileText className="w-3 h-3" />
+                              <span className="hidden xl:inline">Резюме</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openPrintableCandidateDossier(cand)}
+                              title="Досьє B2B"
+                              className="crm-btn-secondary h-7 px-2 text-[11px]"
+                            >
+                              Досьє
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedCandidateForFiles(cand)}
+                              title="Відео та файли"
+                              className="crm-btn-ghost w-7 h-7 p-0"
+                            >
+                              <Video className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteCandidate(cand.id, cand.name)}
+                              title="Видалити"
+                              className="crm-btn-ghost w-7 h-7 p-0 hover:text-rose-600"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {filteredCandidates.map(cand => (
+              <div
+                key={cand.id}
+                onClick={() => {
+                  setCandidateDetailTab('overview');
+                  setSelectedCandidateForDetail(cand);
+                }}
+                className={`bg-surface border rounded-xl p-4 shadow-card hover:shadow-card-hover transition cursor-pointer flex flex-col justify-between gap-3 ${
+                  selectedIds.has(cand.id) ? 'border-blue-500 ring-1 ring-blue-500/25' : 'border-line hover:border-line-strong'
+                }`}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openPrintableCandidateDossier(cand);
-                        }}
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 hover:bg-emerald-500/35 flex items-center gap-1.5 transition active:scale-95 shadow-sm"
-                        title="Згенерувати офіційне B2B досьє для роботодавця (PDF)"
+                        onClick={(e) => { e.stopPropagation(); toggleSelectCandidate(cand.id); }}
+                        className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 ${
+                          selectedIds.has(cand.id) ? 'bg-blue-600 border-blue-600 text-white' : 'bg-surface border-line-strong'
+                        }`}
                       >
-                        <FileText className="w-3 h-3 text-emerald-300" />
-                        <span>📋 Досьє B2B</span>
+                        {selectedIds.has(cand.id) && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                       </button>
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-ink truncate">{cand.name}</div>
+                        <div className="text-xs text-ink-2 truncate">{cand.profession || cand.position || 'Пошукач'}</div>
+                      </div>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedCandidateForFiles(cand);
-                      }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 border ${
-                        cand.videoUrl 
-                          ? 'bg-purple-600/25 hover:bg-purple-600/40 text-purple-200 border-purple-500/40 shadow-sm'
-                          : 'bg-slate-800/90 hover:bg-slate-700/90 text-slate-300 border-white/10'
-                      }`}
-                      title="Переглянути відеовізитівку та завантажені документи"
-                    >
-                      <Video className="w-3.5 h-3.5 text-purple-400" />
-                      <span>Відео & Файли</span>
-                    </button>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-
-        {/* Modal: Create Candidate */}
-        {isCreateOpen && (
-          <div 
-            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
-            onClick={(e) => { if (e.target === e.currentTarget) setIsCreateOpen(false); }}
-          >
-            <div className="bitrix-glass w-full max-w-lg rounded-2xl p-6 border border-white/15 shadow-2xl space-y-4 animate-in fade-in">
-              <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
-                    <Users className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h3 className="font-extrabold text-base text-white">Новий кандидат у базу</h3>
-                    <p className="text-xs text-slate-400">Реєстрація пошукача роботи та прив'язка</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsCreateOpen(false)}
-                  title="Закрити"
-                  aria-label="Закрити"
-                  data-testid="close-modal"
-                  data-modal-close="create-candidate"
-                  className="text-slate-400 hover:text-white p-1 rounded-xl hover:bg-white/10 transition"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <form onSubmit={handleCreateCandidate} className="space-y-3.5 text-xs">
-                <div>
-                  <label className="block text-slate-300 font-semibold mb-1">ПІБ Кандидата *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="наприклад: Алішер Усманов"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-slate-300 font-semibold mb-1">Спеціальність / Посада</label>
-                    <input
-                      type="text"
-                      value={formData.profession}
-                      onChange={(e) => setFormData({ ...formData, profession: e.target.value })}
-                      className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500"
-                    />
+                    {cand.country && <span className="crm-badge bg-subtle border-line text-ink-2">{cand.country}</span>}
                   </div>
 
-                  <div>
-                    <label className="block text-slate-300 font-semibold mb-1">Країна походження</label>
+                  {cand.phone && (
+                    <div className="flex items-center gap-1.5 text-xs font-mono text-ink-2">
+                      <Phone className="w-3.5 h-3.5 text-ink-muted" />
+                      <span>{cand.phone}</span>
+                    </div>
+                  )}
+
+                  <div onClick={(e) => e.stopPropagation()}>
                     <select
-                      value={formData.country}
-                      onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                      className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500"
+                      value={cand.companyId || ''}
+                      onChange={(e) => handleAssignEmployer(cand.id, e.target.value)}
+                      className="crm-input h-8 text-xs"
                     >
-                      <option value="Узбекистан">Узбекистан</option>
-                      <option value="Індія">Індія</option>
-                      <option value="Азербайджан">Азербайджан</option>
-                      <option value="Туреччина">Туреччина</option>
-                      <option value="Україна">Україна</option>
-                      <option value="Бангладеш">Бангладеш</option>
+                      <option value="">В резерві</option>
+                      {companies.map(c => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
 
-                {/* Employer Linking Dropdown */}
-                <div>
-                  <label className="block text-slate-300 font-semibold mb-1">
-                    🏢 Призначити до роботодавця (Клієнта)
-                  </label>
-                  <select
-                    value={formData.companyId}
-                    onChange={(e) => setFormData({ ...formData, companyId: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-blue-500"
-                  >
-                    <option value="">-- Без прив'язки (Залишити в резерві) --</option>
-                    {companies.map(c => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} ({c.address || 'Європа'})
-                      </option>
-                    ))}
-                  </select>
-                  <p className="text-[11px] text-slate-500 mt-1">
-                    Кандидат буде миттєво відображатися у картці обраного роботодавця
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-slate-300 font-semibold mb-1">Телефон / WhatsApp *</label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value, whatsapp: e.target.value })}
-                      className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-slate-300 font-semibold mb-1">Telegram (нікнейм)</label>
-                    <input
-                      type="text"
-                      value={formData.telegram}
-                      onChange={(e) => setFormData({ ...formData, telegram: e.target.value })}
-                      className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-500"
-                    />
+                <div className="pt-2.5 border-t border-line flex items-center justify-between gap-2" onClick={(e) => e.stopPropagation()}>
+                  <span className="text-[11px] text-ink-muted truncate">{cand.status || 'Активний'}</span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => { setCandidateDetailTab('resume'); setSelectedCandidateForDetail(cand); }}
+                      className="crm-btn-secondary h-7 px-2 text-[11px]"
+                    >
+                      Резюме
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openPrintableCandidateDossier(cand)}
+                      className="crm-btn-secondary h-7 px-2 text-[11px]"
+                    >
+                      Досьє
+                    </button>
                   </div>
                 </div>
-
-                <div>
-                  <label className="block text-slate-300 font-semibold mb-1 flex items-center justify-between">
-                    <span className="flex items-center gap-1.5">
-                      <Video className="w-3.5 h-3.5 text-purple-400" />
-                      <span>Відеовізитівка (посилання)</span>
-                    </span>
-                    <span className="text-[10px] text-slate-400">Опціонально (або завантажте файл у картці)</span>
-                  </label>
-                  <input
-                    type="url"
-                    placeholder="https://... (YouTube, Google Drive або пряме посилання)"
-                    value={formData.videoUrl}
-                    onChange={(e) => setFormData({ ...formData, videoUrl: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3.5 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 text-xs"
-                  />
-                </div>
-
-                <div className="pt-3 border-t border-white/10 flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsCreateOpen(false)}
-                    className="px-4 py-2 bg-white/10 hover:bg-white/15 text-slate-300 rounded-xl text-xs font-semibold transition"
-                  >
-                    Скасувати
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-emerald-600/30"
-                  >
-                    {loading ? 'Збереження...' : 'Зберегти кандидата'}
-                  </button>
-                </div>
-              </form>
-            </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
 
-      {/* Floating Batch Actions Bar (Glassmorphism) */}
-      {selectedIds.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-11/12 max-w-4xl bitrix-glass border border-emerald-500/40 bg-slate-950/95 shadow-2xl backdrop-blur-2xl rounded-2xl p-4 animate-in slide-in-from-bottom-5">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm border border-emerald-500/30">
-                {selectedIds.size}
-              </span>
+      {/* Create Candidate Modal */}
+      {isCreateOpen && (
+        <div className="crm-modal-backdrop" onClick={(e) => { if (e.target === e.currentTarget) setIsCreateOpen(false); }}>
+          <div className="crm-modal-shell max-w-lg p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
               <div>
-                <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Кандидатів обрано</span>
-                </div>
-                <div className="text-[10px] text-slate-400">Виберіть групову дію нижче</div>
+                <h3 className="font-display font-semibold text-sm text-ink">Новий кандидат</h3>
+                <p className="text-[11px] text-ink-muted">Реєстрація пошукача та прив'язка до роботодавця</p>
               </div>
+              <button
+                type="button"
+                onClick={() => setIsCreateOpen(false)}
+                aria-label="Закрити"
+                data-testid="close-modal"
+                data-modal-close="create-candidate"
+                className="crm-btn-ghost w-7 h-7 p-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {/* Batch Assign Employer */}
-              <div className="flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-white/10">
+            <form onSubmit={handleCreateCandidate} className="space-y-3 text-xs">
+              <div>
+                <label className="block text-ink-2 font-medium mb-1">ПІБ кандидата *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="наприклад: Алішер Усманов"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="crm-input h-9"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-2 font-medium mb-1">Спеціальність</label>
+                  <input
+                    type="text"
+                    value={formData.profession}
+                    onChange={(e) => setFormData({ ...formData, profession: e.target.value })}
+                    className="crm-input h-9"
+                  />
+                </div>
+                <div>
+                  <label className="block text-ink-2 font-medium mb-1">Країна походження</label>
+                  <select
+                    value={formData.country}
+                    onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                    className="crm-input h-9"
+                  >
+                    <option value="Узбекистан">Узбекистан</option>
+                    <option value="Індія">Індія</option>
+                    <option value="Азербайджан">Азербайджан</option>
+                    <option value="Туреччина">Туреччина</option>
+                    <option value="Україна">Україна</option>
+                    <option value="Бангладеш">Бангладеш</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-ink-2 font-medium mb-1">Призначити до роботодавця</label>
                 <select
-                  value={batchCompanyId}
-                  onChange={(e) => setBatchCompanyId(e.target.value)}
-                  className="bg-transparent text-xs text-slate-200 px-2 py-1 focus:outline-none max-w-[150px]"
+                  value={formData.companyId}
+                  onChange={(e) => setFormData({ ...formData, companyId: e.target.value })}
+                  className="crm-input h-9"
                 >
-                  <option value="" className="bg-slate-900">-- Роботодавець --</option>
-                  <option value="" className="bg-slate-900 text-amber-400">В резерв (зняти)</option>
+                  <option value="">Без прив'язки (резерв)</option>
                   {companies.map(c => (
-                    <option key={c.id} value={c.id} className="bg-slate-900">{c.name}</option>
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
                   ))}
                 </select>
-                <button
-                  onClick={handleBatchAssignEmployer}
-                  disabled={isBatchBusy}
-                  className="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition disabled:opacity-50 active:scale-95"
-                >
-                  Призначити
-                </button>
               </div>
 
-              {/* Batch Status */}
-              <div className="flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-white/10">
-                <select
-                  value={batchStatus}
-                  onChange={(e) => setBatchStatus(e.target.value)}
-                  className="bg-transparent text-xs text-slate-200 px-2 py-1 focus:outline-none max-w-[140px]"
-                >
-                  <option value="" className="bg-slate-900">-- Статус --</option>
-                  <option value="Скринінг / Анкета" className="bg-slate-900">Скринінг / Анкета</option>
-                  <option value="Співбесіда з заводом" className="bg-slate-900">Співбесіда з заводом</option>
-                  <option value="Оформлення візи" className="bg-slate-900">Оформлення візи</option>
-                  <option value="Працевлаштований" className="bg-slate-900">Працевлаштований</option>
-                  <option value="Резерв" className="bg-slate-900">Резерв</option>
-                </select>
-                <button
-                  onClick={handleBatchUpdateStatus}
-                  disabled={isBatchBusy || !batchStatus}
-                  className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition disabled:opacity-50 active:scale-95"
-                >
-                  Змінити
-                </button>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-2 font-medium mb-1">Телефон / WhatsApp *</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value, whatsapp: e.target.value })}
+                    className="crm-input h-9"
+                  />
+                </div>
+                <div>
+                  <label className="block text-ink-2 font-medium mb-1">Telegram</label>
+                  <input
+                    type="text"
+                    value={formData.telegram}
+                    onChange={(e) => setFormData({ ...formData, telegram: e.target.value })}
+                    className="crm-input h-9"
+                  />
+                </div>
               </div>
 
-              {/* Batch Delete */}
+              <div>
+                <label className="block text-ink-2 font-medium mb-1">Відеовізитівка (посилання)</label>
+                <input
+                  type="url"
+                  placeholder="https://..."
+                  value={formData.videoUrl}
+                  onChange={(e) => setFormData({ ...formData, videoUrl: e.target.value })}
+                  className="crm-input h-9"
+                />
+              </div>
+
+              <div className="pt-3 border-t border-line flex justify-end gap-2">
+                <button type="button" onClick={() => setIsCreateOpen(false)} className="crm-btn-secondary h-8">
+                  Скасувати
+                </button>
+                <button type="submit" disabled={loading} className="crm-btn-primary h-8">
+                  {loading ? 'Збереження...' : 'Зберегти'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Floating Batch Actions Pill */}
+      {selectedIds.size > 0 && (
+        <div className="fixed bottom-6 inset-x-0 z-40 flex justify-center px-4 pointer-events-none animate-in slide-in-from-bottom-4 duration-150">
+          <div className="pointer-events-auto bg-surface border border-line-strong rounded-2xl shadow-popover px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 max-w-4xl w-full">
+            <span className="text-xs font-semibold text-ink font-mono">Вибрано: {selectedIds.size}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <select value={batchCompanyId} onChange={(e) => setBatchCompanyId(e.target.value)} className="crm-input h-8 w-44 text-xs">
+                <option value="">В резерв / Роботодавець...</option>
+                {companies.map(c => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+              <button type="button" onClick={handleBatchAssignEmployer} disabled={isBatchBusy} className="crm-btn-secondary h-8 text-xs">
+                Призначити
+              </button>
+
+              <select value={batchStatus} onChange={(e) => setBatchStatus(e.target.value)} className="crm-input h-8 w-40 text-xs">
+                <option value="">Статус...</option>
+                <option value="Скринінг / Анкета">Скринінг / Анкета</option>
+                <option value="Співбесіда з заводом">Співбесіда з заводом</option>
+                <option value="Оформлення візи">Оформлення візи</option>
+                <option value="Працевлаштований">Працевлаштований</option>
+                <option value="Резерв">Резерв</option>
+              </select>
+              <button type="button" onClick={handleBatchUpdateStatus} disabled={isBatchBusy || !batchStatus} className="crm-btn-secondary h-8 text-xs">
+                Змінити
+              </button>
+
               <button
+                type="button"
                 onClick={handleBatchDelete}
                 disabled={isBatchBusy}
-                className="px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-bold transition flex items-center gap-1 active:scale-95 disabled:opacity-50"
-                title="Видалити обраних кандидатів"
+                className="h-8 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium flex items-center gap-1.5 transition"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Видалити</span>
               </button>
-
-              <button
-                onClick={() => setSelectedIds(new Set())}
-                className="p-1.5 text-slate-400 hover:text-white"
-                title="Закрити панель"
-              >
+              <button type="button" onClick={() => setSelectedIds(new Set())} className="crm-btn-ghost w-8 h-8 p-0">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -1080,12 +827,7 @@ export const CandidatesView: React.FC = () => {
         </div>
       )}
 
-      <ImportCsvModal
-        isOpen={isImportModalOpen}
-        onClose={() => setIsImportModalOpen(false)}
-        type="candidates"
-        onSuccess={fetchCandidates}
-      />
+      <ImportCsvModal isOpen={isImportModalOpen} onClose={() => setIsImportModalOpen(false)} type="candidates" onSuccess={fetchCandidates} />
 
       <ResumeImportModal
         isOpen={isResumeModalOpen}
@@ -1105,8 +847,8 @@ export const CandidatesView: React.FC = () => {
       )}
 
       {selectedCandidateForDetail && (
-        <ErrorBoundary 
-          fallbackTitle="Помилка відкриття анкети кандидата" 
+        <ErrorBoundary
+          fallbackTitle="Помилка відкриття анкети кандидата"
           onClose={() => {
             setSelectedCandidateForDetail(null);
             if (candidateId) navigate('/candidates');

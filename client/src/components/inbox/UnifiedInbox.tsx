@@ -930,15 +930,15 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
       
       {/* Dialogs List (Hidden on mobile if chat is active) */}
       <div className={`
-        w-full md:w-[320px] border-r border-white/[0.08] flex flex-col justify-between bg-[#0a0f1c]/85 backdrop-blur-2xl flex-shrink-0
+        w-full md:w-[296px] border-r border-line flex flex-col justify-between bg-rail flex-shrink-0
         ${activeDialog ? 'hidden md:flex' : 'flex'}
       `}>
-        <div className="p-3.5 border-b border-white/[0.07] space-y-2.5 bg-white/[0.015]">
+        <div className="p-3.5 border-b border-line space-y-2.5 bg-subtle">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-sm font-bold text-white flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-emerald-400" />
+            <h2 className="font-display text-sm font-bold text-ink flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>Месенджери</span>
-              <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-white/[0.07] text-slate-300 border border-white/[0.08]">
+              <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-subtle text-ink-2 border border-line">
                 WA/TG
               </span>
             </h2>
@@ -949,50 +949,50 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                 title={soundEnabled ? "Звукові сповіщення увімкнено (натисніть щоб вимкнути)" : "Звукові сповіщення вимкнено (натисніть щоб увімкнути)"}
                 className={`p-1.5 rounded-xl border transition ${
                   soundEnabled 
-                    ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-400 hover:bg-emerald-900/40' 
-                    : 'bg-slate-800/80 border-slate-700 text-slate-500 hover:text-slate-300'
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10' 
+                    : 'bg-subtle border-line text-ink-muted hover:text-ink-2'
                 }`}
               >
-                {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5 text-slate-400" />}
+                {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5 text-ink-muted" />}
               </button>
 
               <button
                 onClick={() => openQRModal()}
-                className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold flex items-center gap-1 transition"
+                className="px-2.5 py-1 bg-subtle hover:bg-hover text-ink-2 rounded-xl text-xs font-semibold flex items-center gap-1 transition"
               >
-                <QrCode className="w-3.5 h-3.5 text-emerald-400" />
+                <QrCode className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Шлюз</span>
               </button>
             </div>
           </div>
 
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Пошук діалогів..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+              className="w-full bg-surface border border-line rounded-xl pl-8 pr-3 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-blue-500"
             />
           </div>
 
-          <div className="flex gap-1.5 bg-slate-900 p-1 rounded-xl text-[11px] font-bold">
+          <div className="flex gap-1.5 bg-surface p-1 rounded-xl text-[11px] font-bold">
             <button
               onClick={() => setFilterChannel('all')}
-              className={`flex-1 py-1 rounded-lg transition ${filterChannel === 'all' ? 'bg-slate-800 text-white' : 'text-slate-400'}`}
+              className={`flex-1 py-1 rounded-lg transition ${filterChannel === 'all' ? 'bg-subtle text-ink' : 'text-ink-muted'}`}
             >
               Всі
             </button>
             <button
               onClick={() => setFilterChannel('whatsapp')}
-              className={`flex-1 py-1 rounded-lg transition ${filterChannel === 'whatsapp' ? 'bg-emerald-600 text-white' : 'text-slate-400'}`}
+              className={`flex-1 py-1 rounded-lg transition ${filterChannel === 'whatsapp' ? 'bg-emerald-600 text-white' : 'text-ink-muted'}`}
             >
               WhatsApp
             </button>
             <button
               onClick={() => setFilterChannel('telegram')}
-              className={`flex-1 py-1 rounded-lg transition ${filterChannel === 'telegram' ? 'bg-sky-600 text-white' : 'text-slate-400'}`}
+              className={`flex-1 py-1 rounded-lg transition ${filterChannel === 'telegram' ? 'bg-sky-600 text-white' : 'text-ink-muted'}`}
             >
               Telegram
             </button>
@@ -1000,12 +1000,12 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
         </div>
 
         {/* Dialogs Stream */}
-        <div className="flex-1 overflow-y-auto divide-y divide-slate-800/50">
+        <div className="flex-1 overflow-y-auto divide-y divide-line">
           {filteredDialogs.length === 0 ? (
-            <div className="p-8 text-center text-slate-500 text-xs space-y-2">
-              <MessageSquare className="w-8 h-8 text-slate-600 mx-auto" />
+            <div className="p-8 text-center text-ink-muted text-xs space-y-2">
+              <MessageSquare className="w-8 h-8 text-ink-muted mx-auto" />
               <p>Немає активних діалогів.</p>
-              <p className="text-[11px] text-slate-400">Надішліть повідомлення на номер WhatsApp/TG, щоб розпочати спілкування.</p>
+              <p className="text-[11px] text-ink-muted">Надішліть повідомлення на номер WhatsApp/TG, щоб розпочати спілкування.</p>
             </div>
           ) : (
             filteredDialogs.map((d) => {
@@ -1021,50 +1021,50 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                   className={`p-3 cursor-pointer transition-all duration-150 flex items-start gap-2.5 relative group ${
                     isActive 
                       ? 'bg-gradient-to-r from-blue-500/[0.15] via-blue-500/[0.06] to-transparent border-l-[3px] border-blue-400' 
-                      : 'hover:bg-white/[0.04] border-l-[3px] border-transparent'
+                      : 'hover:bg-hover border-l-[3px] border-transparent'
                   }`}
                 >
                   <div className="relative flex-shrink-0">
                     <div className={`w-11 h-11 rounded-2xl flex items-center justify-center font-black text-xs shadow-md transition-transform group-hover:scale-105 ${
                       isWA 
                         ? 'bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-emerald-900/30 border border-emerald-400/30' 
-                        : 'bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-sky-900/30 border border-sky-300/30'
+                        : 'bg-gradient-to-br from-sky-400 to-blue-600 text-ink shadow-sky-900/30 border border-sky-300/30'
                     }`}>
                       {isWA ? 'WA' : 'TG'}
                     </div>
                     {/* Live pulse indicator */}
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900 shadow-sm" />
+                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-line shadow-sm" />
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
-                      <h4 className="font-bold text-xs text-white truncate group-hover:text-blue-300 transition">
+                      <h4 className="font-bold text-xs text-ink truncate group-hover:text-blue-300 transition">
                         {d.senderName}
                       </h4>
                       <div className="flex items-center gap-1.5 flex-shrink-0">
                         {isIncoming && (
                           <span className={`text-[9px] px-1.5 py-0.5 rounded-md font-extrabold border flex items-center gap-0.5 shadow-sm ${
                             elapsedMinutes < 5
-                              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                              ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                               : elapsedMinutes <= 15
-                              ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
-                              : 'bg-rose-500/25 text-rose-300 border-rose-500/40 animate-pulse'
+                              ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                              : 'bg-rose-500/25 text-rose-700 dark:text-rose-300 border-rose-500/40 animate-pulse'
                           }`}>
                             {elapsedMinutes < 5 ? '⚡ <5 хв' : (elapsedMinutes <= 15 ? `⏱️ ${elapsedMinutes} хв` : `🔥 ${elapsedMinutes > 60 ? Math.floor(elapsedMinutes / 60) + ' год' : elapsedMinutes + ' хв'} SLA!`)}
                           </span>
                         )}
-                        <span className="text-[10px] text-slate-400 font-mono">
+                        <span className="text-[10px] text-ink-muted font-mono">
                           {new Date(d.lastMessage.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 mt-0.5">
                       <span className={`text-[9px] px-1.5 py-0.2 rounded font-extrabold uppercase tracking-wider ${
-                        isWA ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20' : 'bg-sky-500/15 text-sky-400 border border-sky-500/20'
+                        isWA ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/20'
                       }`}>
                         {isWA ? 'WhatsApp' : 'Telegram'}
                       </span>
-                      <p className="text-xs text-slate-400 truncate flex-1">{d.lastMessage.text}</p>
+                      <p className="text-xs text-ink-muted truncate flex-1">{d.lastMessage.text}</p>
                     </div>
                   </div>
                 </div>
@@ -1076,12 +1076,12 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
 
       {/* Central Chat Room (Full Width on Mobile when active) */}
       <div className={`
-        flex-1 flex-col justify-between overflow-hidden bg-[#060911]/70 backdrop-blur-xl border-r border-white/[0.07] w-full
+        flex-1 flex-col justify-between overflow-hidden bg-canvas backdrop-blur-xl border-r border-line w-full
         ${activeDialog ? 'flex' : 'hidden md:flex'}
       `}>
         {activeDialog ? (
           <>
-            <div className="border-b border-white/[0.08] bg-[#0a0f1c]/88 backdrop-blur-2xl flex-shrink-0">
+            <div className="border-b border-line bg-surface backdrop-blur-2xl flex-shrink-0">
               <div className="h-14 px-4 sm:px-6 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                   {/* Mobile Back Button */}
@@ -1090,7 +1090,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                       setSelectedChatKey(null);
                       window.dispatchEvent(new CustomEvent('crm:mobile-chat-toggle', { detail: { active: false } }));
                     }}
-                    className="md:hidden p-2 text-slate-300 hover:text-white bg-slate-800 active:scale-95 rounded-xl mr-1 flex items-center justify-center min-w-[36px] min-h-[36px] shadow-sm"
+                    className="md:hidden p-2 text-ink-2 hover:text-ink bg-subtle active:scale-95 rounded-xl mr-1 flex items-center justify-center min-w-[36px] min-h-[36px] shadow-sm"
                     title="Назад до списку"
                   >
                     <ArrowLeft className="w-4 h-4" />
@@ -1100,24 +1100,24 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                     <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center font-black text-xs shadow-md ${
                       activeDialog.channel === 'whatsapp' 
                         ? 'bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-emerald-900/30 border border-emerald-400/30' 
-                        : 'bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-sky-900/30 border border-sky-300/30'
+                        : 'bg-gradient-to-br from-sky-400 to-blue-600 text-ink shadow-sky-900/30 border border-sky-300/30'
                     }`}>
                       {activeDialog.channel === 'whatsapp' ? 'WA' : 'TG'}
                     </div>
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900 shadow-sm" />
+                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-line shadow-sm" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className="font-extrabold text-xs sm:text-sm text-white truncate">{activeDialog.senderName}</h3>
-                      <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-semibold">
+                      <h3 className="font-extrabold text-xs sm:text-sm text-ink truncate">{activeDialog.senderName}</h3>
+                      <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-semibold">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         <span>В мережі</span>
                       </span>
                     </div>
-                    <div className="text-[10px] sm:text-[11px] text-slate-400 truncate flex items-center gap-1.5 font-mono">
+                    <div className="text-[10px] sm:text-[11px] text-ink-muted truncate flex items-center gap-1.5 font-mono">
                       <span>{activeDialog.phoneOrId}</span>
                       <span>•</span>
-                      <span className="text-slate-500 uppercase">{activeDialog.channel}</span>
+                      <span className="text-ink-muted uppercase">{activeDialog.channel}</span>
                     </div>
                   </div>
                 </div>
@@ -1130,11 +1130,11 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                     title={soundEnabled ? "Звукові сповіщення увімкнено (натисніть щоб вимкнути)" : "Звукові сповіщення вимкнено (натисніть щоб увімкнути)"}
                     className={`p-2 rounded-xl border transition flex items-center gap-1.5 text-xs font-semibold ${
                       soundEnabled 
-                        ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-400 hover:bg-emerald-900/40' 
-                        : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200'
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10' 
+                        : 'bg-subtle border-line text-ink-muted hover:text-ink'
                     }`}
                   >
-                    {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5 text-slate-400" />}
+                    {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5 text-ink-muted" />}
                   </button>
 
                   <button
@@ -1143,7 +1143,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                       phone: activeDialog.phoneOrId,
                       type: activeDialog.channel === 'whatsapp' ? 'whatsapp' : 'telegram'
                     })}
-                    className="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm"
+                    className="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm"
                     title="Зателефонувати в 1 клік"
                   >
                     <Phone className="w-3.5 h-3.5" />
@@ -1158,7 +1158,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm ${
                           isDealPanelOpen 
                             ? 'bg-blue-600 text-white shadow-blue-600/30' 
-                            : 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30'
+                            : 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-700 dark:text-blue-300 border border-blue-500/30'
                         }`}
                         title={isDealPanelOpen ? "Приховати бічну панель картки" : "Відкрити бічну панель картки клієнта"}
                       >
@@ -1170,10 +1170,10 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                       <button
                         type="button"
                         onClick={() => setModalDealId(activeDeal.id)}
-                        className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm active:scale-95"
+                        className="px-2.5 py-1.5 bg-subtle hover:bg-hover text-ink border border-line rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm active:scale-95"
                         title="Відкрити повну картку клієнта у модальному вікні"
                       >
-                        <Maximize2 className="w-3.5 h-3.5 text-blue-400" />
+                        <Maximize2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                         <span className="hidden md:inline">Повна картка ↗</span>
                       </button>
                     </div>
@@ -1197,22 +1197,22 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
 
               {/* Anti-Collision Warning Banner */}
               {activeViewers.length > 1 && (
-                <div className="px-4 sm:px-6 py-1.5 bg-amber-500/15 border-t border-amber-500/30 text-amber-300 text-xs flex items-center justify-between animate-in fade-in">
+                <div className="px-4 sm:px-6 py-1.5 bg-amber-500/15 border-t border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs flex items-center justify-between animate-in fade-in">
                   <div className="flex items-center gap-2">
-                    <Eye className="w-4 h-4 text-amber-400 animate-pulse" />
+                    <Eye className="w-4 h-4 text-amber-600 dark:text-amber-400 animate-pulse" />
                     <span className="font-semibold text-[11px]">
                       Увага: у цьому діалозі зараз також колеги ({activeViewers.join(', ')})
                     </span>
                   </div>
-                  <span className="text-[10px] bg-amber-500/20 px-2 py-0.5 rounded text-amber-200 font-bold">
+                  <span className="text-[10px] bg-amber-500/20 px-2 py-0.5 rounded text-amber-800 dark:text-amber-200 font-bold">
                     Запобігання колізіям
                   </span>
                 </div>
               )}
 
               {activeDeal && currentPipeline && (
-                <div className="px-4 sm:px-6 py-2 bg-[#080c16]/90 border-t border-white/[0.07] flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-                  <span className="text-[10px] text-slate-500 uppercase font-bold mr-1 flex-shrink-0">Етап:</span>
+                <div className="px-4 sm:px-6 py-2 bg-canvas border-t border-line flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+                  <span className="text-[10px] text-ink-muted uppercase font-bold mr-1 flex-shrink-0">Етап:</span>
                   {(currentPipeline?.stages || []).map((stg) => {
                     const isCurrent = activeDeal.stageId === stg.id;
                     return (
@@ -1221,8 +1221,8 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         onClick={() => handleStageChange(stg.id)}
                         className={`px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1 transition whitespace-nowrap flex-shrink-0 ${
                           isCurrent
-                            ? 'bg-blue-600/90 text-white shadow-[0_0_12px_rgba(59,130,246,0.35)] border border-blue-400/40'
-                            : 'bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 border border-white/[0.07]'
+                            ? 'bg-blue-600/90 text-white shadow-xs border border-blue-400/40'
+                            : 'bg-subtle hover:bg-hover text-ink-2 border border-line'
                         }`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: stg.color }} />
@@ -1240,22 +1240,22 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                 if (m.channel === 'internal') {
                   return (
                     <div key={m.id} className="w-full flex justify-center my-2 group/msg">
-                      <div className="max-w-md w-full bg-amber-950/30 border border-amber-500/40 rounded-2xl p-3 text-xs text-amber-200 space-y-1 shadow-md select-text cursor-text">
-                        <div className="flex items-center justify-between text-[10px] text-amber-400">
+                      <div className="max-w-md w-full bg-amber-500/10 border border-amber-500/40 rounded-2xl p-3 text-xs text-amber-800 dark:text-amber-200 space-y-1 shadow-md select-text cursor-text">
+                        <div className="flex items-center justify-between text-[10px] text-amber-600 dark:text-amber-400">
                           <span className="font-bold flex items-center gap-1">🔒 Внутрішня замітка команди ({m.senderName || 'Команда'})</span>
                           <div className="flex items-center gap-1.5">
                             <span>{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                             <button
                               type="button"
                               onClick={(e) => handleCopyMessage(m.id, m.text, e)}
-                              className="opacity-0 group-hover/msg:opacity-100 p-1 rounded bg-amber-900/40 hover:bg-amber-800 text-amber-300 transition"
+                              className="opacity-0 group-hover/msg:opacity-100 p-1 rounded bg-amber-500/10 hover:bg-amber-800 text-amber-300 transition"
                               title={copiedMsgId === m.id ? "Скопійовано!" : "Скопіювати замітку"}
                             >
-                              {copiedMsgId === m.id ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                              {copiedMsgId === m.id ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3 h-3" />}
                             </button>
                           </div>
                         </div>
-                        <p className="whitespace-pre-line text-amber-100 font-medium select-text">{m.text}</p>
+                        <p className="whitespace-pre-line text-amber-900 dark:text-amber-100 font-medium select-text">{m.text}</p>
                       </div>
                     </div>
                   );
@@ -1273,11 +1273,11 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                     className={`flex flex-col group/msg ${isOut ? 'items-end' : 'items-start'}`}
                   >
                     <div className={`flex items-center gap-1.5 mb-1 text-[10px] ${isOut ? 'justify-end' : 'justify-start'}`}>
-                      <span className={`font-semibold ${isOut ? 'text-blue-400' : 'text-slate-300'}`}>
+                      <span className={`font-semibold ${isOut ? 'text-blue-600 dark:text-blue-400' : 'text-ink-2'}`}>
                         {isOut ? 'Менеджер CRM' : (m.senderName || activeDialog.senderName)}
                       </span>
-                      <span className="text-slate-600">•</span>
-                      <span className="text-slate-500 font-mono">
+                      <span className="text-ink-muted">•</span>
+                      <span className="text-ink-muted font-mono">
                         {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
@@ -1292,22 +1292,22 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         />
                       </div>
                     ) : isVideo && m.mediaUrl ? (
-                      <div className="max-w-xs sm:max-w-sm rounded-2xl overflow-hidden border border-slate-700/80 bg-black shadow-2xl">
+                      <div className="max-w-xs sm:max-w-sm rounded-2xl overflow-hidden border border-line bg-black shadow-2xl">
                         <video
                           controls
                           preload="metadata"
                           src={resolveMediaUrl(m.mediaUrl)}
                           className="w-full max-h-64 object-contain bg-black rounded-t-2xl"
                         />
-                        <div className="p-2.5 bg-slate-900/95 flex items-center justify-between text-xs text-slate-300 border-t border-slate-800">
+                        <div className="p-2.5 bg-surface flex items-center justify-between text-xs text-ink-2 border-t border-line">
                           <div className="flex items-center gap-1.5 truncate">
-                            <Video className="w-4 h-4 text-rose-400 flex-shrink-0" />
+                            <Video className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0" />
                             <span className="truncate font-medium">{m.text?.replace(/^🎥\s*/, '') || 'Відео'}</span>
                           </div>
                           <button
                             type="button"
                             onClick={() => setViewingMedia({ url: resolveMediaUrl(m.mediaUrl), type: 'video', title: m.text || 'Відеоповідомлення', messageId: m.id, channel: m.channel })}
-                            className="p-1 hover:text-blue-400 text-slate-400 hover:bg-slate-800 rounded-lg transition ml-2 flex-shrink-0"
+                            className="p-1 hover:text-blue-400 text-ink-muted hover:bg-subtle rounded-lg transition ml-2 flex-shrink-0"
                             title="Відкрити у вікні перегляду"
                           >
                             <Maximize2 className="w-4 h-4" />
@@ -1317,7 +1317,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                     ) : isImage && m.mediaUrl ? (
                       <div
                         onClick={() => setViewingMedia({ url: resolveMediaUrl(m.mediaUrl), type: 'image', title: 'Фото', messageId: m.id, channel: m.channel })}
-                        className="cursor-pointer max-w-xs rounded-2xl overflow-hidden border border-slate-700/80 shadow-lg hover:opacity-90 transition"
+                        className="cursor-pointer max-w-xs rounded-2xl overflow-hidden border border-line shadow-lg hover:opacity-90 transition"
                       >
                         <img src={resolveMediaUrl(m.mediaUrl)} alt="Зображення" className="w-full object-cover max-h-48" />
                       </div>
@@ -1335,16 +1335,16 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                               });
                             }
                           }}
-                          className={`p-3.5 rounded-2xl text-xs leading-relaxed select-text cursor-text shadow-lg ${
+                          className={`p-3 rounded-2xl text-xs leading-relaxed select-text cursor-text shadow-xs ${
                             isOut
-                              ? 'bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-600 text-white rounded-tr-xs shadow-blue-900/25 border border-blue-400/25'
-                              : 'bg-slate-800/90 text-slate-100 backdrop-blur-md border border-white/10 rounded-tl-xs shadow-black/20'
-                          } ${isFile ? 'border-2 border-amber-400/50 font-semibold cursor-pointer hover:bg-slate-800 transition flex items-center gap-2' : ''}`}
+                              ? 'bg-blue-600 text-white rounded-tr-sm'
+                              : 'bg-surface text-ink border border-line rounded-tl-sm'
+                          } ${isFile ? 'border-2 border-amber-400/50 font-semibold cursor-pointer hover:bg-subtle transition flex items-center gap-2' : ''}`}
                         >
-                          {isFile && <FileText className="w-4 h-4 text-amber-400 flex-shrink-0" />}
+                          {isFile && <FileText className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />}
                           <p className="select-text whitespace-pre-wrap">{m.text}</p>
                           <div className={`flex items-center justify-end gap-1 mt-1.5 text-[10px] font-mono ${
-                            isOut ? 'text-blue-200/90' : 'text-slate-400'
+                            isOut ? 'text-white/75' : 'text-ink-muted'
                           }`}>
                             <span>{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                             {isOut && (
@@ -1354,13 +1354,13 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                                 m.status === 'sent' ? 'Надіслано (одна сіра галочка)' : 'Відправка...'
                               }>
                                 {m.status === 'read' ? (
-                                  <CheckCheck className="w-3.5 h-3.5 text-sky-400 font-bold" />
+                                  <CheckCheck className="w-3.5 h-3.5 text-sky-200 font-bold" />
                                 ) : m.status === 'delivered' ? (
-                                  <CheckCheck className="w-3.5 h-3.5 text-slate-300" />
+                                  <CheckCheck className="w-3.5 h-3.5 text-white/80" />
                                 ) : m.status === 'sent' ? (
-                                  <Check className="w-3.5 h-3.5 text-slate-300" />
+                                  <Check className="w-3.5 h-3.5 text-white/80" />
                                 ) : (
-                                  <Clock className="w-3 h-3 text-slate-400" />
+                                  <Clock className="w-3 h-3 text-white/70" />
                                 )}
                               </span>
                             )}
@@ -1369,10 +1369,10 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         <button
                           type="button"
                           onClick={(e) => handleCopyMessage(m.id, m.text, e)}
-                          className="opacity-0 group-hover/msg:opacity-100 p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-400 hover:text-white transition shadow-sm flex-shrink-0"
+                          className="opacity-0 group-hover/msg:opacity-100 p-1.5 rounded-lg bg-subtle hover:bg-hover text-ink-muted hover:text-ink transition shadow-sm flex-shrink-0"
                           title={copiedMsgId === m.id ? "Скопійовано!" : "Скопіювати текст повідомлення"}
                         >
-                          {copiedMsgId === m.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copiedMsgId === m.id ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>
                       </div>
                     )}
@@ -1383,26 +1383,26 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
 
             {/* File Attachment preview */}
             {selectedFile && (
-              <div className="mx-3 sm:mx-4 p-2.5 bg-slate-900 border border-amber-500/40 rounded-2xl flex items-center justify-between text-xs text-amber-300 animate-in fade-in">
+              <div className="mx-3 sm:mx-4 p-2.5 bg-surface border border-amber-500/40 rounded-2xl flex items-center justify-between text-xs text-amber-700 dark:text-amber-300 animate-in fade-in">
                 <div className="flex items-center gap-2 truncate">
                   {selectedFile.type.startsWith('video/') ? (
-                    <Video className="w-4 h-4 text-rose-400 flex-shrink-0" />
+                    <Video className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0" />
                   ) : (
-                    <Paperclip className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                    <Paperclip className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
                   )}
                   <span className="font-semibold truncate">
                     {selectedFile.type.startsWith('video/') ? '🎥 Відео: ' : 'Прикріплено: '}
                     {selectedFile.name}
                   </span>
                 </div>
-                <button onClick={() => setSelectedFile(null)} className="p-1 hover:text-white">
+                <button onClick={() => setSelectedFile(null)} className="p-1 hover:text-ink">
                   <X className="w-4 h-4" />
                 </button>
               </div>
             )}
 
             {/* In-Chat Voice Recorder Bar OR Regular Text/File Form */}
-            <div className="p-3 sm:p-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] border-t border-white/10 bg-[#0a0f1d]/95 backdrop-blur-2xl space-y-2">
+            <div className="p-3 sm:p-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] border-t border-line bg-surface backdrop-blur-2xl space-y-2">
               {isVoiceRecording ? (
                 <VoiceRecorder
                   onSendVoice={handleSendVoiceNote}
@@ -1412,14 +1412,14 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                 <>
                   {/* Mode Selector: Client Message vs Private Team Note (Chatwoot Standard) */}
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800 text-[11px] font-bold">
+                    <div className="flex items-center gap-1 bg-surface p-1 rounded-xl border border-line text-[11px] font-bold">
                       <button
                         type="button"
                         onClick={() => setIsInternalNote(false)}
                         className={`px-2.5 py-1 rounded-lg transition flex items-center gap-1.5 ${
                           !isInternalNote 
                             ? (activeDialog.channel === 'whatsapp' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-sky-600 text-white shadow-sm')
-                            : 'text-slate-400 hover:text-white'
+                            : 'text-ink-muted hover:text-ink'
                         }`}
                       >
                         <MessageSquare className="w-3 h-3" />
@@ -1431,22 +1431,22 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         className={`px-2.5 py-1 rounded-lg transition flex items-center gap-1.5 ${
                           isInternalNote 
                             ? 'bg-amber-600 text-white shadow-sm' 
-                            : 'text-slate-400 hover:text-amber-300'
+                            : 'text-ink-muted hover:text-amber-300'
                         }`}
                       >
                         <span>🔒 Внутрішня замітка</span>
                       </button>
                     </div>
 
-                    <span className="text-[10px] text-slate-500 hidden sm:inline">
+                    <span className="text-[10px] text-ink-muted hidden sm:inline">
                       {isInternalNote ? '⚠️ Клієнт НЕ побачить цей коментар' : 'Повідомлення в месенджер'}
                     </span>
                   </div>
 
                   {/* AI Copilot Quick Assist Bar (Gemini 2.5 Flash / Flash-Lite Free Tier) */}
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-800/60 pt-1">
-                    <span className="text-[10px] font-bold text-indigo-400 flex items-center gap-1 px-1.5 py-0.5 bg-indigo-950/50 border border-indigo-500/30 rounded-lg flex-shrink-0">
-                      <Sparkles className="w-3 h-3 text-indigo-400 animate-pulse" />
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-line pt-1">
+                    <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 px-1.5 py-0.5 bg-indigo-500/10 border border-indigo-500/30 rounded-lg flex-shrink-0">
+                      <Sparkles className="w-3 h-3 text-indigo-600 dark:text-indigo-400 animate-pulse" />
                       <span>ШІ-Копілот:</span>
                     </span>
 
@@ -1454,10 +1454,10 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                       type="button"
                       disabled={isGeneratingAiDraft}
                       onClick={() => handleGenerateAiDraft('followup')}
-                      className="px-2.5 py-1 bg-gradient-to-r from-indigo-900/40 to-blue-900/40 hover:from-indigo-800/60 hover:to-blue-800/60 text-indigo-200 hover:text-white border border-indigo-500/40 rounded-xl text-[10px] font-bold flex items-center gap-1.5 whitespace-nowrap transition shadow-sm active:scale-95 disabled:opacity-50"
+                      className="px-2.5 py-1 bg-gradient-to-r from-indigo-500/10 to-transparent hover:from-indigo-800/60 hover:to-blue-800/60 text-indigo-800 dark:text-indigo-200 hover:text-ink border border-indigo-500/40 rounded-xl text-[10px] font-bold flex items-center gap-1.5 whitespace-nowrap transition shadow-sm active:scale-95 disabled:opacity-50"
                       title="ШІ згенерує ввічливу та конверсійну відповідь з урахуванням історії діалогу"
                     >
-                      <Bot className="w-3 h-3 text-indigo-400" />
+                      <Bot className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
                       <span>{isGeneratingAiDraft ? 'Генерація...' : '✨ ШІ-Чернетка'}</span>
                     </button>
 
@@ -1465,7 +1465,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                       type="button"
                       disabled={isGeneratingAiDraft}
                       onClick={() => handleGenerateAiDraft('kp_offer')}
-                      className="px-2 py-1 bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-emerald-300 border border-slate-700/60 rounded-xl text-[10px] font-medium flex items-center gap-1 whitespace-nowrap transition disabled:opacity-50"
+                      className="px-2 py-1 bg-subtle hover:bg-hover text-ink-2 hover:text-emerald-300 border border-line rounded-xl text-[10px] font-medium flex items-center gap-1 whitespace-nowrap transition disabled:opacity-50"
                       title="Запропонувати комерційну пропозицію та розрахунок 4х25%"
                     >
                       <span>📄 Запропонувати КП</span>
@@ -1475,7 +1475,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                       type="button"
                       disabled={isGeneratingAiDraft}
                       onClick={handleGenerateAiObjection}
-                      className="px-2.5 py-1 bg-amber-950/40 hover:bg-amber-900/60 text-amber-200 border border-amber-500/40 rounded-xl text-[10px] font-bold flex items-center gap-1 whitespace-nowrap transition active:scale-95 disabled:opacity-50"
+                      className="px-2.5 py-1 bg-amber-500/10 hover:bg-amber-500/10 text-amber-800 dark:text-amber-200 border border-amber-500/40 rounded-xl text-[10px] font-bold flex items-center gap-1 whitespace-nowrap transition active:scale-95 disabled:opacity-50"
                       title="ШІ відпрацює останнє заперечення клієнта (дорого, гарантії, терміни)"
                     >
                       <span>🛡️ ШІ-Заперечення</span>
@@ -1485,7 +1485,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                       type="button"
                       disabled={isGeneratingAiDraft}
                       onClick={handleGenerateAiSummary}
-                      className="px-2 py-1 bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-amber-200 border border-slate-700/60 rounded-xl text-[10px] font-medium flex items-center gap-1 whitespace-nowrap transition disabled:opacity-50"
+                      className="px-2 py-1 bg-subtle hover:bg-hover text-ink-muted hover:text-amber-200 border border-line rounded-xl text-[10px] font-medium flex items-center gap-1 whitespace-nowrap transition disabled:opacity-50"
                       title="Створити коротке резюме діалогу як внутрішню замітку команди"
                     >
                       <span>📋 ШІ-Підсумок</span>
@@ -1498,9 +1498,9 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         key={idx}
                         type="button"
                         onClick={() => handleSendMessage(undefined, snip.text)}
-                        className="px-2.5 py-1 bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 rounded-xl text-[10px] font-semibold flex items-center gap-1 whitespace-nowrap transition"
+                        className="px-2.5 py-1 bg-subtle hover:bg-hover text-ink-2 border border-line rounded-xl text-[10px] font-semibold flex items-center gap-1 whitespace-nowrap transition"
                       >
-                        <Sparkles className="w-3 h-3 text-amber-400" />
+                        <Sparkles className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                         <span>{snip.label}</span>
                       </button>
                     ))}
@@ -1540,7 +1540,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         title="Прикріпити файл (PDF / Фото / Договір)"
-                        className="p-2 sm:p-2.5 mb-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-amber-400 border border-slate-700 rounded-2xl transition flex items-center justify-center flex-shrink-0"
+                        className="p-2 sm:p-2.5 mb-0.5 bg-subtle hover:bg-hover text-ink-2 hover:text-amber-400 border border-line rounded-2xl transition flex items-center justify-center flex-shrink-0"
                       >
                         <Paperclip className="w-4 h-4" />
                       </button>
@@ -1549,7 +1549,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         type="button"
                         onClick={() => videoInputRef.current?.click()}
                         title="Надіслати відео (зустріч кандидата, огляд житла/заводу, візитка)"
-                        className="p-2 sm:p-2.5 mb-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-rose-400 border border-slate-700 rounded-2xl transition flex items-center justify-center flex-shrink-0"
+                        className="p-2 sm:p-2.5 mb-0.5 bg-subtle hover:bg-hover text-ink-2 hover:text-rose-400 border border-line rounded-2xl transition flex items-center justify-center flex-shrink-0"
                       >
                         <Video className="w-4 h-4" />
                       </button>
@@ -1558,7 +1558,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         type="button"
                         onClick={() => setIsVoiceRecording(true)}
                         title="Записати голосове повідомлення"
-                        className="p-2 sm:p-2.5 mb-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-emerald-400 border border-slate-700 rounded-2xl transition flex items-center justify-center flex-shrink-0"
+                        className="p-2 sm:p-2.5 mb-0.5 bg-subtle hover:bg-hover text-ink-2 hover:text-emerald-400 border border-line rounded-2xl transition flex items-center justify-center flex-shrink-0"
                       >
                         <Mic className="w-4 h-4" />
                       </button>
@@ -1593,17 +1593,17 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                             handleSendMessage();
                           }
                         }}
-                        className={`flex-1 bg-slate-900 border rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none transition resize-none leading-relaxed overflow-y-auto ${
+                        className={`flex-1 bg-surface border rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none transition resize-none leading-relaxed overflow-y-auto ${
                           isInternalNote 
                             ? 'border-amber-500/60 focus:border-amber-400 ring-1 ring-amber-500/20' 
-                            : 'border-slate-700 focus:border-blue-500'
+                            : 'border-line focus:border-blue-500'
                         }`}
                         style={{ minHeight: '40px', maxHeight: '220px' }}
                       />
                       <button
                         type="submit"
                         disabled={isSendingFile}
-                        className={`px-3 sm:px-4 py-2 sm:py-2.5 mb-0.5 text-white rounded-2xl text-xs font-bold flex items-center gap-1.5 transition shadow-lg flex-shrink-0 ${
+                        className={`px-3 sm:px-4 py-2 sm:py-2.5 mb-0.5 text-ink rounded-2xl text-xs font-bold flex items-center gap-1.5 transition shadow-lg flex-shrink-0 ${
                           isInternalNote 
                             ? 'bg-amber-600 hover:bg-amber-500 shadow-amber-600/30' 
                             : 'bg-blue-600 hover:bg-blue-500 shadow-blue-600/30'
@@ -1621,7 +1621,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
             </div>
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center p-8 text-center text-slate-500 text-xs">
+          <div className="flex-1 flex items-center justify-center p-8 text-center text-ink-muted text-xs">
             Виберіть діалог для перегляду листування
           </div>
         )}
@@ -1629,24 +1629,24 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
 
       {/* Right In-Messenger Client & Deal Workspace Panel (Collapsible / Full editing) */}
       {activeDialog && isDealPanelOpen && (
-        <div className="fixed inset-0 md:relative md:inset-auto z-50 md:z-20 w-full md:w-80 lg:w-96 border-l border-white/10 bg-[#0b0f1c] md:bg-[#0b0f1c]/95 backdrop-blur-2xl flex flex-col justify-between h-full overflow-hidden text-xs flex-shrink-0 shadow-2xl animate-in slide-in-from-right duration-200">
+        <div className="fixed inset-0 md:relative md:inset-auto z-50 md:z-20 w-full md:w-80 lg:w-96 border-l border-line bg-surface md:bg-surface backdrop-blur-2xl flex flex-col justify-between h-full overflow-hidden text-xs flex-shrink-0 shadow-2xl animate-in slide-in-from-right duration-200">
           {/* Panel Header */}
-          <div className="p-3.5 border-b border-white/10 flex items-center justify-between bg-slate-900/60">
+          <div className="p-3.5 border-b border-line flex items-center justify-between bg-surface">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => setIsDealPanelOpen(false)}
-                className="md:hidden p-2 bg-slate-800 text-slate-300 hover:text-white rounded-xl mr-1 flex items-center justify-center active:scale-95"
+                className="md:hidden p-2 bg-subtle text-ink-2 hover:text-ink rounded-xl mr-1 flex items-center justify-center active:scale-95"
                 title="Повернутися до чату"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
-              <div className="w-7 h-7 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center border border-blue-500/30 shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-blue-600/20 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-500/30 shrink-0">
                 <UserIcon className="w-4 h-4" />
               </div>
               <div className="truncate">
-                <h4 className="font-extrabold text-white text-xs truncate">Картка клієнта</h4>
-                <p className="text-[10px] text-slate-400 truncate">{activeDialog.senderName}</p>
+                <h4 className="font-extrabold text-ink text-xs truncate">Картка клієнта</h4>
+                <p className="text-[10px] text-ink-muted truncate">{activeDialog.senderName}</p>
               </div>
             </div>
 
@@ -1655,7 +1655,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                 <button
                   type="button"
                   onClick={() => setModalDealId(activeDeal.id)}
-                  className="p-1.5 text-slate-400 hover:text-blue-300 hover:bg-slate-800 rounded-lg transition"
+                  className="p-1.5 text-ink-muted hover:text-blue-300 hover:bg-subtle rounded-lg transition"
                   title="Розгорнути повну картку угоди у вікні"
                 >
                   <Maximize2 className="w-4 h-4" />
@@ -1664,7 +1664,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
               <button
                 type="button"
                 onClick={() => setIsDealPanelOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition"
+                className="p-1.5 text-ink-muted hover:text-ink hover:bg-subtle rounded-lg transition"
                 title="Сховати панель"
               >
                 <X className="w-4 h-4" />
@@ -1675,12 +1675,12 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
           {activeDeal ? (
             <>
               {/* Tabs selector */}
-              <div className="flex border-b border-white/10 bg-slate-900/40 p-1 text-[11px] font-bold">
+              <div className="flex border-b border-line bg-surface p-1 text-[11px] font-bold">
                 <button
                   type="button"
                   onClick={() => setPanelTab('details')}
                   className={`flex-1 py-1.5 rounded-lg transition text-center ${
-                    panelTab === 'details' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+                    panelTab === 'details' ? 'bg-blue-600 text-white shadow-sm' : 'text-ink-muted hover:text-ink'
                   }`}
                 >
                   Інфо & Етап
@@ -1689,7 +1689,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                   type="button"
                   onClick={() => setPanelTab('notes')}
                   className={`flex-1 py-1.5 rounded-lg transition text-center relative ${
-                    panelTab === 'notes' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+                    panelTab === 'notes' ? 'bg-amber-600 text-white shadow-sm' : 'text-ink-muted hover:text-ink'
                   }`}
                 >
                   Замітки {activeDeal.notes?.length ? `(${activeDeal.notes.length})` : ''}
@@ -1698,7 +1698,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                   type="button"
                   onClick={() => setPanelTab('tasks')}
                   className={`flex-1 py-1.5 rounded-lg transition text-center ${
-                    panelTab === 'tasks' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+                    panelTab === 'tasks' ? 'bg-emerald-600 text-white shadow-sm' : 'text-ink-muted hover:text-ink'
                   }`}
                 >
                   Завдання {activeDeal.tasks?.length ? `(${activeDeal.tasks.length})` : ''}
@@ -1707,7 +1707,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                   type="button"
                   onClick={() => setPanelTab('payment')}
                   className={`flex-1 py-1.5 rounded-lg transition text-center ${
-                    panelTab === 'payment' ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+                    panelTab === 'payment' ? 'bg-purple-600 text-white shadow-sm' : 'text-ink-muted hover:text-ink'
                   }`}
                 >
                   4х25%
@@ -1720,7 +1720,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                   <div className="space-y-3">
                     {/* Stage Switcher */}
                     <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                      <label className="block text-[10px] font-bold text-ink-muted uppercase tracking-wider mb-1.5">
                         Етап воронки:
                       </label>
                       <div className="grid grid-cols-2 gap-1.5">
@@ -1734,7 +1734,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                               className={`px-2 py-1.5 rounded-xl text-[10px] font-bold transition flex items-center gap-1.5 truncate border ${
                                 isCur
                                   ? 'bg-blue-600 text-white border-blue-400 shadow-md ring-1 ring-blue-400/50'
-                                  : 'bg-slate-900/80 text-slate-300 border-white/5 hover:border-white/20 hover:bg-slate-800'
+                                  : 'bg-surface text-ink-2 border-line hover:border-line hover:bg-subtle'
                               }`}
                             >
                               <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: stg.color }} />
@@ -1746,75 +1746,75 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                     </div>
 
                     {/* Inline Form */}
-                    <div className="space-y-2.5 pt-2 border-t border-white/5">
+                    <div className="space-y-2.5 pt-2 border-t border-line">
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-400 mb-1">Назва угоди</label>
+                        <label className="block text-[10px] font-bold text-ink-muted mb-1">Назва угоди</label>
                         <input
                           type="text"
                           value={editTitle}
                           onChange={(e) => setEditTitle(e.target.value)}
-                          className="w-full bg-slate-900 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                          className="w-full bg-surface border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-blue-500"
                         />
                       </div>
 
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-400 mb-1">Бюджет угоди (€)</label>
+                          <label className="block text-[10px] font-bold text-ink-muted mb-1">Бюджет угоди (€)</label>
                           <input
                             type="number"
                             value={editBudget}
                             onChange={(e) => setEditBudget(e.target.value)}
-                            className="w-full bg-slate-900 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-emerald-400 font-bold focus:outline-none focus:border-emerald-500 font-mono"
+                            className="w-full bg-surface border border-line rounded-xl px-2.5 py-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-bold focus:outline-none focus:border-emerald-500 font-mono"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-400 mb-1">Контактна особа</label>
+                          <label className="block text-[10px] font-bold text-ink-muted mb-1">Контактна особа</label>
                           <input
                             type="text"
                             value={editContactName}
                             onChange={(e) => setEditContactName(e.target.value)}
-                            className="w-full bg-slate-900 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+                            className="w-full bg-surface border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-blue-500"
                           />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-400 mb-1">Телефон</label>
+                          <label className="block text-[10px] font-bold text-ink-muted mb-1">Телефон</label>
                           <input
                             type="text"
                             value={editContactPhone}
                             onChange={(e) => setEditContactPhone(e.target.value)}
-                            className="w-full bg-slate-900 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-blue-500"
+                            className="w-full bg-surface border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink font-mono focus:outline-none focus:border-blue-500"
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-400 mb-1">Email</label>
+                          <label className="block text-[10px] font-bold text-ink-muted mb-1">Email</label>
                           <input
                             type="email"
                             value={editContactEmail}
                             onChange={(e) => setEditContactEmail(e.target.value)}
                             placeholder="email@company.com"
-                            className="w-full bg-slate-900 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+                            className="w-full bg-surface border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-blue-500"
                           />
                         </div>
                       </div>
 
                       {/* Employer Requisition / Prospect Company Section */}
-                      <div className="p-3 bg-slate-900/95 border border-purple-500/30 rounded-2xl space-y-2.5 mt-2">
+                      <div className="p-3 bg-surface border border-purple-500/30 rounded-2xl space-y-2.5 mt-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-extrabold text-purple-300 flex items-center gap-1.5 uppercase tracking-wider">
-                            <Building2 className="w-3.5 h-3.5 text-purple-400" />
+                          <span className="text-[11px] font-extrabold text-purple-700 dark:text-purple-300 flex items-center gap-1.5 uppercase tracking-wider">
+                            <Building2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                             Підприємство & Заявка
                           </span>
                           {activeDeal.company ? (
-                            <span className="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold flex items-center gap-1">
+                            <span className="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-bold flex items-center gap-1">
                               <CheckCircle2 className="w-2.5 h-2.5" />
                               Офіційне в базі
                             </span>
                           ) : (
-                            <span className="text-[9px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold flex items-center gap-1" title="Підприємство вноситься в офіційний реєстр після оплати">
+                            <span className="text-[9px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-bold flex items-center gap-1" title="Підприємство вноситься в офіційний реєстр після оплати">
                               <Clock className="w-2.5 h-2.5" />
                               Попереднє (до оплати)
                             </span>
@@ -1826,21 +1826,21 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                           type="button"
                           onClick={handleAiParseRequisitionFromChat}
                           disabled={isParsingRequisition}
-                          className="w-full py-1.5 px-3 bg-gradient-to-r from-purple-600/30 to-blue-600/30 hover:from-purple-600/40 hover:to-blue-600/40 border border-purple-500/40 rounded-xl text-[11px] font-bold text-purple-200 flex items-center justify-center gap-1.5 transition shadow-sm active:scale-95 disabled:opacity-50"
+                          className="w-full py-1.5 px-3 bg-gradient-to-r from-purple-600/30 to-blue-600/30 hover:from-purple-600/40 hover:to-blue-600/40 border border-purple-500/40 rounded-xl text-[11px] font-bold text-purple-800 dark:text-purple-200 flex items-center justify-center gap-1.5 transition shadow-sm active:scale-95 disabled:opacity-50"
                           title="Автоматично витягнути з листування вакансії, кількість людей, зарплату та умови"
                         >
-                          <Sparkles className={`w-3.5 h-3.5 text-purple-400 ${isParsingRequisition ? 'animate-spin' : ''}`} />
+                          <Sparkles className={`w-3.5 h-3.5 text-purple-600 dark:text-purple-400 ${isParsingRequisition ? 'animate-spin' : ''}`} />
                           <span>{isParsingRequisition ? 'ШІ аналізує листування...' : '✨ ШІ-парсинг заявки з листування'}</span>
                         </button>
 
                         {companyPromoteSuccess && (
-                          <div className="p-2 bg-emerald-500/20 border border-emerald-500/30 rounded-xl text-emerald-300 text-xs font-bold animate-in fade-in">
+                          <div className="p-2 bg-emerald-500/20 border border-emerald-500/30 rounded-xl text-emerald-700 dark:text-emerald-300 text-xs font-bold animate-in fade-in">
                             ✅ {companyPromoteSuccess}
                           </div>
                         )}
 
                         <div>
-                          <label className="block text-[10px] font-semibold text-slate-300 mb-0.5">
+                          <label className="block text-[10px] font-semibold text-ink-2 mb-0.5">
                             Назва підприємства / заводу
                           </label>
                           <input
@@ -1848,13 +1848,13 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                             placeholder="ТОВ 'Агро-Пром' / Budimex..."
                             value={editEmployerName}
                             onChange={(e) => setEditEmployerName(e.target.value)}
-                            className="w-full bg-slate-800 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400"
+                            className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-purple-400"
                           />
                         </div>
 
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block text-[10px] font-semibold text-slate-300 mb-0.5">
+                            <label className="block text-[10px] font-semibold text-ink-2 mb-0.5">
                               Чим займається (сфера)
                             </label>
                             <input
@@ -1862,11 +1862,11 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                               placeholder="Агро / Метал / Логістика..."
                               value={editEmployerIndustry}
                               onChange={(e) => setEditEmployerIndustry(e.target.value)}
-                              className="w-full bg-slate-800 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400"
+                              className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-purple-400"
                             />
                           </div>
                           <div>
-                            <label className="block text-[10px] font-semibold text-slate-300 mb-0.5">
+                            <label className="block text-[10px] font-semibold text-ink-2 mb-0.5">
                               Скільки людей потрібно
                             </label>
                             <input
@@ -1874,14 +1874,14 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                               placeholder="10 зварювальників..."
                               value={editEmployerHeadcount}
                               onChange={(e) => setEditEmployerHeadcount(e.target.value)}
-                              className="w-full bg-slate-800 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-cyan-300 font-bold placeholder-slate-500 focus:outline-none focus:border-purple-400"
+                              className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-cyan-700 dark:text-cyan-300 font-bold placeholder:text-ink-muted focus:outline-none focus:border-purple-400"
                             />
                           </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block text-[10px] font-semibold text-slate-300 mb-0.5">
+                            <label className="block text-[10px] font-semibold text-ink-2 mb-0.5">
                               Посади / Вакансії
                             </label>
                             <input
@@ -1889,11 +1889,11 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                               placeholder="Монтажники, токарі..."
                               value={editEmployerPositions}
                               onChange={(e) => setEditEmployerPositions(e.target.value)}
-                              className="w-full bg-slate-800 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400"
+                              className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-purple-400"
                             />
                           </div>
                           <div>
-                            <label className="block text-[10px] font-semibold text-slate-300 mb-0.5">
+                            <label className="block text-[10px] font-semibold text-ink-2 mb-0.5">
                               Локація / Країна
                             </label>
                             <input
@@ -1901,13 +1901,13 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                               placeholder="Польща / Україна..."
                               value={editEmployerLocation}
                               onChange={(e) => setEditEmployerLocation(e.target.value)}
-                              className="w-full bg-slate-800 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400"
+                              className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-purple-400"
                             />
                           </div>
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-semibold text-slate-300 mb-0.5">
+                          <label className="block text-[10px] font-semibold text-ink-2 mb-0.5">
                             Ставка / Оплата для працівників
                           </label>
                           <input
@@ -1915,7 +1915,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                             placeholder="25-28 PLN/год / 1200€..."
                             value={editEmployerSalary}
                             onChange={(e) => setEditEmployerSalary(e.target.value)}
-                            className="w-full bg-slate-800 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-emerald-300 placeholder-slate-500 focus:outline-none focus:border-purple-400"
+                            className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-emerald-700 dark:text-emerald-300 placeholder:text-ink-muted focus:outline-none focus:border-purple-400"
                           />
                         </div>
 
@@ -1929,15 +1929,15 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                               className="w-full py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow-md shadow-purple-900/30 active:scale-95 disabled:opacity-50"
                               title="Внести дані до офіційного реєстру підприємств після підтвердження оплати"
                             >
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
                               <span>{isPromotingCompany ? 'Внесення...' : '💎 Внести в офіційні підприємства (Оплачено)'}</span>
                             </button>
-                            <div className="flex items-center justify-between gap-1 text-[10px] text-slate-400 pt-0.5">
+                            <div className="flex items-center justify-between gap-1 text-[10px] text-ink-muted pt-0.5">
                               <span>Або пов'язати з існуючим:</span>
                               <select
                                 value={editCompanyId}
                                 onChange={(e) => setEditCompanyId(e.target.value)}
-                                className="bg-slate-800 border border-white/10 rounded-lg px-2 py-1 text-[10px] text-white focus:outline-none cursor-pointer max-w-[150px] truncate"
+                                className="bg-subtle border border-line rounded-lg px-2 py-1 text-[10px] text-ink focus:outline-none cursor-pointer max-w-[150px] truncate"
                               >
                                 <option value="">-- Без компанії --</option>
                                 {companies.map(c => (
@@ -1947,14 +1947,14 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                             </div>
                           </div>
                         ) : (
-                          <div className="pt-1 flex items-center justify-between text-[11px] text-emerald-400 bg-emerald-950/20 border border-emerald-500/20 p-2 rounded-xl">
+                          <div className="pt-1 flex items-center justify-between text-[11px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 p-2 rounded-xl">
                             <span className="font-semibold truncate">
-                              Офіційно: <strong className="text-white">{activeDeal.company?.name}</strong>
+                              Офіційно: <strong className="text-ink">{activeDeal.company?.name}</strong>
                             </span>
                             <button
                               type="button"
                               onClick={() => setEditCompanyId('')}
-                              className="text-[10px] text-slate-400 hover:text-rose-400 underline ml-2 flex-shrink-0"
+                              className="text-[10px] text-ink-muted hover:text-rose-400 underline ml-2 flex-shrink-0"
                             >
                               Відкріпити
                             </button>
@@ -1978,8 +1978,8 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                 {panelTab === 'notes' && (
                   <div className="space-y-3">
                     {/* Add note input */}
-                    <div className="space-y-2 p-2.5 bg-amber-950/20 border border-amber-500/30 rounded-2xl">
-                      <span className="text-[10px] font-bold text-amber-300 block">
+                    <div className="space-y-2 p-2.5 bg-amber-500/10 border border-amber-500/30 rounded-2xl">
+                      <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 block">
                         🔒 Нова службова замітка (тільки для команди)
                       </span>
                       <textarea
@@ -1987,7 +1987,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         placeholder="Введіть замітку щодо клієнта..."
                         value={dealNoteInput}
                         onChange={(e) => setDealNoteInput(e.target.value)}
-                        className="w-full bg-slate-900 border border-amber-500/40 rounded-xl p-2 text-xs text-amber-100 placeholder-amber-400/50 focus:outline-none focus:border-amber-400 resize-none"
+                        className="w-full bg-surface border border-amber-500/40 rounded-xl p-2 text-xs text-amber-900 dark:text-amber-100 placeholder-amber-400/50 focus:outline-none focus:border-amber-400 resize-none"
                       />
                       <button
                         type="button"
@@ -2004,16 +2004,16 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                     <div className="space-y-2">
                       {activeDeal.notes && activeDeal.notes.length > 0 ? (
                         activeDeal.notes.map(note => (
-                          <div key={note.id} className="p-2.5 bg-slate-900/90 border border-white/5 rounded-xl space-y-1">
-                            <div className="flex items-center justify-between text-[10px] text-slate-400">
-                              <span className="font-semibold text-amber-300">{note.user?.name || 'Менеджер'}</span>
+                          <div key={note.id} className="p-2.5 bg-surface border border-line rounded-xl space-y-1">
+                            <div className="flex items-center justify-between text-[10px] text-ink-muted">
+                              <span className="font-semibold text-amber-700 dark:text-amber-300">{note.user?.name || 'Менеджер'}</span>
                               <span className="font-mono">{new Date(note.createdAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</span>
                             </div>
-                            <p className="text-xs text-slate-200 whitespace-pre-wrap">{note.content}</p>
+                            <p className="text-xs text-ink whitespace-pre-wrap">{note.content}</p>
                           </div>
                         ))
                       ) : (
-                        <div className="text-center py-6 text-slate-500 text-[11px]">
+                        <div className="text-center py-6 text-ink-muted text-[11px]">
                           Заміток по цій угоді ще немає
                         </div>
                       )}
@@ -2024,8 +2024,8 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                 {panelTab === 'tasks' && (
                   <div className="space-y-3">
                     {/* Add task input */}
-                    <div className="space-y-2 p-2.5 bg-slate-900/90 border border-emerald-500/30 rounded-2xl">
-                      <span className="text-[10px] font-bold text-emerald-400 block">
+                    <div className="space-y-2 p-2.5 bg-surface border border-emerald-500/30 rounded-2xl">
+                      <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 block">
                         📋 Поставити завдання по клієнту
                       </span>
                       <input
@@ -2034,7 +2034,7 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                         value={dealTaskInput}
                         onChange={(e) => setDealTaskInput(e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') handleAddDealTask(); }}
-                        className="w-full bg-slate-800 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                        className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-emerald-500"
                       />
                       <button
                         type="button"
@@ -2051,20 +2051,20 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                     <div className="space-y-1.5">
                       {activeDeal.tasks && activeDeal.tasks.length > 0 ? (
                         activeDeal.tasks.map(t => (
-                          <div key={t.id} className="p-2.5 bg-slate-900/90 border border-white/5 rounded-xl flex items-start gap-2">
+                          <div key={t.id} className="p-2.5 bg-surface border border-line rounded-xl flex items-start gap-2">
                             <span className={`w-2 h-2 rounded-full mt-1 flex-shrink-0 ${t.isCompleted ? 'bg-emerald-400' : 'bg-amber-400'}`} />
                             <div className="flex-1 min-w-0">
-                              <p className={`text-xs ${t.isCompleted ? 'line-through text-slate-500' : 'text-slate-200'}`}>
+                              <p className={`text-xs ${t.isCompleted ? 'line-through text-ink-muted' : 'text-ink'}`}>
                                 {t.text}
                               </p>
-                              <span className="text-[10px] text-slate-500 font-mono">
+                              <span className="text-[10px] text-ink-muted font-mono">
                                 До: {new Date(t.dueDate).toLocaleDateString()}
                               </span>
                             </div>
                           </div>
                         ))
                       ) : (
-                        <div className="text-center py-6 text-slate-500 text-[11px]">
+                        <div className="text-center py-6 text-ink-muted text-[11px]">
                           Немає відкритих завдань
                         </div>
                       )}
@@ -2089,12 +2089,12 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                       ];
 
                       return (
-                        <div className="p-3 bg-slate-900/90 border border-white/10 rounded-2xl space-y-2.5">
-                          <div className="flex items-center justify-between pb-1.5 border-b border-white/5">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                        <div className="p-3 bg-surface border border-line rounded-2xl space-y-2.5">
+                          <div className="flex items-center justify-between pb-1.5 border-b border-line">
+                            <span className="text-[10px] font-bold text-ink-muted uppercase tracking-wider block">
                               Графік оплати (4х25%):
                             </span>
-                            <span className="text-emerald-400 font-extrabold text-xs">
+                            <span className="text-emerald-600 dark:text-emerald-400 font-extrabold text-xs">
                               €{activeDeal.budget || 0}
                             </span>
                           </div>
@@ -2109,17 +2109,17 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
                                   onClick={() => handleToggleMilestone(t.id)}
                                   className={`w-full p-2.5 rounded-xl border flex items-center justify-between transition cursor-pointer ${
                                     isPaid 
-                                      ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-300' 
-                                      : 'bg-slate-800/60 border-white/5 text-slate-400 hover:border-white/20'
+                                      ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-300' 
+                                      : 'bg-subtle border-line text-ink-muted hover:border-line'
                                   }`}
                                 >
                                   <span className="font-semibold">{t.name}</span>
                                   <div className="flex items-center gap-1.5">
                                     <span className="font-bold">{isPaid ? 'Оплачено' : 'Очікується'}</span>
                                     {isPaid ? (
-                                      <CheckSquare className="w-4 h-4 text-emerald-400" />
+                                      <CheckSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                                     ) : (
-                                      <Square className="w-4 h-4 text-slate-500" />
+                                      <Square className="w-4 h-4 text-ink-muted" />
                                     )}
                                   </div>
                                 </button>
@@ -2134,11 +2134,11 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
               </div>
 
               {/* Bottom full deal button */}
-              <div className="p-3 border-t border-white/10 bg-slate-900/80">
+              <div className="p-3 border-t border-line bg-surface">
                 <button
                   type="button"
                   onClick={() => setModalDealId(activeDeal.id)}
-                  className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl flex items-center justify-center gap-1.5 transition border border-white/10 active:scale-95"
+                  className="w-full py-2 bg-subtle hover:bg-hover text-ink font-bold rounded-xl flex items-center justify-center gap-1.5 transition border border-line active:scale-95"
                 >
                   <span>Повна картка угоди (вікно)</span>
                   <ChevronRight className="w-4 h-4" />
@@ -2147,12 +2147,12 @@ export const UnifiedInbox: React.FC<UnifiedInboxProps> = ({
             </>
           ) : (
             <div className="p-6 text-center space-y-4 my-auto">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center mx-auto">
                 <AlertCircle className="w-6 h-6" />
               </div>
               <div>
-                <h4 className="font-extrabold text-white text-sm">Картку угоди не знайдено</h4>
-                <p className="text-xs text-slate-400 mt-1">
+                <h4 className="font-extrabold text-ink text-sm">Картку угоди не знайдено</h4>
+                <p className="text-xs text-ink-muted mt-1">
                   Для цього клієнта ще не створено угоду в CRM. Створіть її в один клік прямо зараз.
                 </p>
               </div>

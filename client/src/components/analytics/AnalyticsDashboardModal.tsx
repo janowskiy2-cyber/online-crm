@@ -45,27 +45,27 @@ export const AnalyticsDashboardModal: React.FC<AnalyticsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-150">
       <div
         role="dialog"
         aria-modal="true"
-        className="relative bg-[#0a0f1c]/95 border border-white/[0.12] rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95"
+        className="relative bg-surface border border-line rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-popover backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 to-transparent pointer-events-none" />
         {/* Header */}
-        <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02] flex-shrink-0">
+        <div className="px-6 py-4 border-b border-line flex items-center justify-between bg-subtle flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
+            <div className="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
               <TrendingUp className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-base text-white flex items-center gap-2">
+              <h3 className="font-bold text-base text-ink flex items-center gap-2">
                 <span>Аналітичний дашборд воронки продажів та рекрутингу</span>
               </h3>
-              <p className="text-xs text-slate-400">Конверсія етапів, транші 4х25% та статистика працевлаштування</p>
+              <p className="text-xs text-ink-muted">Конверсія етапів, транші 4х25% та статистика працевлаштування</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
+          <button onClick={onClose} className="text-ink-muted hover:text-ink p-1 rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -74,48 +74,48 @@ export const AnalyticsDashboardModal: React.FC<AnalyticsModalProps> = ({
         <div className="p-6 overflow-y-auto space-y-6 flex-1">
           {/* Top KPI Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-              <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold mb-1">
-                <DollarSign className="w-4 h-4 text-emerald-400" />
+            <div className="bg-surface border border-line rounded-2xl p-4">
+              <div className="flex items-center gap-2 text-ink-muted text-xs font-semibold mb-1">
+                <DollarSign className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Бюджет воронки</span>
               </div>
-              <div className="text-xl font-extrabold text-white">{formatCurrency(totalPipelineBudget)}</div>
-              <div className="text-[11px] text-emerald-400 mt-0.5">Всього угод: {totalDeals}</div>
+              <div className="text-xl font-extrabold text-ink">{formatCurrency(totalPipelineBudget)}</div>
+              <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5">Всього угод: {totalDeals}</div>
             </div>
 
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-              <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold mb-1">
-                <CreditCard className="w-4 h-4 text-blue-400" />
+            <div className="bg-surface border border-line rounded-2xl p-4">
+              <div className="flex items-center gap-2 text-ink-muted text-xs font-semibold mb-1">
+                <CreditCard className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 <span>Середній чек</span>
               </div>
-              <div className="text-xl font-extrabold text-white">{formatCurrency(avgDealBudget)}</div>
-              <div className="text-[11px] text-blue-300 mt-0.5">на 1 підприємство</div>
+              <div className="text-xl font-extrabold text-ink">{formatCurrency(avgDealBudget)}</div>
+              <div className="text-[11px] text-blue-700 dark:text-blue-300 mt-0.5">на 1 підприємство</div>
             </div>
 
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-              <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold mb-1">
-                <Users className="w-4 h-4 text-purple-400" />
+            <div className="bg-surface border border-line rounded-2xl p-4">
+              <div className="flex items-center gap-2 text-ink-muted text-xs font-semibold mb-1">
+                <Users className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 <span>Кандидатів у роботі</span>
               </div>
-              <div className="text-xl font-extrabold text-white">{totalCandidatesAssigned}</div>
-              <div className="text-[11px] text-purple-300 mt-0.5">у всіх замовленнях</div>
+              <div className="text-xl font-extrabold text-ink">{totalCandidatesAssigned}</div>
+              <div className="text-[11px] text-purple-700 dark:text-purple-300 mt-0.5">у всіх замовленнях</div>
             </div>
 
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-              <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold mb-1">
-                <Award className="w-4 h-4 text-amber-400" />
+            <div className="bg-surface border border-line rounded-2xl p-4">
+              <div className="flex items-center gap-2 text-ink-muted text-xs font-semibold mb-1">
+                <Award className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 <span>Готових віз D / Вихід</span>
               </div>
-              <div className="text-xl font-extrabold text-amber-300">{visasReadyCount}</div>
-              <div className="text-[11px] text-slate-400 mt-0.5">завершальні етапи</div>
+              <div className="text-xl font-extrabold text-amber-700 dark:text-amber-300">{visasReadyCount}</div>
+              <div className="text-[11px] text-ink-muted mt-0.5">завершальні етапи</div>
             </div>
           </div>
 
           {/* Funnel Conversion Breakdown */}
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <h4 className="font-bold text-sm text-white flex items-center justify-between">
+          <div className="bg-surface border border-line rounded-2xl p-5 space-y-4">
+            <h4 className="font-bold text-sm text-ink flex items-center justify-between">
               <span>Воронка конверсії за етапами продажу та виконання</span>
-              <span className="text-xs text-slate-400 font-normal">Динаміка проходження заявок</span>
+              <span className="text-xs text-ink-muted font-normal">Динаміка проходження заявок</span>
             </h4>
 
             <div className="space-y-3">
@@ -128,18 +128,18 @@ export const AnalyticsDashboardModal: React.FC<AnalyticsModalProps> = ({
                   <div key={stage.id} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-[10px] font-bold">
+                        <span className="w-5 h-5 rounded-full bg-subtle text-ink-2 flex items-center justify-center text-[10px] font-bold">
                           {idx + 1}
                         </span>
-                        <span className="font-bold text-slate-200">{stage.name || (stage as any).title}</span>
+                        <span className="font-bold text-ink">{stage.name || (stage as any).title}</span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-slate-400 font-medium">{formatCurrency(stageBudget)}</span>
-                        <span className="font-extrabold text-white w-14 text-right">{stageDeals.length} угод ({percent}%)</span>
+                        <span className="text-ink-muted font-medium">{formatCurrency(stageBudget)}</span>
+                        <span className="font-extrabold text-ink w-14 text-right">{stageDeals.length} угод ({percent}%)</span>
                       </div>
                     </div>
 
-                    <div className="w-full bg-slate-800/80 rounded-full h-2.5 overflow-hidden">
+                    <div className="w-full bg-subtle rounded-full h-2.5 overflow-hidden">
                       <div
                         className="h-full bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-500 rounded-full transition-all duration-500"
                         style={{ width: `${Math.max(4, percent)}%` }}
@@ -152,24 +152,24 @@ export const AnalyticsDashboardModal: React.FC<AnalyticsModalProps> = ({
           </div>
 
           {/* Financial Lifecycle Tranches (4x25%) Explanation */}
-          <div className="bg-gradient-to-br from-indigo-950/40 to-slate-900 border border-indigo-500/20 rounded-2xl p-5 space-y-3">
-            <h4 className="font-bold text-xs text-indigo-300">Модель безпечних розрахунків 4х25%:</h4>
+          <div className="bg-gradient-to-br from-indigo-500/10 to-transparent border border-indigo-500/20 rounded-2xl p-5 space-y-3">
+            <h4 className="font-bold text-xs text-indigo-700 dark:text-indigo-300">Модель безпечних розрахунків 4х25%:</h4>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-              <div className="p-3 bg-slate-900/90 border border-slate-800 rounded-xl">
-                <div className="font-bold text-white mb-1">1. Транш 25% (Аванс)</div>
-                <p className="text-slate-400 text-[11px]">Оплата за запуск підбору, відкриття вакансії та первинний скринінг.</p>
+              <div className="p-3 bg-surface border border-line rounded-xl">
+                <div className="font-bold text-ink mb-1">1. Транш 25% (Аванс)</div>
+                <p className="text-ink-muted text-[11px]">Оплата за запуск підбору, відкриття вакансії та первинний скринінг.</p>
               </div>
-              <div className="p-3 bg-slate-900/90 border border-slate-800 rounded-xl">
-                <div className="font-bold text-white mb-1">2. Транш 25% (Списки)</div>
-                <p className="text-slate-400 text-[11px]">Після затвердження директором заводу фінальних кандидатів.</p>
+              <div className="p-3 bg-surface border border-line rounded-xl">
+                <div className="font-bold text-ink mb-1">2. Транш 25% (Списки)</div>
+                <p className="text-ink-muted text-[11px]">Після затвердження директором заводу фінальних кандидатів.</p>
               </div>
-              <div className="p-3 bg-slate-900/90 border border-slate-800 rounded-xl">
-                <div className="font-bold text-white mb-1">3. Транш 25% (Візи D)</div>
-                <p className="text-slate-400 text-[11px]">Після повної готовності робочих віз та пакету документів для виїзду.</p>
+              <div className="p-3 bg-surface border border-line rounded-xl">
+                <div className="font-bold text-ink mb-1">3. Транш 25% (Візи D)</div>
+                <p className="text-ink-muted text-[11px]">Після повної готовності робочих віз та пакету документів для виїзду.</p>
               </div>
-              <div className="p-3 bg-slate-900/90 border border-slate-800 rounded-xl">
-                <div className="font-bold text-white mb-1">4. Транш 25% (Вихід)</div>
-                <p className="text-slate-400 text-[11px]">Фінальний розрахунок після прибуття та відпрацювання перших змін.</p>
+              <div className="p-3 bg-surface border border-line rounded-xl">
+                <div className="font-bold text-ink mb-1">4. Транш 25% (Вихід)</div>
+                <p className="text-ink-muted text-[11px]">Фінальний розрахунок після прибуття та відпрацювання перших змін.</p>
               </div>
             </div>
           </div>

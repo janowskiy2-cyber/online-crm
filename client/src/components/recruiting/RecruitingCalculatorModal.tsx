@@ -65,28 +65,28 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="relative bg-[#0a0f1c]/95 border border-white/[0.12] rounded-3xl w-full max-w-3xl shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative bg-surface border border-line rounded-3xl w-full max-w-3xl shadow-popover backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent pointer-events-none" />
         
         {/* Header */}
-        <div className="h-16 px-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+        <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-subtle">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center border border-amber-400/30 shadow-[0_0_20px_-4px_rgba(245,158,11,0.3)]">
+            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-400/30 shadow-[0_0_20px_-4px_rgba(245,158,11,0.3)]">
               <Calculator className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-display text-base font-bold text-white flex items-center gap-2">
+              <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
                 <span>Калькулятор міжнародного найму персоналу</span>
-                <span className="text-[10px] font-mono bg-blue-500/15 text-blue-300 border border-blue-400/25 font-bold px-2 py-0.5 rounded-full">Тарифна сітка</span>
+                <span className="text-[10px] font-mono bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-400/25 font-bold px-2 py-0.5 rounded-full">Тарифна сітка</span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-ink-muted">
                 Розрахунок вартості залучення робітників з Азії, Африки та Центральної Азії
               </p>
             </div>
@@ -99,7 +99,7 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
             aria-label="Закрити"
             data-testid="close-modal"
             data-modal-close="calculator"
-            className="p-2 text-slate-400 hover:text-white rounded-xl transition hover:bg-white/[0.08]"
+            className="p-2 text-ink-muted hover:text-ink rounded-xl transition hover:bg-hover"
           >
             <X className="w-5 h-5" />
           </button>
@@ -110,7 +110,7 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
           <div className="md:col-span-6 space-y-4">
             {/* Profile Selection */}
             <div>
-              <label className="text-slate-400 font-semibold block mb-1.5">Мовний профіль кандидатів</label>
+              <label className="text-ink-muted font-semibold block mb-1.5">Мовний профіль кандидатів</label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -121,12 +121,12 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
                   }}
                   className={`p-3 rounded-2xl border text-left transition ${
                     profileType === 'russian'
-                      ? 'bg-purple-600/20 border-purple-500 text-white shadow-md'
-                      : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                      ? 'bg-purple-600/20 border-purple-500 text-ink shadow-md'
+                      : 'bg-surface border-line text-ink-muted hover:text-ink'
                   }`}
                 >
                   <div className="font-bold">Російськомовні</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">Центральна Азія (1–2 міс.)</div>
+                  <div className="text-[10px] text-ink-muted mt-0.5">Центральна Азія (1–2 міс.)</div>
                 </button>
 
                 <button
@@ -138,12 +138,12 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
                   }}
                   className={`p-3 rounded-2xl border text-left transition ${
                     profileType === 'english'
-                      ? 'bg-blue-600/20 border-blue-500 text-white shadow-md'
-                      : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                      ? 'bg-blue-600/20 border-blue-500 text-ink shadow-md'
+                      : 'bg-surface border-line text-ink-muted hover:text-ink'
                   }`}
                 >
                   <div className="font-bold">Англомовні</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">Індія, Азія, Африка (3–4 міс.)</div>
+                  <div className="text-[10px] text-ink-muted mt-0.5">Індія, Азія, Африка (3–4 міс.)</div>
                 </button>
               </div>
             </div>
@@ -151,8 +151,8 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
             {/* Headcount */}
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-slate-400 font-semibold">Кількість працівників у замовленні</label>
-                <span className="font-bold text-amber-400 text-sm">{headcount} осіб</span>
+                <label className="text-ink-muted font-semibold">Кількість працівників у замовленні</label>
+                <span className="font-bold text-amber-600 dark:text-amber-400 text-sm">{headcount} осіб</span>
               </div>
               <input
                 type="range"
@@ -160,9 +160,9 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
                 max={100}
                 value={headcount}
                 onChange={(e) => setHeadcount(Number(e.target.value))}
-                className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500"
+                className="w-full h-2 bg-subtle rounded-lg appearance-none cursor-pointer accent-blue-500"
               />
-              <div className="flex justify-between text-[10px] text-slate-500 mt-1">
+              <div className="flex justify-between text-[10px] text-ink-muted mt-1">
                 <span>від 3 осіб (Мінімум)</span>
                 <span>10 осіб</span>
                 <span>50 осіб</span>
@@ -173,53 +173,53 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
             {/* Country and Salary */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-slate-400 font-semibold block mb-1">Країна походження</label>
+                <label className="text-ink-muted font-semibold block mb-1">Країна походження</label>
                 <input
                   type="text"
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
+                  className="w-full bg-surface border border-line rounded-xl p-2.5 text-ink"
                 />
               </div>
               <div>
-                <label className="text-slate-400 font-semibold block mb-1">Зарплата працівника</label>
+                <label className="text-ink-muted font-semibold block mb-1">Зарплата працівника</label>
                 <input
                   type="number"
                   value={salaryPerWorker}
                   onChange={(e) => setSalaryPerWorker(Number(e.target.value))}
-                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
+                  className="w-full bg-surface border border-line rounded-xl p-2.5 text-ink"
                 />
               </div>
             </div>
 
             {/* Transparent Cost Breakdown from Slide 7 */}
-            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-              <div className="font-bold text-slate-300 flex items-center justify-between text-[11px]">
+            <div className="bg-surface border border-line rounded-2xl p-3.5 space-y-2">
+              <div className="font-bold text-ink-2 flex items-center justify-between text-[11px]">
                 <span>Структура собівартості на 1 особу:</span>
-                <span className="text-emerald-400 font-bold">{formatEUR(pricePerWorker)}</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-bold">{formatEUR(pricePerWorker)}</span>
               </div>
-              <div className="space-y-1 text-[11px] text-slate-400 divide-y divide-slate-800/40">
+              <div className="space-y-1 text-[11px] text-ink-muted divide-y divide-line">
                 <div className="flex justify-between py-0.5">
                   <span>Підбір, скринінг у країні походження:</span>
-                  <span className="text-slate-200">€200</span>
+                  <span className="text-ink">€200</span>
                 </div>
                 <div className="flex justify-between py-0.5">
                   <span>Дозвіл на роботу + держзбір НБУ (6 міс):</span>
-                  <span className="text-slate-200">€296</span>
+                  <span className="text-ink">€296</span>
                 </div>
                 <div className="flex justify-between py-0.5">
                   <span>Робоча віза D та координація документів:</span>
-                  <span className="text-slate-200">€100</span>
+                  <span className="text-ink">€100</span>
                 </div>
                 <div className="flex justify-between py-0.5">
                   <span>Логістика кордону, Молдова ➔ Одеса:</span>
-                  <span className="text-slate-200">€244</span>
+                  <span className="text-ink">€244</span>
                 </div>
                 <div className="flex justify-between py-0.5">
                   <span>Супровід 1 міс + гарантія заміни:</span>
-                  <span className="text-slate-200">€60</span>
+                  <span className="text-ink">€60</span>
                 </div>
-                <div className="flex justify-between py-0.5 font-bold text-blue-400">
+                <div className="flex justify-between py-0.5 font-bold text-blue-600 dark:text-blue-400">
                   <span>Комісія агентства (після виходу):</span>
                   <span>≈€300</span>
                 </div>
@@ -230,13 +230,13 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
           {/* Right Summary & 4-Stage Payment Schedule (6 cols) */}
           <div className="md:col-span-6 space-y-4 flex flex-col justify-between">
             <div className="space-y-3">
-              <div className="bg-gradient-to-br from-blue-900/40 to-indigo-950/40 border border-blue-500/30 rounded-3xl p-5 shadow-lg">
-                <div className="text-slate-400 text-xs font-semibold">Загальна вартість залучення ({headcount} осіб):</div>
-                <div className="text-3xl font-black text-emerald-400 my-1">
+              <div className="bg-gradient-to-br from-blue-500/10 to-transparent border border-blue-500/30 rounded-3xl p-5 shadow-lg">
+                <div className="text-ink-muted text-xs font-semibold">Загальна вартість залучення ({headcount} осіб):</div>
+                <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400 my-1">
                   {formatEUR(totalRecruitingCost)}
                 </div>
-                <div className="flex items-center gap-2 text-[11px] text-slate-300">
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">
+                <div className="flex items-center gap-2 text-[11px] text-ink-2">
+                  <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold">
                     {formatEUR(costPerMonthPerPlace)} / міс
                   </span>
                   <span>за 1 укомплектоване робоче місце</span>
@@ -245,42 +245,42 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
 
               {/* 4-Stage Payment Schedule (25% / 25% / 25% / 25%) */}
               <div className="space-y-2">
-                <div className="font-bold text-white text-xs uppercase tracking-wider flex items-center justify-between">
+                <div className="font-bold text-ink text-xs uppercase tracking-wider flex items-center justify-between">
                   <span>Безпечна схема платежів (4 етапи):</span>
-                  <span className="text-[10px] text-emerald-400">Без ризику</span>
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400">Без ризику</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
-                    <div className="font-bold text-blue-400 flex justify-between">
+                  <div className="bg-surface border border-line p-3 rounded-2xl">
+                    <div className="font-bold text-blue-600 dark:text-blue-400 flex justify-between">
                       <span>1. Запуск</span>
                       <span>25% ({formatEUR(milestonePayment)})</span>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-1">Підписання договору, старт оформлення</p>
+                    <p className="text-[10px] text-ink-muted mt-1">Підписання договору, старт оформлення</p>
                   </div>
 
-                  <div className="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
-                    <div className="font-bold text-cyan-400 flex justify-between">
+                  <div className="bg-surface border border-line p-3 rounded-2xl">
+                    <div className="font-bold text-cyan-600 dark:text-cyan-400 flex justify-between">
                       <span>2. Кандидати</span>
                       <span>25% ({formatEUR(milestonePayment)})</span>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-1">Затвердження людей після інтерв'ю</p>
+                    <p className="text-[10px] text-ink-muted mt-1">Затвердження людей після інтерв'ю</p>
                   </div>
 
-                  <div className="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
-                    <div className="font-bold text-amber-400 flex justify-between">
+                  <div className="bg-surface border border-line p-3 rounded-2xl">
+                    <div className="font-bold text-amber-600 dark:text-amber-400 flex justify-between">
                       <span>3. Віза D</span>
                       <span>25% ({formatEUR(milestonePayment)})</span>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-1">Готовність документів, віза, виїзд</p>
+                    <p className="text-[10px] text-ink-muted mt-1">Готовність документів, віза, виїзд</p>
                   </div>
 
-                  <div className="bg-slate-900 border border-emerald-500/40 p-3 rounded-2xl bg-emerald-950/20">
-                    <div className="font-bold text-emerald-400 flex justify-between">
+                  <div className="bg-surface border border-emerald-500/40 p-3 rounded-2xl bg-emerald-500/10">
+                    <div className="font-bold text-emerald-600 dark:text-emerald-400 flex justify-between">
                       <span>4. Вихід</span>
                       <span>25% ({formatEUR(milestonePayment)})</span>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-1">Прибуття на ваше підприємство</p>
+                    <p className="text-[10px] text-ink-muted mt-1">Прибуття на ваше підприємство</p>
                   </div>
                 </div>
               </div>
@@ -293,7 +293,7 @@ export const RecruitingCalculatorModal: React.FC<RecruitingCalculatorModalProps>
                 onClick={handleCopySummary}
                 className="crm-btn-secondary py-2.5 px-4 text-xs font-semibold rounded-2xl whitespace-nowrap"
               >
-                {copiedSummary ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                {copiedSummary ? <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedSummary ? 'Скопійовано!' : 'Скопіювати'}</span>
               </button>
 

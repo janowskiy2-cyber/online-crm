@@ -77,21 +77,21 @@ export const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div 
         role="dialog"
         aria-modal="true"
-        className="relative bg-[#0a0f1c]/95 border border-white/[0.12] rounded-3xl w-full max-w-md shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden backdrop-blur-2xl text-white animate-in zoom-in-95 duration-200"
+        className="relative bg-surface border border-line rounded-3xl w-full max-w-md shadow-popover overflow-hidden backdrop-blur-2xl text-ink animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/55 to-transparent pointer-events-none z-20" />
         {/* Cover Banner with Bitrix24 Glass Accent */}
-        <div className="relative h-28 bg-gradient-to-r from-blue-600/40 via-indigo-600/30 to-purple-600/40 border-b border-white/10 p-4 flex items-start justify-between">
+        <div className="relative h-28 bg-gradient-to-r from-blue-600/40 via-indigo-600/30 to-purple-600/40 border-b border-line p-4 flex items-start justify-between">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 backdrop-blur-md border border-white/15 flex items-center gap-1.5 text-blue-200">
-              <Shield className="w-3 h-3 text-blue-400" />
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-subtle backdrop-blur-md border border-line flex items-center gap-1.5 text-blue-800 dark:text-blue-200">
+              <Shield className="w-3 h-3 text-blue-600 dark:text-blue-400" />
               Команда Recruiter I Club
             </span>
           </div>
@@ -99,7 +99,7 @@ export const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
           <button 
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-slate-300 hover:text-white flex items-center justify-center transition border border-white/10"
+            className="w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-ink-2 hover:text-ink flex items-center justify-center transition border border-line"
             title="Закрити"
             aria-label="Закрити"
             data-testid="close-modal"
@@ -117,7 +117,7 @@ export const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
               <img 
                 src={colleague.avatar || DEFAULT_ADMIN_AVATAR} 
                 alt={colleague.name}
-                className="w-24 h-24 rounded-2xl object-cover border-4 border-[#0e1424] shadow-xl ring-2 ring-white/10"
+                className="w-24 h-24 rounded-2xl object-cover border-4 border-[#0e1424] shadow-xl ring-2 ring-line"
               />
               <span 
                 className={`absolute bottom-1 right-1 w-4 h-4 rounded-full border-2 border-[#0e1424] shadow-md ${
@@ -132,7 +132,7 @@ export const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
             </div>
 
             {/* Live Work Status Badge */}
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-white/10 text-xs font-semibold">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-subtle border border-line text-xs font-semibold">
               <span className={`w-2 h-2 rounded-full ${
                 isOnline 
                   ? 'bg-emerald-400 animate-pulse' 
@@ -148,33 +148,33 @@ export const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
 
           {/* Name & Title */}
           <div className="mb-4">
-            <h3 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+            <h3 className="text-xl font-bold text-ink tracking-tight flex items-center gap-2">
               {colleague.name}
-              <Sparkles className="w-4 h-4 text-blue-400 fill-blue-400/20" />
+              <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400 fill-blue-400/20" />
             </h3>
-            <p className="text-sm font-medium text-blue-400 mt-0.5">{displayRole}</p>
-            <p className="text-xs text-slate-400 mt-0.5">{displayDept}</p>
+            <p className="text-sm font-medium text-blue-600 dark:text-blue-400 mt-0.5">{displayRole}</p>
+            <p className="text-xs text-ink-muted mt-0.5">{displayDept}</p>
           </div>
 
           {/* Workday & Activity Time Card (Live Tracking) */}
           <div className="p-3.5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800/90 border border-cyan-500/20 mb-4 space-y-2 shadow-lg">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-300 flex items-center gap-1.5 font-medium">
-                <Clock className="w-3.5 h-3.5 text-cyan-400" /> Активний час у CRM сьогодні:
+              <span className="text-ink-2 flex items-center gap-1.5 font-medium">
+                <Clock className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" /> Активний час у CRM сьогодні:
               </span>
-              <span className="font-mono font-bold text-cyan-300">
+              <span className="font-mono font-bold text-cyan-700 dark:text-cyan-300">
                 {userPres?.todayTimeFormatted || '0 хв'}
               </span>
             </div>
-            <div className="flex items-center justify-between text-xs pt-1.5 border-t border-white/5">
-              <span className="text-slate-400">Час за поточний тиждень:</span>
-              <span className="font-mono text-slate-200 font-semibold">{userPres?.weekTimeFormatted || '0 хв'}</span>
+            <div className="flex items-center justify-between text-xs pt-1.5 border-t border-line">
+              <span className="text-ink-muted">Час за поточний тиждень:</span>
+              <span className="font-mono text-ink font-semibold">{userPres?.weekTimeFormatted || '0 хв'}</span>
             </div>
-            <div className="flex items-center justify-between text-xs pt-1.5 border-t border-white/5">
-              <span className="text-slate-400">Статус зміни співробітника:</span>
+            <div className="flex items-center justify-between text-xs pt-1.5 border-t border-line">
+              <span className="text-ink-muted">Статус зміни співробітника:</span>
               <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                userPres?.shiftStatus === 'working' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' :
-                userPres?.shiftStatus === 'break' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-slate-800 text-slate-400'
+                userPres?.shiftStatus === 'working' ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30' :
+                userPres?.shiftStatus === 'break' ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30' : 'bg-subtle text-ink-muted'
               }`}>
                 {userPres?.shiftStatus === 'working' ? '💼 Працює' : userPres?.shiftStatus === 'break' ? '☕ Перерва' : '🛑 Зміна закрита'}
               </span>
@@ -185,44 +185,44 @@ export const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
           <div className="space-y-2 mb-4">
             {/* Phone */}
             {colleague.phone && (
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/5 transition">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-subtle hover:bg-hover border border-line transition">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                     <Phone className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Робочий телефон</div>
-                    <div className="text-xs font-mono font-medium text-slate-200">{colleague.phone}</div>
+                    <div className="text-[10px] uppercase tracking-wider text-ink-muted font-semibold">Робочий телефон</div>
+                    <div className="text-xs font-mono font-medium text-ink">{colleague.phone}</div>
                   </div>
                 </div>
                 <button
                   onClick={() => handleCopy(colleague.phone || '', 'phone')}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition"
+                  className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-subtle transition"
                   title="Скопіювати телефон"
                 >
-                  {copiedField === 'phone' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedField === 'phone' ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>
             )}
 
             {/* Email */}
             {colleague.email && (
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/5 transition">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-subtle hover:bg-hover border border-line transition">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                     <Mail className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Корпоративний Email</div>
-                    <div className="text-xs font-mono font-medium text-slate-200">{colleague.email}</div>
+                    <div className="text-[10px] uppercase tracking-wider text-ink-muted font-semibold">Корпоративний Email</div>
+                    <div className="text-xs font-mono font-medium text-ink">{colleague.email}</div>
                   </div>
                 </div>
                 <button
                   onClick={() => handleCopy(colleague.email || '', 'email')}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition"
+                  className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-subtle transition"
                   title="Скопіювати Email"
                 >
-                  {copiedField === 'email' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedField === 'email' ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>
             )}
@@ -234,13 +234,13 @@ export const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
               onClick={() => onFilterDeals && onFilterDeals(colleague.name)}
               className="p-3 rounded-xl bg-blue-500/5 hover:bg-blue-500/10 border border-blue-500/20 cursor-pointer transition text-center"
             >
-              <div className="text-lg font-black text-blue-400 font-mono">{userPres?.dealsCount ?? 14}</div>
-              <div className="text-[11px] text-slate-400 font-medium mt-0.5">Активні угоди</div>
+              <div className="text-lg font-black text-blue-600 dark:text-blue-400 font-mono">{userPres?.dealsCount ?? 14}</div>
+              <div className="text-[11px] text-ink-muted font-medium mt-0.5">Активні угоди</div>
             </div>
 
             <div className="p-3 rounded-xl bg-purple-500/5 border border-purple-500/20 text-center">
-              <div className="text-lg font-black text-purple-400 font-mono">{userPres?.tasksCount ?? 6}</div>
-              <div className="text-[11px] text-slate-400 font-medium mt-0.5">Завдань в роботі</div>
+              <div className="text-lg font-black text-purple-600 dark:text-purple-400 font-mono">{userPres?.tasksCount ?? 6}</div>
+              <div className="text-[11px] text-ink-muted font-medium mt-0.5">Завдань в роботі</div>
             </div>
           </div>
 
@@ -276,9 +276,9 @@ export const EmployeeProfileModal: React.FC<EmployeeProfileModalProps> = ({
                 onFilterDeals(colleague.name);
                 onClose();
               }}
-              className="w-full mt-2.5 py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 transition border border-white/10"
+              className="w-full mt-2.5 py-2 px-3 rounded-xl bg-subtle hover:bg-subtle text-ink-2 hover:text-ink text-xs font-medium flex items-center justify-center gap-1.5 transition border border-line"
             >
-              <Briefcase className="w-3.5 h-3.5 text-blue-400" />
+              <Briefcase className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               Показати всі угоди співробітника
             </button>
           )}

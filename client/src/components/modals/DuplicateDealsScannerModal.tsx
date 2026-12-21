@@ -76,30 +76,30 @@ export const DuplicateDealsScannerModal: React.FC<DuplicateDealsScannerModalProp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/35 dark:bg-black/65 backdrop-blur-md animate-in fade-in duration-150">
       <div 
         role="dialog"
         aria-modal="true"
-        className="relative w-full max-w-4xl bg-[#0a0f1c]/95 border border-white/[0.12] rounded-3xl shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden flex flex-col max-h-[90vh] backdrop-blur-2xl animate-in zoom-in-95"
+        className="relative w-full max-w-4xl bg-surface border border-line rounded-3xl shadow-popover overflow-hidden flex flex-col max-h-[90vh] backdrop-blur-2xl animate-in zoom-in-95"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 to-transparent pointer-events-none" />
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+        <div className="p-4 sm:p-5 border-b border-line flex items-center justify-between bg-subtle">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.25)]">
+            <div className="w-10 h-10 rounded-2xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shadow-xs">
               <Copy className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-ink flex items-center gap-2">
                 <span>Центр очищення та об'єднання дублів</span>
                 {groups.length > 0 && (
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-extrabold border border-amber-500/40 animate-pulse">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 font-extrabold border border-amber-500/40 animate-pulse">
                     {groups.length} груп з дублями
                   </span>
                 )}
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-ink-muted">
                 Автоматичний пошук однакових номерів телефонів по всій базі CRM
               </p>
             </div>
@@ -109,14 +109,14 @@ export const DuplicateDealsScannerModal: React.FC<DuplicateDealsScannerModalProp
             <button
               onClick={fetchDuplicates}
               disabled={loading}
-              className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-white/[0.08] transition"
+              className="p-2 text-ink-muted hover:text-ink rounded-xl hover:bg-hover transition"
               title="Оновити пошук"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-white/[0.08] transition"
+              className="p-1.5 text-ink-muted hover:text-ink rounded-xl hover:bg-hover transition"
             >
               <X className="w-5 h-5" />
             </button>
@@ -126,24 +126,24 @@ export const DuplicateDealsScannerModal: React.FC<DuplicateDealsScannerModalProp
         {/* Content */}
         <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
           {successNotice && (
-            <div className="p-3 bg-emerald-500/20 border border-emerald-500/40 rounded-2xl text-xs text-emerald-300 flex items-center gap-2 animate-in fade-in">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+            <div className="p-3 bg-emerald-500/20 border border-emerald-500/40 rounded-2xl text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2 animate-in fade-in">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
               <span>{successNotice}</span>
             </div>
           )}
 
           {loading ? (
             <div className="py-16 text-center space-y-3">
-              <Loader2 className="w-8 h-8 mx-auto text-blue-400 animate-spin" />
-              <p className="text-xs text-slate-400">Сканування бази даних на дублювання телефонів...</p>
+              <Loader2 className="w-8 h-8 mx-auto text-blue-600 dark:text-blue-400 animate-spin" />
+              <p className="text-xs text-ink-muted">Сканування бази даних на дублювання телефонів...</p>
             </div>
           ) : groups.length === 0 ? (
             <div className="py-16 text-center space-y-3">
-              <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.25)]">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.25)]">
                 <ShieldCheck className="w-6 h-6" />
               </div>
-              <h3 className="text-sm font-bold text-white">Дублів не знайдено!</h3>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto">
+              <h3 className="text-sm font-bold text-ink">Дублів не знайдено!</h3>
+              <p className="text-xs text-ink-muted max-w-sm mx-auto">
                 У вашій CRM немає угод з однаковими номерами телефонів. База даних повністю чиста та організована.
               </p>
             </div>
@@ -157,14 +157,14 @@ export const DuplicateDealsScannerModal: React.FC<DuplicateDealsScannerModalProp
               return (
                 <div 
                   key={group.phoneKey}
-                  className="bg-slate-950/60 border border-white/10 rounded-2xl p-4 space-y-3 transition hover:border-amber-500/40"
+                  className="bg-canvas border border-line rounded-2xl p-4 space-y-3 transition hover:border-amber-500/40"
                 >
-                  <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-white/[0.06]">
+                  <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-line">
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-                      <Phone className="w-4 h-4 text-amber-400" />
-                      <span className="text-xs font-mono font-bold text-white">{group.displayPhone}</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">
+                      <Phone className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                      <span className="text-xs font-mono font-bold text-ink">{group.displayPhone}</span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">
                         {group.count} дублюючих угод
                       </span>
                     </div>
@@ -173,7 +173,7 @@ export const DuplicateDealsScannerModal: React.FC<DuplicateDealsScannerModalProp
                       type="button"
                       disabled={isMergingThis}
                       onClick={() => handleMergePair(group, primary.id, duplicates[0].id)}
-                      className="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold rounded-xl text-xs transition flex items-center gap-1.5 shadow-[0_0_12px_rgba(245,158,11,0.25)] active:scale-95 disabled:opacity-50"
+                      className="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs active:scale-95 disabled:opacity-50"
                     >
                       {isMergingThis ? (
                         <>
@@ -198,13 +198,13 @@ export const DuplicateDealsScannerModal: React.FC<DuplicateDealsScannerModalProp
                           key={deal.id}
                           className={`p-3.5 rounded-xl border text-xs space-y-2 transition ${
                             isMain 
-                              ? 'bg-emerald-950/20 border-emerald-500/40' 
-                              : 'bg-white/[0.02] border-white/[0.08] opacity-85'
+                              ? 'bg-emerald-500/10 border-emerald-500/40' 
+                              : 'bg-subtle border-line opacity-85'
                           }`}
                         >
                           <div className="flex items-center justify-between">
                             <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
-                              isMain ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
+                              isMain ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-subtle text-ink-muted'
                             }`}>
                               {isMain ? '★ Буде основною' : `Дубль #${idx}`}
                             </span>
@@ -216,22 +216,22 @@ export const DuplicateDealsScannerModal: React.FC<DuplicateDealsScannerModalProp
                             </span>
                           </div>
 
-                          <div className="font-bold text-white truncate text-xs sm:text-sm">
+                          <div className="font-bold text-ink truncate text-xs sm:text-sm">
                             {deal.title}
                           </div>
 
-                          <div className="grid grid-cols-2 gap-1 text-[11px] text-slate-400 pt-1 border-t border-white/[0.04]">
-                            <div>Менеджер: <span className="text-slate-200 font-medium">{deal.responsibleName}</span></div>
-                            <div>Бюджет: <span className="text-white font-medium">{deal.budget || 0} ₴</span></div>
-                            <div>Завдань: <span className="text-amber-300 font-semibold">{deal.tasksCount || 0}</span></div>
-                            <div>Заміток: <span className="text-amber-300 font-semibold">{deal.notesCount || 0}</span></div>
+                          <div className="grid grid-cols-2 gap-1 text-[11px] text-ink-muted pt-1 border-t border-line">
+                            <div>Менеджер: <span className="text-ink font-medium">{deal.responsibleName}</span></div>
+                            <div>Бюджет: <span className="text-ink font-medium">{deal.budget || 0} ₴</span></div>
+                            <div>Завдань: <span className="text-amber-700 dark:text-amber-300 font-semibold">{deal.tasksCount || 0}</span></div>
+                            <div>Заміток: <span className="text-amber-700 dark:text-amber-300 font-semibold">{deal.notesCount || 0}</span></div>
                           </div>
 
                           {onOpenDeal && (
                             <button
                               type="button"
                               onClick={() => { onOpenDeal(deal.id); onClose(); }}
-                              className="text-[11px] text-blue-400 hover:text-blue-300 hover:underline pt-1 block"
+                              className="text-[11px] text-blue-600 dark:text-blue-400 hover:text-blue-300 hover:underline pt-1 block"
                             >
                               Переглянути картку угоди →
                             </button>

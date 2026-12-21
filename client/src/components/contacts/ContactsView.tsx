@@ -1,32 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Building2, 
-  Users, 
-  Phone, 
-  Mail, 
-  Send, 
-  Search, 
+import {
+  Building2,
+  Users,
+  Phone,
+  Mail,
+  MessageSquare,
+  Search,
   ExternalLink,
   Plus,
-  Briefcase,
   MapPin,
-  Globe2,
-  CheckCircle2,
-  Clock,
-  ArrowRight,
-  Filter,
-  Sparkles,
-  ChevronRight,
-  UserCheck,
   Download,
   Upload,
-  X
+  X,
+  LayoutGrid,
+  Table2,
+  UserCheck
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../services/api';
 import { Contact, Company } from '../../types';
 import { ImportCsvModal } from '../modals/ImportCsvModal';
 import { ClientDetailModal } from './ClientDetailModal';
+import { showToast } from '../common/ToastProvider';
 
 interface ExtendedCompany extends Company {
   _count?: {
@@ -48,6 +43,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [companies, setCompanies] = useState<ExtendedCompany[]>([]);
   const [activeTab, setActiveTab] = useState<'employers' | 'representatives'>('employers');
+  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
   const [search, setSearch] = useState('');
   const [selectedClientId, setSelectedClientId] = useState<string | null>(contactId || null);
   const [isAddEmployerOpen, setIsAddEmployerOpen] = useState(false);
@@ -55,12 +51,9 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (contactId) {
-      setSelectedClientId(contactId);
-    }
+    if (contactId) setSelectedClientId(contactId);
   }, [contactId]);
 
-  // Form state for new employer
   const [employerForm, setEmployerForm] = useState({
     name: '',
     industry: 'Виробництво та металоконструкції',
@@ -96,13 +89,13 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
     try {
       const res = await api.get('/contacts/stats/overview');
       if (res.data) setStats(res.data);
-    } catch (e) {}
+    } catch {}
   };
 
   const fetchContacts = async () => {
     try {
       const res = await api.get('/contacts', { params: { search, type: 'b2b_contact' } });
-      setContacts(res.data);
+      setContacts(res.data || []);
     } catch (e) {
       console.error('Failed to load contacts:', e);
     }
@@ -111,9 +104,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
   const fetchCompanies = async () => {
     try {
       const res = await api.get('/contacts/companies/all', { params: { search: search.trim() || undefined } });
-      if (res.data && Array.isArray(res.data)) {
-        setCompanies(res.data);
-      }
+      if (res.data && Array.isArray(res.data)) setCompanies(res.data);
     } catch (e) {
       console.error('Failed to load companies:', e);
     }
@@ -148,17 +139,19 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
         website: '',
         quota: 10
       });
+      showToast('Роботодавця додано до бази');
       fetchCompanies();
-    } catch (e) {
-      alert('Помилка збереження роботодавця');
+    } catch {
+      showToast('Помилка збереження роботодавця', 'error');
     } finally {
       setLoading(false);
     }
   };
 
-  const filteredCompanies = companies.filter(c => 
-    c.name.toLowerCase().includes(search.toLowerCase()) ||
-    (c.address && c.address.toLowerCase().includes(search.toLowerCase()))
+  const filteredCompanies = companies.filter(
+    c =>
+      c.name.toLowerCase().includes(search.toLowerCase()) ||
+      (c.address && c.address.toLowerCase().includes(search.toLowerCase()))
   );
 
   const handleExportCsv = async () => {
@@ -171,383 +164,416 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
       document.body.appendChild(link);
       link.click();
       link.remove();
-    } catch (err) {
-      console.error(err);
-      alert('Помилка завантаження експорту роботодавців');
+      showToast('Експорт роботодавців завантажено');
+    } catch {
+      showToast('Помилка експорту роботодавців', 'error');
     }
   };
 
+  const totalQuota = companies.reduce((acc, c) => acc + (c.quota || 10), 0);
+
   return (
-    <div className="flex-1 p-4 md:p-6 overflow-y-auto bitrix-wallpaper font-sans">
-      <div className="max-w-7xl mx-auto space-y-5">
-        {/* Top Header Card */}
-        <div className="crm-surface-glass rounded-2xl p-5 sm:p-6 specular-rim">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center gap-1.5">
-                  <Building2 className="w-3 h-3" /> B2B КЛІЄНТИ
-                </span>
-                <span className="text-xs text-slate-400 font-mono">Замовники персоналу</span>
-              </div>
-              <h1 className="font-display text-xl lg:text-2xl font-bold text-white tracking-tight flex items-center gap-3">
-                <span>База роботодавців</span>
-                <span className="font-mono tabular-nums text-xs px-2.5 py-0.5 rounded-lg bg-white/[0.08] text-slate-200 font-semibold border border-white/[0.08]">
-                  {companies.length} підприємств
-                </span>
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
-                Підприємства-клієнти, заводи та логістичні парки, які замовляють співробітників. До кожного роботодавця закріплюються кандидати з бази рекрутингу.
-              </p>
-            </div>
+    <div className="flex-1 flex flex-col min-h-0 bg-canvas overflow-hidden font-sans">
+      {/* Slim 48px Data-First Header */}
+      <header className="h-12 px-4 bg-surface border-b border-line flex items-center justify-between gap-3 flex-shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <h1 className="font-display text-sm font-semibold text-ink tracking-tight">Роботодавці</h1>
 
-            {/* Action Buttons */}
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <div className="flex bg-slate-900/80 p-1 rounded-xl border border-white/10 text-xs font-semibold">
-                <button
-                  onClick={() => setActiveTab('employers')}
-                  className={`px-3.5 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
-                    activeTab === 'employers' 
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-bold' 
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <Building2 className="w-3.5 h-3.5" />
-                  <span>Роботодавці ({companies.length})</span>
-                </button>
-                <button
-                  onClick={() => setActiveTab('representatives')}
-                  className={`px-3.5 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
-                    activeTab === 'representatives' 
-                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30 font-bold' 
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <Users className="w-3.5 h-3.5" />
-                  <span>Представники / HR ({contacts.length})</span>
-                </button>
-              </div>
+          <div className="flex items-center p-0.5 bg-subtle border border-line rounded-lg h-8 text-xs">
+            <button
+              type="button"
+              onClick={() => setActiveTab('employers')}
+              className={`h-full px-2.5 rounded-md font-medium transition ${
+                activeTab === 'employers' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
+              }`}
+            >
+              Підприємства <span className="font-mono text-[10.5px] text-ink-muted ml-1">{companies.length}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('representatives')}
+              className={`h-full px-2.5 rounded-md font-medium transition ${
+                activeTab === 'representatives' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
+              }`}
+            >
+              Представники <span className="font-mono text-[10.5px] text-ink-muted ml-1">{contacts.length}</span>
+            </button>
+          </div>
 
-              <button
-                onClick={handleExportCsv}
-                className="px-3.5 py-2 bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-white/10 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95"
-                title="Завантажити базу роботодавців у форматі Excel (CSV)"
-              >
-                <Download className="w-4 h-4 text-blue-400" />
-                <span>Експорт в Excel (CSV)</span>
+          <div className="hidden xl:flex items-center gap-2 text-xs text-ink-muted font-mono tabular-nums">
+            <span className="text-line-strong">·</span>
+            <span>Квота: {totalQuota}</span>
+            <span className="text-line-strong">·</span>
+            <span>В пулі: {stats.assignedCandidates}</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 flex-shrink-0">
+          <div className="hidden md:flex items-center relative">
+            <Search className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 pointer-events-none" strokeWidth={1.7} />
+            <input
+              type="text"
+              placeholder={activeTab === 'employers' ? 'Пошук підприємства...' : 'Пошук контакту...'}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-8 w-48 pl-8 pr-6 rounded-lg bg-subtle/70 border border-line focus:border-line-strong focus:bg-surface text-xs text-ink placeholder:text-ink-muted focus:outline-none transition"
+            />
+            {search && (
+              <button type="button" onClick={() => setSearch('')} className="absolute right-1.5 text-ink-muted hover:text-ink">
+                <X className="w-3 h-3" />
               </button>
+            )}
+          </div>
 
-              <button
-                onClick={() => setIsImportModalOpen(true)}
-                className="px-3.5 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95"
-                title="Імпортувати підприємства з Excel (CSV файлу)"
-              >
-                <Upload className="w-4 h-4 text-indigo-400" />
-                <span>Імпорт підприємств</span>
-              </button>
+          <div className="hidden sm:flex items-center p-0.5 bg-subtle border border-line rounded-lg h-8">
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              title="Таблиця"
+              className={`h-full w-7 rounded-md flex items-center justify-center transition ${
+                viewMode === 'table' ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
+              }`}
+            >
+              <Table2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('cards')}
+              title="Картки"
+              className={`h-full w-7 rounded-md flex items-center justify-center transition ${
+                viewMode === 'cards' ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+            </button>
+          </div>
 
+          <button type="button" onClick={handleExportCsv} className="crm-btn-secondary h-8" title="Експорт у CSV">
+            <Download className="w-3.5 h-3.5" strokeWidth={1.7} />
+            <span className="hidden lg:inline">CSV</span>
+          </button>
+          <button type="button" onClick={() => setIsImportModalOpen(true)} className="crm-btn-secondary h-8" title="Імпорт CSV">
+            <Upload className="w-3.5 h-3.5" strokeWidth={1.7} />
+            <span className="hidden lg:inline">Імпорт</span>
+          </button>
+          <button type="button" onClick={() => setIsAddEmployerOpen(true)} className="crm-btn-primary h-8">
+            <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
+            <span className="hidden sm:inline">Додати роботодавця</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Search Strip */}
+      <div className="md:hidden px-3 pt-2.5">
+        <div className="relative">
+          <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Пошук..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="crm-input h-8 pl-8 text-xs"
+          />
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 overflow-y-auto p-3 sm:p-4">
+        {activeTab === 'employers' ? (
+          filteredCompanies.length === 0 ? (
+            <div className="bg-surface border border-line rounded-xl p-12 text-center max-w-md mx-auto mt-10">
+              <Building2 className="w-8 h-8 text-ink-muted mx-auto mb-2.5" strokeWidth={1.5} />
+              <h3 className="text-sm font-semibold text-ink">Роботодавців не знайдено</h3>
+              <p className="text-xs text-ink-muted mt-1">Додайте перше підприємство-клієнта для закріплення кандидатів</p>
               <button
+                type="button"
                 onClick={() => setIsAddEmployerOpen(true)}
-                className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-lg shadow-blue-600/30 active:scale-95"
+                className="crm-btn-primary h-8 mt-4 mx-auto"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-3.5 h-3.5" />
                 <span>Додати роботодавця</span>
               </button>
             </div>
-          </div>
-
-          {/* Quick Metrics Bar (Real Data) */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-white/10">
-            <div className="bg-slate-900/60 p-3 rounded-xl border border-white/5">
-              <div className="text-[11px] text-slate-400 font-medium">Активні підприємства</div>
-              <div className="text-xl font-black text-white mt-0.5">{companies.length}</div>
-            </div>
-            <div className="bg-slate-900/60 p-3 rounded-xl border border-white/5">
-              <div className="text-[11px] text-slate-400 font-medium">Квота замовлень</div>
-              <div className="text-xl font-black text-emerald-400 mt-0.5">
-                {companies.reduce((acc, c) => acc + (c.quota || 10), 0)} чол.
+          ) : viewMode === 'table' ? (
+            <div className="bg-surface border border-line rounded-xl overflow-hidden shadow-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead className="bg-subtle border-b border-line text-[11px] font-medium text-ink-muted">
+                    <tr>
+                      <th className="py-2.5 px-4">Підприємство</th>
+                      <th className="py-2.5 px-3">Галузь</th>
+                      <th className="py-2.5 px-3">Локація</th>
+                      <th className="py-2.5 px-3">Контакти</th>
+                      <th className="py-2.5 px-3">Кандидати</th>
+                      <th className="py-2.5 px-4 text-right">Дії</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {filteredCompanies.map(comp => {
+                      const assignedCount = comp.contacts?.length || comp._count?.contacts || 0;
+                      const cleanPhone = (comp.phone || '').replace(/\D/g, '');
+                      return (
+                        <tr
+                          key={comp.id}
+                          onClick={() => setSelectedClientId(comp.id)}
+                          className="group cursor-pointer hover:bg-subtle/60 transition-colors"
+                        >
+                          <td className="py-2.5 px-4 font-medium text-ink">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-7 h-7 rounded-lg bg-subtle border border-line flex items-center justify-center text-ink-2 flex-shrink-0">
+                                <Building2 className="w-3.5 h-3.5" strokeWidth={1.7} />
+                              </div>
+                              <span className="truncate max-w-[240px]">{comp.name}</span>
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-3 text-ink-2">
+                            <span className="crm-badge bg-subtle border-line text-ink-2">
+                              {comp.industry || 'Промисловість'}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 text-ink-2 max-w-[220px] truncate">{comp.address || '—'}</td>
+                          <td className="py-2.5 px-3">
+                            <div className="font-mono text-[11.5px] text-ink-2">{comp.phone || '—'}</div>
+                            {comp.email && <div className="text-[11px] text-ink-muted truncate max-w-[180px]">{comp.email}</div>}
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span className="font-mono tabular-nums font-medium text-ink">{assignedCount} чол.</span>
+                          </td>
+                          <td className="py-2.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                            <div className="inline-flex items-center gap-1">
+                              {cleanPhone && (
+                                <a
+                                  href={`https://wa.me/${cleanPhone}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="w-7 h-7 rounded-md hover:bg-hover text-ink-2 hover:text-emerald-600 flex items-center justify-center transition"
+                                  title="WhatsApp"
+                                >
+                                  <MessageSquare className="w-3.5 h-3.5" />
+                                </a>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setSelectedClientId(comp.id)}
+                                className="crm-btn-secondary h-7 px-2 text-[11px]"
+                              >
+                                Картка
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </div>
-            <div className="bg-slate-900/60 p-3 rounded-xl border border-white/5">
-              <div className="text-[11px] text-slate-400 font-medium">Закріплено кандидатів</div>
-              <div className="text-xl font-black text-sky-400 mt-0.5">
-                {stats.assignedCandidates} в пулі
-              </div>
-            </div>
-            <div className="bg-slate-900/60 p-3 rounded-xl border border-white/5">
-              <div className="text-[11px] text-slate-400 font-medium">Країни-локації</div>
-              <div className="text-xl font-black text-amber-400 mt-0.5">
-                {Array.from(new Set(companies.map(c => c.address?.split(',')[0]?.trim()).filter(Boolean))).slice(0, 3).join(', ') || 'Європа, Україна'}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Search & Filter Bar */}
-        <div className="bitrix-glass p-3 rounded-xl border border-white/10 flex items-center justify-between gap-3">
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              placeholder={activeTab === 'employers' ? "Пошук роботодавця за назвою, містом..." : "Пошук контактної особи за ПІБ, телефоном..."}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-white/[0.04] border border-white/[0.09] rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-400/60 focus:ring-2 focus:ring-blue-500/15 transition"
-            />
-          </div>
-
-          <button 
-            onClick={() => navigate('/candidates')}
-            className="hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition"
-          >
-            <Users className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Перейти до Бази кандидатів</span>
-            <ChevronRight className="w-3 h-3 opacity-60" />
-          </button>
-        </div>
-
-        {/* Tab 1: Employers Grid */}
-        {activeTab === 'employers' ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredCompanies.length === 0 ? (
-              <div className="col-span-full bitrix-glass rounded-2xl p-12 text-center border border-white/10">
-                <Building2 className="w-12 h-12 text-slate-500 mx-auto mb-3 opacity-50" />
-                <h3 className="text-lg font-bold text-white">Роботодавців не знайдено</h3>
-                <p className="text-xs text-slate-400 mt-1">Додайте перше підприємство-клієнта для призначення кандидатів</p>
-                <button
-                  onClick={() => setIsAddEmployerOpen(true)}
-                  className="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold inline-flex items-center gap-2"
-                >
-                  <Plus className="w-4 h-4" /> Додати роботодавця
-                </button>
-              </div>
-            ) : (
-              filteredCompanies.map((comp) => {
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {filteredCompanies.map(comp => {
                 const assignedCount = comp.contacts?.length || comp._count?.contacts || 0;
+                const cleanPhone = (comp.phone || '').replace(/\D/g, '');
                 return (
                   <div
                     key={comp.id}
                     onClick={() => setSelectedClientId(comp.id)}
-                    className="crm-card-luxury rounded-2xl p-5 flex flex-col justify-between group cursor-pointer hover:border-blue-400/40"
+                    className="bg-surface border border-line hover:border-line-strong rounded-xl p-4 shadow-card hover:shadow-card-hover transition cursor-pointer flex flex-col justify-between gap-3"
                   >
-                    <div>
-                      {/* Card Header */}
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600/30 to-indigo-600/30 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-inner flex-shrink-0">
-                            <Building2 className="w-5 h-5" />
+                    <div className="space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-9 rounded-lg bg-subtle border border-line flex items-center justify-center text-ink-2 flex-shrink-0">
+                            <Building2 className="w-4 h-4" strokeWidth={1.7} />
                           </div>
-                          <div>
-                            <h3 className="font-extrabold text-sm text-white group-hover:text-blue-400 transition tracking-tight">
-                              {comp.name}
-                            </h3>
-                            <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/25">
-                              {comp.industry || 'Промисловість / Логістика'}
-                            </span>
+                          <div className="min-w-0">
+                            <h3 className="text-sm font-semibold text-ink truncate">{comp.name}</h3>
+                            <div className="text-[11px] text-ink-muted truncate">{comp.industry || 'Промисловість / Логістика'}</div>
                           </div>
                         </div>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedClientId(comp.id);
-                          }}
-                          className="px-2.5 py-1 bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 hover:text-white rounded-lg text-xs font-semibold transition flex items-center gap-1 border border-blue-500/20"
-                          title="Відкрити детальну картку клієнта"
-                        >
-                          <ExternalLink className="w-3 h-3" />
-                          <span>Картка</span>
-                        </button>
                       </div>
 
-                      {/* Location & Details */}
-                      <div className="mt-4 space-y-2 text-xs text-slate-300">
+                      <div className="space-y-1 text-xs text-ink-2">
                         {comp.address && (
-                          <div className="flex items-center gap-2 text-slate-400">
-                            <MapPin className="w-3.5 h-3.5 text-rose-400 flex-shrink-0" />
+                          <div className="flex items-center gap-2 truncate">
+                            <MapPin className="w-3.5 h-3.5 text-ink-muted flex-shrink-0" strokeWidth={1.65} />
                             <span className="truncate">{comp.address}</span>
                           </div>
                         )}
                         {comp.phone && (
-                          <div className="flex items-center gap-2 text-slate-400">
-                            <Phone className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                          <div className="flex items-center gap-2 font-mono text-[11.5px]">
+                            <Phone className="w-3.5 h-3.5 text-ink-muted flex-shrink-0" strokeWidth={1.65} />
                             <span>{comp.phone}</span>
                           </div>
                         )}
                         {comp.email && (
-                          <div className="flex items-center gap-2 text-slate-400">
-                            <Mail className="w-3.5 h-3.5 text-sky-400 flex-shrink-0" />
+                          <div className="flex items-center gap-2 truncate">
+                            <Mail className="w-3.5 h-3.5 text-ink-muted flex-shrink-0" strokeWidth={1.65} />
                             <span className="truncate">{comp.email}</span>
                           </div>
                         )}
                       </div>
-
-                      {/* Assigned Candidates Badge */}
-                      <div className="mt-4 p-3 rounded-xl bg-slate-900/80 border border-white/5">
-                        <div className="flex items-center justify-between text-xs">
-                          <div className="flex items-center gap-1.5 text-slate-400">
-                            <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
-                            <span>Закріплено кандидатів:</span>
-                          </div>
-                          <span className="font-bold text-emerald-400 font-mono">
-                            {assignedCount} чол.
-                          </span>
-                        </div>
-                      </div>
                     </div>
 
-                    {/* Card Footer Actions */}
-                    <div className="mt-5 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-                      <button
-                        onClick={() => navigate('/candidates')}
-                        className="px-3 py-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 hover:text-white border border-blue-500/30 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"
-                      >
-                        <Users className="w-3.5 h-3.5" />
-                        <span>Кандидати ({assignedCount})</span>
-                      </button>
-
-                      {comp.phone && (
-                        <a
-                          href={`https://wa.me/${comp.phone.replace(/[^0-9]/g, '')}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="p-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 rounded-lg transition"
-                          title="Написати у WhatsApp"
+                    <div className="pt-2.5 border-t border-line flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs text-ink-2">
+                        <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span className="font-mono font-medium text-ink">{assignedCount}</span>
+                        <span>кандидатів</span>
+                      </span>
+                      <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() => navigate('/candidates')}
+                          className="crm-btn-secondary h-7 px-2 text-[11px]"
                         >
-                          <Send className="w-3.5 h-3.5" />
-                        </a>
-                      )}
+                          Пул
+                        </button>
+                        {cleanPhone && (
+                          <a
+                            href={`https://wa.me/${cleanPhone}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="crm-btn-secondary h-7 w-7 p-0"
+                            title="WhatsApp"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
-              })
-            )}
-          </div>
+              })}
+            </div>
+          )
         ) : (
           /* Tab 2: Representatives / HR Contacts */
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {contacts.map((contact) => (
-              <div
-                key={contact.id}
-                onClick={() => setSelectedClientId(contact.companyId || contact.id)}
-                className="bitrix-glass rounded-2xl p-5 border border-white/10 hover:border-indigo-500/50 hover:bg-slate-900/60 transition shadow-xl space-y-3 cursor-pointer group"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 font-bold flex items-center justify-center border border-indigo-500/30">
-                      {contact.name.charAt(0)}
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-sm text-white group-hover:text-indigo-300 transition">{contact.name}</h3>
-                      <p className="text-xs text-slate-400">{contact.position || 'Представник роботодавця'}</p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedClientId(contact.companyId || contact.id);
-                    }}
-                    className="px-2.5 py-1 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 hover:text-white rounded-lg text-xs font-semibold transition flex items-center gap-1 border border-indigo-500/20"
-                    title="Відкрити повну картку"
-                  >
-                    <ExternalLink className="w-3 h-3" />
-                    <span>Картка</span>
-                  </button>
-                </div>
-
-                <div className="space-y-1.5 text-xs text-slate-300 pt-2 border-t border-white/10">
-                  {contact.phone && (
-                    <div className="flex items-center gap-2">
-                      <Phone className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>{contact.phone}</span>
-                    </div>
+          <div className="bg-surface border border-line rounded-xl overflow-hidden shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-subtle border-b border-line text-[11px] font-medium text-ink-muted">
+                  <tr>
+                    <th className="py-2.5 px-4">Представник / HR</th>
+                    <th className="py-2.5 px-3">Підприємство</th>
+                    <th className="py-2.5 px-3">Телефон</th>
+                    <th className="py-2.5 px-3">Угоди</th>
+                    <th className="py-2.5 px-4 text-right">Дії</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {contacts.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="py-12 text-center text-ink-muted text-xs">
+                        Представників не знайдено
+                      </td>
+                    </tr>
+                  ) : (
+                    contacts.map(contact => (
+                      <tr
+                        key={contact.id}
+                        onClick={() => setSelectedClientId(contact.companyId || contact.id)}
+                        className="cursor-pointer hover:bg-subtle/60 transition-colors"
+                      >
+                        <td className="py-2.5 px-4">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-full bg-subtle border border-line flex items-center justify-center text-xs font-semibold text-ink">
+                              {contact.name.charAt(0)}
+                            </div>
+                            <div>
+                              <div className="font-medium text-ink">{contact.name}</div>
+                              <div className="text-[11px] text-ink-muted">{contact.position || 'Представник'}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3 text-ink-2">{contact.company?.name || '—'}</td>
+                        <td className="py-2.5 px-3 font-mono text-[11.5px] text-ink-2">{contact.phone || '—'}</td>
+                        <td className="py-2.5 px-3" onClick={(e) => e.stopPropagation()}>
+                          {contact.deals && contact.deals.length > 0 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {contact.deals.slice(0, 2).map(d => (
+                                <button
+                                  key={d.id}
+                                  type="button"
+                                  onClick={() => onOpenDeal(d.id)}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-subtle hover:bg-hover border border-line text-[11px] text-ink transition max-w-[180px] truncate"
+                                >
+                                  <span className="truncate">{d.title}</span>
+                                  <ExternalLink className="w-2.5 h-2.5 flex-shrink-0" />
+                                </button>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="text-ink-muted">—</span>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedClientId(contact.companyId || contact.id)}
+                            className="crm-btn-secondary h-7 px-2 text-[11px]"
+                          >
+                            Картка
+                          </button>
+                        </td>
+                      </tr>
+                    ))
                   )}
-                  {contact.company && (
-                    <div className="flex items-center gap-2 text-purple-300">
-                      <Building2 className="w-3.5 h-3.5" />
-                      <span className="truncate">{contact.company.name}</span>
-                    </div>
-                  )}
-                </div>
-
-                {contact.deals && contact.deals.length > 0 && (
-                  <div className="pt-2 border-t border-white/10">
-                    <span className="text-[11px] font-semibold text-slate-400 block mb-1.5">
-                      Пов'язані договори та замовлення:
-                    </span>
-                    <div className="space-y-1">
-                      {contact.deals.map((d) => (
-                        <div
-                          key={d.id}
-                          onClick={() => onOpenDeal(d.id)}
-                          className="text-xs text-blue-400 hover:text-blue-300 flex items-center justify-between cursor-pointer py-0.5"
-                        >
-                          <span className="truncate">{d.title}</span>
-                          <ExternalLink className="w-3 h-3 flex-shrink-0 ml-1" />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Modal: Add Employer (Client) */}
+      {/* Clean Semantic Modal: Add Employer */}
       {isAddEmployerOpen && (
-        <div 
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+        <div
+          className="crm-modal-backdrop"
           onClick={(e) => { if (e.target === e.currentTarget) setIsAddEmployerOpen(false); }}
         >
-          <div className="bitrix-glass w-full max-w-lg rounded-2xl p-6 border border-white/15 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+          <div className="crm-modal-shell max-w-lg p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30">
-                  <Building2 className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-lg bg-subtle border border-line flex items-center justify-center text-ink">
+                  <Building2 className="w-4 h-4" strokeWidth={1.7} />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-base text-white">Новий роботодавець (Клієнт)</h3>
-                  <p className="text-xs text-slate-400">Підприємство для закріплення кандидатів</p>
+                  <h3 className="font-display font-semibold text-sm text-ink">Новий роботодавець</h3>
+                  <p className="text-[11px] text-ink-muted">Підприємство для закріплення кандидатів</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAddEmployerOpen(false)}
-                title="Закрити"
                 aria-label="Закрити"
                 data-testid="close-modal"
                 data-modal-close="add-employer"
-                className="text-slate-400 hover:text-white p-1 rounded-xl hover:bg-white/10 transition"
+                className="crm-btn-ghost w-7 h-7 p-0"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateEmployer} className="space-y-3.5 text-xs">
+            <form onSubmit={handleCreateEmployer} className="space-y-3 text-xs">
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Назва підприємства / Компанії *</label>
+                <label className="block text-ink-2 font-medium mb-1">Назва підприємства *</label>
                 <input
                   type="text"
                   required
                   placeholder="наприклад: Завод металоконструкцій PolSteel Sp. z o.o."
                   value={employerForm.name}
                   onChange={(e) => setEmployerForm({ ...employerForm, name: e.target.value })}
-                  className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                  className="crm-input h-9"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Сфера діяльності</label>
+                  <label className="block text-ink-2 font-medium mb-1">Сфера діяльності</label>
                   <select
                     value={employerForm.industry}
                     onChange={(e) => setEmployerForm({ ...employerForm, industry: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-blue-500"
+                    className="crm-input h-9"
                   >
                     <option value="Виробництво та металоконструкції">Виробництво та металоконструкції</option>
                     <option value="Складська логістика">Складська логістика</option>
@@ -559,11 +585,11 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Країна розміщення</label>
+                  <label className="block text-ink-2 font-medium mb-1">Країна</label>
                   <select
                     value={employerForm.country}
                     onChange={(e) => setEmployerForm({ ...employerForm, country: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-blue-500"
+                    className="crm-input h-9"
                   >
                     <option value="Польща">Польща</option>
                     <option value="Чехія">Чехія</option>
@@ -575,52 +601,43 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Місто та адреса підприємства</label>
+                <label className="block text-ink-2 font-medium mb-1">Місто та адреса</label>
                 <input
                   type="text"
-                  placeholder="наприклад: Гданськ, вул. Пшемислова, 12"
+                  placeholder="Гданськ, вул. Пшемислова, 12"
                   value={employerForm.address}
                   onChange={(e) => setEmployerForm({ ...employerForm, address: e.target.value })}
-                  className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                  className="crm-input h-9"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Телефон / WhatsApp</label>
+                  <label className="block text-ink-2 font-medium mb-1">Телефон / WhatsApp</label>
                   <input
                     type="text"
                     value={employerForm.phone}
                     onChange={(e) => setEmployerForm({ ...employerForm, phone: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                    className="crm-input h-9"
                   />
                 </div>
-
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Email</label>
+                  <label className="block text-ink-2 font-medium mb-1">Email</label>
                   <input
                     type="email"
                     placeholder="hr@factory.pl"
                     value={employerForm.email}
                     onChange={(e) => setEmployerForm({ ...employerForm, email: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                    className="crm-input h-9"
                   />
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-white/10 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddEmployerOpen(false)}
-                  className="px-4 py-2 bg-white/10 hover:bg-white/15 text-slate-300 rounded-xl text-xs font-semibold transition"
-                >
+              <div className="pt-3 border-t border-line flex justify-end gap-2">
+                <button type="button" onClick={() => setIsAddEmployerOpen(false)} className="crm-btn-secondary h-8">
                   Скасувати
                 </button>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-blue-600/30"
-                >
+                <button type="submit" disabled={loading} className="crm-btn-primary h-8">
                   {loading ? 'Збереження...' : 'Зберегти роботодавця'}
                 </button>
               </div>
@@ -641,9 +658,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
           clientId={selectedClientId}
           onClose={() => {
             setSelectedClientId(null);
-            if (window.location.pathname.startsWith('/contacts/')) {
-              navigate('/contacts');
-            }
+            if (window.location.pathname.startsWith('/contacts/')) navigate('/contacts');
           }}
           onOpenDeal={onOpenDeal}
           onUpdated={() => {

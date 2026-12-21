@@ -54,33 +54,33 @@ export const PauseDealModal: React.FC<PauseDealModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150">
       <div
         role="dialog"
         aria-modal="true"
-        className="relative overflow-hidden bg-[#0a0f1c]/95 border border-indigo-400/25 rounded-3xl w-full max-w-lg shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl text-slate-100"
+        className="relative overflow-hidden bg-surface border border-indigo-400/25 rounded-3xl w-full max-w-lg shadow-popover backdrop-blur-2xl text-ink"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/55 to-transparent pointer-events-none" />
 
         {/* Modal Header */}
-        <div className="h-16 px-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+        <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-subtle">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30 shadow-[0_0_12px_rgba(99,102,241,0.25)]">
+            <div className="w-10 h-10 rounded-2xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/30 shadow-xs">
               <PauseCircle className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
+              <h3 className="text-sm font-extrabold text-ink flex items-center gap-2">
                 <span>Пауза: Відкладений попит</span>
-                <span className="text-[10px] bg-indigo-500/20 text-indigo-300 font-extrabold px-2 py-0.5 rounded-full border border-indigo-500/30">
+                <span className="text-[10px] bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-extrabold px-2 py-0.5 rounded-full border border-indigo-500/30">
                   ПАУЗА
                 </span>
               </h3>
-              <p className="text-[11px] text-slate-400">Заплануйте дату повернення до клієнта, щоб угода не зникла</p>
+              <p className="text-[11px] text-ink-muted">Заплануйте дату повернення до клієнта, щоб угода не зникла</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white rounded-xl transition hover:bg-white/10"
+            className="p-2 text-ink-muted hover:text-ink rounded-xl transition hover:bg-subtle"
           >
             <X className="w-4 h-4" />
           </button>
@@ -89,15 +89,15 @@ export const PauseDealModal: React.FC<PauseDealModalProps> = ({
         {/* Modal Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           {/* Target Deal Badge */}
-          <div className="p-3 bg-[#0e1628] border border-white/[0.06] rounded-2xl">
-            <p className="text-[11px] text-slate-400 font-medium mb-0.5">Угода, що переводиться на паузу:</p>
-            <p className="text-white font-bold truncate text-sm">{dealTitle}</p>
+          <div className="p-3 bg-surface border border-line rounded-2xl">
+            <p className="text-[11px] text-ink-muted font-medium mb-0.5">Угода, що переводиться на паузу:</p>
+            <p className="text-ink font-bold truncate text-sm">{dealTitle}</p>
           </div>
 
           {/* Wake-Up Date Selection */}
           <div className="space-y-2">
-            <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-indigo-400" />
+            <label className="text-[11px] font-bold text-ink-2 uppercase tracking-wider flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
               <span>Коли повернутися до контакту (Дата пробудження):</span>
             </label>
 
@@ -114,7 +114,7 @@ export const PauseDealModal: React.FC<PauseDealModalProps> = ({
                   key={chip.days}
                   type="button"
                   onClick={() => handleQuickDaysPreset(chip.days)}
-                  className="px-2.5 py-1 bg-white/[0.04] hover:bg-indigo-600/20 text-slate-300 hover:text-indigo-300 border border-white/[0.08] hover:border-indigo-500/40 rounded-xl transition text-[11px] font-medium"
+                  className="px-2.5 py-1 bg-subtle hover:bg-indigo-600/20 text-ink-2 hover:text-indigo-300 border border-line hover:border-indigo-500/40 rounded-xl transition text-[11px] font-medium"
                 >
                   {chip.label}
                 </button>
@@ -125,14 +125,14 @@ export const PauseDealModal: React.FC<PauseDealModalProps> = ({
               type="datetime-local"
               value={wakeUpDate}
               onChange={(e) => setWakeUpDate(e.target.value)}
-              className="w-full bg-[#080c16] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500/60 shadow-inner cursor-pointer"
+              className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-indigo-500/60 shadow-inner cursor-pointer"
               required
             />
           </div>
 
           {/* Reason Radio Group */}
           <div className="space-y-2 pt-1">
-            <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block">
+            <label className="text-[11px] font-bold text-ink-2 uppercase tracking-wider block">
               Причина відкладеного попиту:
             </label>
             <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -141,8 +141,8 @@ export const PauseDealModal: React.FC<PauseDealModalProps> = ({
                   key={idx}
                   className={`flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer transition-all ${
                     selectedReason === r
-                      ? 'bg-indigo-500/20 border-indigo-500/50 text-white font-bold shadow-sm'
-                      : 'bg-[#080c16]/70 border-white/[0.06] text-slate-300 hover:bg-white/[0.04] hover:border-white/[0.12]'
+                      ? 'bg-indigo-500/20 border-indigo-500/50 text-ink font-bold shadow-sm'
+                      : 'bg-canvas border-line text-ink-2 hover:bg-hover hover:border-line'
                   }`}
                 >
                   <input
@@ -163,14 +163,14 @@ export const PauseDealModal: React.FC<PauseDealModalProps> = ({
                 placeholder="Введіть конкретну причину паузи..."
                 value={customReason}
                 onChange={(e) => setCustomReason(e.target.value)}
-                className="w-full bg-[#080c16] border border-indigo-500/40 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400 mt-2"
+                className="w-full bg-surface border border-indigo-500/40 rounded-xl p-2.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-indigo-400 mt-2"
                 autoFocus
               />
             )}
           </div>
 
           {/* Auto-Create Reminder Task Checkbox */}
-          <label className="flex items-center gap-2.5 p-3 rounded-xl bg-indigo-950/30 border border-indigo-500/25 cursor-pointer text-xs">
+          <label className="flex items-center gap-2.5 p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/25 cursor-pointer text-xs">
             <input
               type="checkbox"
               checked={autoCreateTask}
@@ -178,28 +178,28 @@ export const PauseDealModal: React.FC<PauseDealModalProps> = ({
               className="accent-indigo-500 w-4 h-4 rounded"
             />
             <div>
-              <span className="font-bold text-indigo-200 block">
+              <span className="font-bold text-indigo-800 dark:text-indigo-200 block">
                 Створити нагадування на обрану дату
               </span>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-ink-muted">
                 CRM автоматично виставить завдання менеджерові для дзвінка клієнту
               </span>
             </div>
           </label>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/[0.08]">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-slate-400 hover:text-white rounded-xl font-bold transition hover:bg-white/[0.05]"
+              className="px-4 py-2 text-ink-muted hover:text-ink rounded-xl font-bold transition hover:bg-hover"
             >
               Скасувати
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-xl font-bold transition shadow-[0_0_16px_rgba(99,102,241,0.35)] border border-indigo-400/30 active:scale-95 flex items-center gap-1.5"
+              className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-xl font-bold transition shadow-xs border border-indigo-400/30 active:scale-95 flex items-center gap-1.5"
             >
               <PauseCircle className="w-4 h-4" />
               <span>{isSubmitting ? 'Збереження...' : '⏸️ Поставити на паузу'}</span>

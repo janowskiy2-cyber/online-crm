@@ -101,28 +101,28 @@ export const ObjectionsCheatSheetModal: React.FC<ObjectionsCheatSheetModalProps>
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="relative bg-[#0a0f1c]/95 border border-white/[0.12] rounded-3xl w-full max-w-4xl h-[85vh] flex flex-col shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative bg-surface border border-line rounded-3xl w-full max-w-4xl h-[85vh] flex flex-col shadow-popover backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/50 to-transparent pointer-events-none" />
         
         {/* Header */}
-        <div className="h-16 px-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02] flex-shrink-0">
+        <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-subtle flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center border border-indigo-400/30 shadow-[0_0_20px_-4px_rgba(99,102,241,0.3)]">
+            <div className="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-400/30 shadow-[0_0_20px_-4px_rgba(99,102,241,0.3)]">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-display text-base font-bold text-white flex items-center gap-2">
+              <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
                 <span>База знань: Робота із запереченнями клієнтів</span>
-                <span className="text-[10px] font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 font-bold px-2 py-0.5 rounded-full">Скрипти продажів</span>
+                <span className="text-[10px] font-mono bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-400/25 font-bold px-2 py-0.5 rounded-full">Скрипти продажів</span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-ink-muted">
                 Готові вивірені відповіді на 8 головних заперечень роботодавців
               </p>
             </div>
@@ -135,21 +135,21 @@ export const ObjectionsCheatSheetModal: React.FC<ObjectionsCheatSheetModalProps>
             aria-label="Закрити"
             data-testid="close-modal"
             data-modal-close="objections"
-            className="p-2 text-slate-400 hover:text-white rounded-xl transition hover:bg-slate-800"
+            className="p-2 text-ink-muted hover:text-ink rounded-xl transition hover:bg-subtle"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Switcher */}
-        <div className="px-6 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center gap-2">
+        <div className="px-6 py-2.5 bg-surface border-b border-line flex items-center gap-2">
           <button
             type="button"
             onClick={() => setActiveTab('static')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
               activeTab === 'static'
                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                : 'text-ink-muted hover:text-ink hover:bg-subtle'
             }`}
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -162,10 +162,10 @@ export const ObjectionsCheatSheetModal: React.FC<ObjectionsCheatSheetModalProps>
             className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
               activeTab === 'ai'
                 ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/30'
-                : 'text-slate-400 hover:text-purple-300 hover:bg-slate-800'
+                : 'text-ink-muted hover:text-purple-300 hover:bg-subtle'
             }`}
           >
-            <Bot className="w-3.5 h-3.5 text-purple-400" />
+            <Bot className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
             <span>✨ Живий ШІ-помічник (Gemini AI)</span>
           </button>
         </div>
@@ -174,13 +174,13 @@ export const ObjectionsCheatSheetModal: React.FC<ObjectionsCheatSheetModalProps>
         <div className="flex-1 p-6 overflow-y-auto space-y-4">
           {activeTab === 'ai' ? (
             <div className="space-y-5 max-w-2xl mx-auto py-2">
-              <div className="bg-slate-900/80 border border-purple-500/30 rounded-2xl p-5 space-y-4">
-                <div className="flex items-center gap-2 text-purple-400 text-xs font-bold">
+              <div className="bg-surface border border-purple-500/30 rounded-2xl p-5 space-y-4">
+                <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400 text-xs font-bold">
                   <Sparkles className="w-4 h-4" />
                   <span>ШІ-Аналізатор заперечень клієнта (в режимі реального часу)</span>
                 </div>
-                <p className="text-xs text-slate-300">
-                  Введіть будь-яку нестандартну репліку клієнта. ШІ побудує трирівневу психологічну відповідь: <strong className="text-white">Приєднання ➔ Аргумент надійності ➔ Заклик до дії</strong>.
+                <p className="text-xs text-ink-2">
+                  Введіть будь-яку нестандартну репліку клієнта. ШІ побудує трирівневу психологічну відповідь: <strong className="text-ink">Приєднання ➔ Аргумент надійності ➔ Заклик до дії</strong>.
                 </p>
 
                 <form onSubmit={handleGenerateAiAnswer} className="space-y-3">
@@ -190,13 +190,13 @@ export const ObjectionsCheatSheetModal: React.FC<ObjectionsCheatSheetModalProps>
                       onChange={(e) => setAiPrompt(e.target.value)}
                       placeholder="Наприклад: «Клієнт каже, що у нього вже є польська агенція і наші послуги йому не потрібні»..."
                       rows={3}
-                      className="w-full bg-slate-950 border border-slate-700/80 rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                      className="w-full bg-canvas border border-line rounded-xl p-3 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                     />
                   </div>
 
                   {/* Quick Preset Buttons */}
                   <div className="flex flex-wrap gap-1.5">
-                    <span className="text-[11px] text-slate-500 self-center mr-1">Швидкі кліки:</span>
+                    <span className="text-[11px] text-ink-muted self-center mr-1">Швидкі кліки:</span>
                     {[
                       '«Дорого, інші пропонують дешевше»',
                       '«Ми подумаємо до наступного місяця»',
@@ -209,7 +209,7 @@ export const ObjectionsCheatSheetModal: React.FC<ObjectionsCheatSheetModalProps>
                           setAiPrompt(prompt);
                           handleGenerateAiAnswer(undefined, prompt);
                         }}
-                        className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-lg text-[10px] transition"
+                        className="px-2 py-1 bg-subtle hover:bg-hover text-ink-2 border border-line rounded-lg text-[10px] transition"
                       >
                         {prompt}
                       </button>
@@ -231,27 +231,27 @@ export const ObjectionsCheatSheetModal: React.FC<ObjectionsCheatSheetModalProps>
 
               {/* AI Generated Answer Card */}
               {aiAnswer && (
-                <div className="bg-slate-900/90 border border-emerald-500/40 rounded-2xl p-5 space-y-3 animate-in fade-in slide-in-from-bottom-2">
+                <div className="bg-surface border border-emerald-500/40 rounded-2xl p-5 space-y-3 animate-in fade-in slide-in-from-bottom-2">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold">
+                    <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
                       <Check className="w-4 h-4" />
                       <span>Готова відповідь для відправки:</span>
                     </div>
-                    <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-mono">
+                    <span className="text-[10px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded font-mono">
                       Gemini 2.5 Flash
                     </span>
                   </div>
 
-                  <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-xs text-slate-200 whitespace-pre-line leading-relaxed">
+                  <div className="bg-canvas p-3.5 rounded-xl border border-line text-xs text-ink whitespace-pre-line leading-relaxed">
                     {aiAnswer}
                   </div>
 
                   <div className="flex items-center justify-end gap-2 pt-2">
                     <button
                       onClick={() => handleCopy('ai-res', aiAnswer)}
-                      className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
+                      className="px-3.5 py-1.5 bg-subtle hover:bg-hover text-ink rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
                     >
-                      {copiedId === 'ai-res' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedId === 'ai-res' ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copiedId === 'ai-res' ? 'Скопійовано!' : 'Копіювати'}</span>
                     </button>
 
@@ -276,26 +276,26 @@ export const ObjectionsCheatSheetModal: React.FC<ObjectionsCheatSheetModalProps>
               {objections.map((obj) => (
                 <div
                   key={obj.id}
-                  className="bg-slate-900/80 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 flex flex-col justify-between space-y-3 transition"
+                  className="bg-surface border border-line hover:border-line rounded-2xl p-4 flex flex-col justify-between space-y-3 transition"
                 >
                   <div>
-                    <div className="font-bold text-sm text-amber-400 mb-1">
+                    <div className="font-bold text-sm text-amber-600 dark:text-amber-400 mb-1">
                       {obj.title}
                     </div>
-                    <div className="text-xs text-slate-300 font-medium bg-slate-800/80 p-2.5 rounded-xl border border-slate-700/60 mb-2">
+                    <div className="text-xs text-ink-2 font-medium bg-subtle p-2.5 rounded-xl border border-line mb-2">
                       💡 {obj.shortAnswer}
                     </div>
-                    <p className="text-xs text-slate-400 whitespace-pre-line leading-relaxed">
+                    <p className="text-xs text-ink-muted whitespace-pre-line leading-relaxed">
                       {obj.fullText}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
                     <button
                       onClick={() => handleCopy(obj.id, obj.fullText)}
-                      className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
+                      className="px-3 py-1.5 bg-subtle hover:bg-hover text-ink rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
                     >
-                      {copiedId === obj.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedId === obj.id ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copiedId === obj.id ? 'Скопійовано!' : 'Копіювати'}</span>
                     </button>
 

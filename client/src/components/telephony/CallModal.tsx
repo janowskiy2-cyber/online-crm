@@ -175,55 +175,55 @@ export const CallModal: React.FC<CallModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150">
       <div
         role="dialog"
         aria-modal="true"
-        className="relative bg-[#0a0f1c]/95 border border-white/[0.12] rounded-3xl w-full max-w-md shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl overflow-hidden p-5 sm:p-6 space-y-4"
+        className="relative bg-surface border border-line rounded-3xl w-full max-w-md shadow-popover backdrop-blur-2xl overflow-hidden p-5 sm:p-6 space-y-4"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent pointer-events-none" />
         
         {/* Top Header */}
-        <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+        <div className="flex items-center justify-between border-b border-line pb-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
               <Phone className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-sm text-white">Зв'язатися з контактом</h3>
-              <p className="text-[10px] text-slate-400">Прямий виклик через ваш пристрій</p>
+              <h3 className="font-bold text-sm text-ink">Зв'язатися з контактом</h3>
+              <p className="text-[10px] text-ink-muted">Прямий виклик через ваш пристрій</p>
             </div>
           </div>
 
           <button 
             type="button"
             onClick={onClose} 
-            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition"
+            className="text-ink-muted hover:text-ink p-1 rounded-lg hover:bg-subtle transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Contact Info Card */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex items-center gap-3.5">
+        <div className="bg-surface border border-line rounded-2xl p-4 flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-black text-lg flex items-center justify-center shadow-lg flex-shrink-0">
             {(contactName || 'К').charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">
-            <h4 className="font-bold text-sm text-white truncate">{contactName || 'Контакт'}</h4>
+            <h4 className="font-bold text-sm text-ink truncate">{contactName || 'Контакт'}</h4>
             {companyName && (
-              <p className="text-xs text-purple-400 truncate flex items-center gap-1">
+              <p className="text-xs text-purple-600 dark:text-purple-400 truncate flex items-center gap-1">
                 <Building2 className="w-3 h-3" />
                 <span>{companyName}</span>
               </p>
             )}
-            <p className="text-xs text-slate-300 font-mono mt-0.5">{phoneNumber || 'Номер не вказано'}</p>
+            <p className="text-xs text-ink-2 font-mono mt-0.5">{phoneNumber || 'Номер не вказано'}</p>
           </div>
         </div>
 
         {/* Real Direct Call Options */}
         <div className="space-y-2">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <span className="text-[11px] font-bold text-ink-muted uppercase tracking-wider block">
             Виберіть спосіб виклику:
           </span>
 
@@ -235,19 +235,19 @@ export const CallModal: React.FC<CallModalProps> = ({
               disabled={isSendingSimCall}
               className={`w-full px-4 py-3 border rounded-2xl font-bold flex items-center justify-between transition group active:scale-[0.98] ${
                 simCallSent
-                  ? 'bg-emerald-600/30 border-emerald-500/50 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.3)]'
-                  : 'bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border-indigo-500/30'
+                  ? 'bg-emerald-600/30 border-emerald-500/50 text-emerald-700 dark:text-emerald-300 shadow-xs'
+                  : 'bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-700 dark:text-indigo-300 border-indigo-500/30'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                   <Smartphone className="w-4 h-4" />
                 </div>
                 <div className="text-left">
-                  <div className="font-bold text-white group-hover:text-indigo-300 transition">
+                  <div className="font-bold text-ink group-hover:text-indigo-300 transition">
                     {simCallSent ? '✅ Сигнал надіслано на смартфон!' : 'Дзвінок через SIM-карту смартфона'}
                   </div>
-                  <div className="text-[10px] text-slate-400">
+                  <div className="text-[10px] text-ink-muted">
                     {simCallSent ? 'Смартфон розпочинає виклик з SIM' : 'Смартфон менеджера почне набір номера'}
                   </div>
                 </div>
@@ -260,29 +260,29 @@ export const CallModal: React.FC<CallModalProps> = ({
                     setIsPairModalOpen(true);
                   }}
                   title="Підключити SIM-смартфон"
-                  className="p-1 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition"
+                  className="p-1 text-ink-muted hover:text-ink hover:bg-subtle rounded-lg transition"
                 >
                   <QrCode className="w-4 h-4" />
                 </button>
-                <PhoneCall className={`w-4 h-4 text-indigo-400 ${isSendingSimCall ? 'animate-spin' : ''}`} />
+                <PhoneCall className={`w-4 h-4 text-indigo-600 dark:text-indigo-400 ${isSendingSimCall ? 'animate-spin' : ''}`} />
               </div>
             </button>
 
             {/* GSM / Phone Native Dialer */}
             <a
               href={`tel:${phoneNumber || cleanPhone}`}
-              className="px-4 py-3 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 rounded-2xl font-bold flex items-center justify-between transition group active:scale-[0.98]"
+              className="px-4 py-3 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 rounded-2xl font-bold flex items-center justify-between transition group active:scale-[0.98]"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                   <PhoneCall className="w-4 h-4" />
                 </div>
                 <div className="text-left">
-                  <div className="font-bold text-white group-hover:text-emerald-300 transition">Звичайний телефонний дзвінок</div>
-                  <div className="text-[10px] text-slate-400">Відкриває додаток «Телефон» на смартфоні/ПК</div>
+                  <div className="font-bold text-ink group-hover:text-emerald-300 transition">Звичайний телефонний дзвінок</div>
+                  <div className="text-[10px] text-ink-muted">Відкриває додаток «Телефон» на смартфоні/ПК</div>
                 </div>
               </div>
-              <ExternalLink className="w-4 h-4 text-emerald-400 opacity-60 group-hover:opacity-100" />
+              <ExternalLink className="w-4 h-4 text-emerald-600 dark:text-emerald-400 opacity-60 group-hover:opacity-100" />
             </a>
 
             {/* WhatsApp */}
@@ -290,18 +290,18 @@ export const CallModal: React.FC<CallModalProps> = ({
               href={`https://wa.me/${cleanPhone}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-3 bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-400 border border-emerald-500/30 rounded-2xl font-bold flex items-center justify-between transition group active:scale-[0.98]"
+              className="px-4 py-3 bg-emerald-500/10 hover:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 rounded-2xl font-bold flex items-center justify-between transition group active:scale-[0.98]"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                   <Phone className="w-4 h-4" />
                 </div>
                 <div className="text-left">
-                  <div className="font-bold text-white group-hover:text-emerald-400 transition">WhatsApp виклик / чат</div>
-                  <div className="text-[10px] text-slate-400">Прямий перехід у WhatsApp клієнта</div>
+                  <div className="font-bold text-ink group-hover:text-emerald-400 transition">WhatsApp виклик / чат</div>
+                  <div className="text-[10px] text-ink-muted">Прямий перехід у WhatsApp клієнта</div>
                 </div>
               </div>
-              <ExternalLink className="w-4 h-4 text-emerald-400 opacity-60 group-hover:opacity-100" />
+              <ExternalLink className="w-4 h-4 text-emerald-600 dark:text-emerald-400 opacity-60 group-hover:opacity-100" />
             </a>
 
             {/* Telegram */}
@@ -309,36 +309,36 @@ export const CallModal: React.FC<CallModalProps> = ({
               href={`tg://resolve?phone=${cleanPhone}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-3 bg-sky-950/40 hover:bg-sky-900/50 text-sky-400 border border-sky-500/30 rounded-2xl font-bold flex items-center justify-between transition group active:scale-[0.98]"
+              className="px-4 py-3 bg-sky-500/10 hover:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/30 rounded-2xl font-bold flex items-center justify-between transition group active:scale-[0.98]"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center">
                   <MessageSquare className="w-4 h-4" />
                 </div>
                 <div className="text-left">
-                  <div className="font-bold text-white group-hover:text-sky-400 transition">Telegram виклик / чат</div>
-                  <div className="text-[10px] text-slate-400">Відкрити контакт у Telegram</div>
+                  <div className="font-bold text-ink group-hover:text-sky-400 transition">Telegram виклик / чат</div>
+                  <div className="text-[10px] text-ink-muted">Відкрити контакт у Telegram</div>
                 </div>
               </div>
-              <ExternalLink className="w-4 h-4 text-sky-400 opacity-60 group-hover:opacity-100" />
+              <ExternalLink className="w-4 h-4 text-sky-600 dark:text-sky-400 opacity-60 group-hover:opacity-100" />
             </a>
           </div>
         </div>
 
         {/* Honest Notice */}
-        <div className="p-2.5 bg-slate-900/70 border border-slate-800 rounded-xl flex items-start gap-2 text-[11px] text-slate-400">
-          <Info className="w-4 h-4 text-blue-400 flex-shrink-0 mt-0.5" />
+        <div className="p-2.5 bg-surface border border-line rounded-xl flex items-start gap-2 text-[11px] text-ink-muted">
+          <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
           <span>Дзвінок здійснюється через встановлені додатки вашого телефону або комп'ютера без штучних таймерів.</span>
         </div>
 
         {/* Real Call Outcome Logger for Deal with Mandatory Next Task */}
         {dealId && (
-          <form onSubmit={handleSaveCallSummary} className="space-y-3 pt-2 border-t border-white/10">
+          <form onSubmit={handleSaveCallSummary} className="space-y-3 pt-2 border-t border-line">
             {/* 1. Call Note */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-amber-400" />
+                <span className="text-[11px] font-bold text-ink-2 flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                   <span>Підсумок розмови:</span>
                 </span>
 
@@ -346,10 +346,10 @@ export const CallModal: React.FC<CallModalProps> = ({
                   type="button"
                   onClick={toggleVoiceDictation}
                   className={`px-2 py-0.5 rounded-lg text-[10px] font-bold flex items-center gap-1 transition ${
-                    isDictating ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-800 text-slate-300 hover:text-white border border-slate-700'
+                    isDictating ? 'bg-rose-600 text-white animate-pulse' : 'bg-subtle text-ink-2 hover:text-ink border border-line'
                   }`}
                 >
-                  <Mic className="w-3 h-3 text-rose-400" />
+                  <Mic className="w-3 h-3 text-rose-600 dark:text-rose-400" />
                   <span>{isDictating ? 'Слухаю...' : '🎙️ Надиктувати'}</span>
                 </button>
               </div>
@@ -359,26 +359,26 @@ export const CallModal: React.FC<CallModalProps> = ({
                 placeholder="Про що домовилися під час дзвінка? (наприклад: погодили ставку 26 PLN, чекаємо підписання договору)..."
                 value={callNote}
                 onChange={(e) => setCallNote(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 resize-none"
+                className="w-full bg-surface border border-line rounded-xl p-2.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-blue-500 resize-none"
               />
             </div>
 
             {/* 2. Mandatory / Automatic Next Task Section */}
-            <div className="p-3 bg-slate-900/90 border border-blue-500/30 rounded-2xl space-y-2.5">
+            <div className="p-3 bg-surface border border-blue-500/30 rounded-2xl space-y-2.5">
               <div className="flex items-center justify-between">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={createNextTask}
                     onChange={(e) => setCreateNextTask(e.target.checked)}
-                    className="w-4 h-4 rounded text-blue-600 bg-slate-800 border-slate-700 focus:ring-0 focus:ring-offset-0"
+                    className="w-4 h-4 rounded text-blue-600 bg-subtle border-line focus:ring-0 focus:ring-offset-0"
                   />
-                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <CheckSquare className="w-3.5 h-3.5 text-blue-400" />
+                  <span className="text-xs font-bold text-ink flex items-center gap-1.5">
+                    <CheckSquare className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                     <span>Призначити наступне завдання (контроль ліда)</span>
                   </span>
                 </label>
-                <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
                   Обов'язково в CRM
                 </span>
               </div>
@@ -391,7 +391,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                     value={nextTaskText}
                     onChange={(e) => setNextTaskText(e.target.value)}
                     placeholder="Що зробити наступним кроком..."
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                    className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-blue-500"
                   />
 
                   {/* Task Type & Presets */}
@@ -399,7 +399,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                     <select
                       value={nextTaskType}
                       onChange={(e) => setNextTaskType(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none font-medium"
+                      className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none font-medium"
                     >
                       <option value="call">📞 Наступний дзвінок</option>
                       <option value="meeting">🤝 Зустріч / Онлайн</option>
@@ -410,7 +410,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                     <select
                       value={nextTaskPreset}
                       onChange={(e: any) => setNextTaskPreset(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none font-medium"
+                      className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none font-medium"
                     >
                       <option value="tomorrow_morning">⏰ Завтра, 10:00</option>
                       <option value="tomorrow_afternoon">⏰ Завтра, 15:00</option>
@@ -425,7 +425,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                       type="datetime-local"
                       value={nextTaskCustomDate}
                       onChange={(e) => setNextTaskCustomDate(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+                      className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-blue-500"
                     />
                   )}
                 </div>
@@ -436,7 +436,7 @@ export const CallModal: React.FC<CallModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white transition"
+                className="px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink transition"
               >
                 Закрити
               </button>
@@ -447,7 +447,7 @@ export const CallModal: React.FC<CallModalProps> = ({
               >
                 {savedSuccess ? (
                   <>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     <span>Збережено!</span>
                   </>
                 ) : (

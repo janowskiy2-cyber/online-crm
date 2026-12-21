@@ -92,48 +92,48 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-[60] bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-150">
       <div
         role="dialog"
         aria-modal="true"
-        className="relative bg-[#0a0f1c]/95 border border-indigo-400/25 rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95"
+        className="relative bg-surface border border-indigo-400/25 rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-popover backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent pointer-events-none" />
         {/* Header */}
-        <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between bg-gradient-to-r from-indigo-500/[0.12] to-purple-500/[0.08] flex-shrink-0">
+        <div className="px-5 py-4 border-b border-line flex items-center justify-between bg-gradient-to-r from-indigo-500/[0.12] to-purple-500/[0.08] flex-shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/30">
               <Cpu className="w-4 h-4 animate-pulse" />
             </div>
             <div>
-              <h3 className="font-bold text-sm text-white flex items-center gap-2">
+              <h3 className="font-bold text-sm text-ink flex items-center gap-2">
                 <span>Google Gemini Smart Recruiter AI</span>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold border border-emerald-500/30 flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold border border-emerald-500/30 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
                   Auto-Failover Active
                 </span>
               </h3>
-              <p className="text-[11px] text-slate-400">Розумний роутер моделей зі щоденним скиданням лімітів о 00:00</p>
+              <p className="text-[11px] text-ink-muted">Розумний роутер моделей зі щоденним скиданням лімітів о 00:00</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
+          <button onClick={onClose} className="text-ink-muted hover:text-ink p-1 rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Live Router Status Toggle Strip */}
-        <div className="bg-[#0e1424] border-b border-slate-800 px-4 py-2 flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2 text-slate-300">
-            <Layers className="w-3.5 h-3.5 text-indigo-400" />
+        <div className="bg-surface border-b border-line px-4 py-2 flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2 text-ink-2">
+            <Layers className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
             <span className="font-semibold">Каскад 6 моделей:</span>
-            <span className="text-[11px] text-emerald-400 font-bold bg-emerald-950/50 px-2 py-0.5 rounded-md border border-emerald-500/30">
+            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/30">
               {modelsStatus?.totalRemainingToday || '7,500+'} безкоштовних запитів/день
             </span>
           </div>
 
           <button
             onClick={() => setShowMonitor(!showMonitor)}
-            className="text-[11px] text-indigo-300 hover:text-white flex items-center gap-1 font-semibold"
+            className="text-[11px] text-indigo-700 dark:text-indigo-300 hover:text-ink flex items-center gap-1 font-semibold"
           >
             <span>{showMonitor ? 'Сховати монітор' : 'Деталі квот моделей'}</span>
             {showMonitor ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -142,10 +142,10 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
 
         {/* Expandable Model Quotas Monitor */}
         {showMonitor && (
-          <div className="p-4 bg-slate-950 border-b border-slate-800 space-y-2.5 animate-in slide-in-from-top-2 text-xs">
-            <div className="flex items-center justify-between text-[11px] text-slate-400 pb-1 border-b border-slate-800">
-              <span className="font-semibold text-slate-300">Статус пулу моделей (Автоматичний перехід при вичерпанні ліміту):</span>
-              <span className="flex items-center gap-1 text-emerald-400">
+          <div className="p-4 bg-canvas border-b border-line space-y-2.5 animate-in slide-in-from-top-2 text-xs">
+            <div className="flex items-center justify-between text-[11px] text-ink-muted pb-1 border-b border-line">
+              <span className="font-semibold text-ink-2">Статус пулу моделей (Автоматичний перехід при вичерпанні ліміту):</span>
+              <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                 <RefreshCw className="w-3 h-3" />
                 <span>Скидання квот: щодоби о 00:00 (автоматично)</span>
               </span>
@@ -162,19 +162,19 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
               ]).map((m: any) => {
                 const remaining = Math.max(0, m.rpdLimit - m.currentRpd);
                 return (
-                  <div key={m.id} className="p-2 bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-between">
+                  <div key={m.id} className="p-2 bg-surface border border-line rounded-xl flex items-center justify-between">
                     <div>
-                      <div className="font-bold text-white text-[11px] flex items-center gap-1">
+                      <div className="font-bold text-ink text-[11px] flex items-center gap-1">
                         <span className="w-2 h-2 rounded-full bg-emerald-400" />
                         <span>{m.name}</span>
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[10px] text-ink-muted">
                         {m.rpmLimit} RPM • Ліміт: {m.rpdLimit} RPD
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className="text-[11px] font-bold text-emerald-400">{remaining}</span>
-                      <span className="text-[9px] text-slate-500 block">залишилось</span>
+                      <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">{remaining}</span>
+                      <span className="text-[9px] text-ink-muted block">залишилось</span>
                     </div>
                   </div>
                 );
@@ -184,13 +184,13 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
         )}
 
         {/* Mode Selector */}
-        <div className="p-3 border-b border-slate-800/80 bg-[#0e1424] flex items-center gap-2 flex-shrink-0">
+        <div className="p-3 border-b border-line bg-surface flex items-center gap-2 flex-shrink-0">
           <button
             onClick={() => { setActiveMode('brief'); setResultText(''); setModelUsed(''); }}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
               activeMode === 'brief'
                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                : 'text-ink-muted hover:text-ink hover:bg-subtle'
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -202,7 +202,7 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
               activeMode === 'pitch'
                 ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                : 'text-ink-muted hover:text-ink hover:bg-subtle'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -214,7 +214,7 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
               activeMode === 'objection'
                 ? 'bg-amber-600 text-white shadow-md shadow-amber-600/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                : 'text-ink-muted hover:text-ink hover:bg-subtle'
             }`}
           >
             <ShieldAlert className="w-3.5 h-3.5" />
@@ -226,7 +226,7 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
         <div className="p-5 overflow-y-auto space-y-4 flex-1">
           {activeMode === 'brief' && (
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-300 block">
+              <label className="text-xs font-semibold text-ink-2 block">
                 Вимоги або текст заявки від підприємства:
               </label>
               <textarea
@@ -234,7 +234,7 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
                 onChange={(e) => setBriefInput(e.target.value)}
                 rows={3}
                 placeholder="Опишіть вимоги до людей, графік, ставки, умови проживання..."
-                className="w-full bg-slate-900 border border-slate-700/80 rounded-2xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                className="w-full bg-surface border border-line rounded-2xl p-3 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-indigo-500"
               />
             </div>
           )}
@@ -243,25 +243,25 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
+                  <label className="text-xs font-semibold text-ink-2 block mb-1">
                     ПІБ Кандидата:
                   </label>
                   <input
                     type="text"
                     value={candidateName}
                     onChange={(e) => setCandidateName(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-purple-500"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
+                  <label className="text-xs font-semibold text-ink-2 block mb-1">
                     Вакансія / Посада:
                   </label>
                   <input
                     type="text"
                     value={candidateProfession}
                     onChange={(e) => setCandidateProfession(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-purple-500"
                   />
                 </div>
               </div>
@@ -270,7 +270,7 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
 
           {activeMode === 'objection' && (
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-300 block">
+              <label className="text-xs font-semibold text-ink-2 block">
                 Заперечення підприємства або питання директора:
               </label>
               <input
@@ -278,7 +278,7 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
                 value={objectionText}
                 onChange={(e) => setObjectionText(e.target.value)}
                 placeholder="Наприклад: Чому передоплата 25%? або А якщо вони не вийдуть?"
-                className="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-amber-500"
               />
             </div>
           )}
@@ -295,15 +295,15 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
 
           {/* Result Output Area */}
           {resultText && (
-            <div className="bg-slate-900/90 border border-indigo-500/30 rounded-2xl p-4 space-y-3 animate-in fade-in">
-              <div className="flex flex-wrap items-center justify-between border-b border-slate-800 pb-2 gap-2">
+            <div className="bg-surface border border-indigo-500/30 rounded-2xl p-4 space-y-3 animate-in fade-in">
+              <div className="flex flex-wrap items-center justify-between border-b border-line pb-2 gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold text-indigo-300 flex items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Відповідь AI:</span>
                   </span>
                   {modelUsed && (
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-500/30 flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold border border-emerald-500/30 flex items-center gap-1">
                       <Check className="w-3 h-3" />
                       <span>{modelUsed}</span>
                     </span>
@@ -313,9 +313,9 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
                 <div className="flex items-center gap-1.5">
                   <button
                     onClick={handleCopy}
-                    className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[10px] font-bold flex items-center gap-1 transition"
+                    className="px-2.5 py-1 bg-subtle hover:bg-hover text-ink-2 rounded-lg text-[10px] font-bold flex items-center gap-1 transition"
                   >
-                    {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                    {copied ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3 h-3" />}
                     <span>{copied ? 'Скопійовано' : 'Скопіювати'}</span>
                   </button>
                   {onInsertNote && (
@@ -330,7 +330,7 @@ export const GeminiModal: React.FC<GeminiModalProps> = ({
                 </div>
               </div>
 
-              <div className="text-xs text-slate-200 whitespace-pre-wrap leading-relaxed">
+              <div className="text-xs text-ink whitespace-pre-wrap leading-relaxed">
                 {resultText}
               </div>
             </div>

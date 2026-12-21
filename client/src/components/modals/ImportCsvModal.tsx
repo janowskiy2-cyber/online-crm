@@ -164,27 +164,27 @@ export const ImportCsvModal: React.FC<ImportCsvModalProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/35 dark:bg-black/65 backdrop-blur-md animate-in fade-in duration-150"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="relative bg-[#0a0f1c]/95 border border-white/[0.12] rounded-3xl w-full max-w-2xl overflow-hidden shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl flex flex-col max-h-[90vh]"
+        className="relative bg-surface border border-line rounded-3xl w-full max-w-2xl overflow-hidden shadow-popover backdrop-blur-2xl flex flex-col max-h-[90vh]"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 to-transparent pointer-events-none" />
         
         {/* Header */}
-        <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+        <div className="px-6 py-4 border-b border-line flex items-center justify-between bg-subtle">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-blue-600/20 text-blue-600 dark:text-blue-400 border border-blue-500/30 flex items-center justify-center">
               {type === 'candidates' ? <Users className="w-5 h-5" /> : <Building2 className="w-5 h-5" />}
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">
+              <h2 className="text-base font-bold text-ink">
                 {type === 'candidates' ? 'Імпорт кандидатів з Excel (CSV)' : 'Імпорт підприємств з Excel (CSV)'}
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-ink-muted">
                 Завантажте таблицю з базою для масового додавання в 1 клік
               </p>
             </div>
@@ -197,7 +197,7 @@ export const ImportCsvModal: React.FC<ImportCsvModalProps> = ({
             aria-label="Закрити"
             data-testid="close-modal"
             data-modal-close="import-csv"
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition"
+            className="p-1.5 text-ink-muted hover:text-ink rounded-lg hover:bg-subtle transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -210,18 +210,18 @@ export const ImportCsvModal: React.FC<ImportCsvModalProps> = ({
             <button
               type="button"
               onClick={handleDownloadSample}
-              className="text-xs font-semibold text-blue-400 hover:text-blue-300 flex items-center gap-1.5 transition"
+              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-300 flex items-center gap-1.5 transition"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Завантажити зразок шаблону (.CSV)</span>
             </button>
-            <span className="text-[11px] text-slate-400">Підтримує розділювачі: крапка з комою (;) або кома (,)</span>
+            <span className="text-[11px] text-ink-muted">Підтримує розділювачі: крапка з комою (;) або кома (,)</span>
           </div>
 
           {/* Upload Zone */}
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-white/15 hover:border-blue-500/50 rounded-2xl p-6 text-center cursor-pointer bg-slate-900/30 hover:bg-slate-900/60 transition group"
+            className="border-2 border-dashed border-line hover:border-blue-500/50 rounded-2xl p-6 text-center cursor-pointer bg-surface hover:bg-surface transition group"
           >
             <input
               type="file"
@@ -230,27 +230,27 @@ export const ImportCsvModal: React.FC<ImportCsvModalProps> = ({
               accept=".csv,.txt,.tsv"
               className="hidden"
             />
-            <div className="w-12 h-12 rounded-2xl bg-blue-600/10 text-blue-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition">
+            <div className="w-12 h-12 rounded-2xl bg-blue-600/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition">
               <Upload className="w-6 h-6" />
             </div>
-            <p className="text-sm font-bold text-white">
+            <p className="text-sm font-bold text-ink">
               {file ? file.name : 'Натисніть або перетягніть CSV-файл сюди'}
             </p>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-ink-muted mt-1">
               {file ? `${(file.size / 1024).toFixed(1)} KB • Розпізнано рядків: ${parsedRows.length}` : 'Файли Excel, експортовані у форматі CSV (розділювач - крапка з комою)'}
             </p>
           </div>
 
           {/* Alerts */}
           {errorMessage && (
-            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
 
           {resultMessage && (
-            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
+            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
               <span>{resultMessage}</span>
             </div>
@@ -259,23 +259,23 @@ export const ImportCsvModal: React.FC<ImportCsvModalProps> = ({
           {/* Preview Table */}
           {parsedRows.length > 0 && (
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-300">
+              <div className="flex items-center justify-between text-xs font-bold text-ink-2">
                 <span>Попередній перегляд (перші {Math.min(5, parsedRows.length)} із {parsedRows.length} записів):</span>
-                <span className="text-[11px] text-emerald-400 font-mono">Готово до імпорту</span>
+                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">Готово до імпорту</span>
               </div>
 
-              <div className="overflow-x-auto border border-white/10 rounded-xl max-h-48 bg-slate-950/60 text-xs">
+              <div className="overflow-x-auto border border-line rounded-xl max-h-48 bg-canvas text-xs">
                 <table className="w-full text-left">
-                  <thead className="bg-slate-900 border-b border-white/10 text-slate-400 font-semibold sticky top-0">
+                  <thead className="bg-surface border-b border-line text-ink-muted font-semibold sticky top-0">
                     <tr>
                       {columns.slice(0, 5).map((col, idx) => (
                         <th key={idx} className="p-2.5 whitespace-nowrap">{col}</th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5 text-slate-200">
+                  <tbody className="divide-y divide-line text-ink">
                     {parsedRows.slice(0, 5).map((row, rIdx) => (
-                      <tr key={rIdx} className="hover:bg-white/5">
+                      <tr key={rIdx} className="hover:bg-subtle">
                         {columns.slice(0, 5).map((col, cIdx) => (
                           <td key={cIdx} className="p-2.5 whitespace-nowrap max-w-[160px] truncate">
                             {row[col] || '-'}
@@ -291,11 +291,11 @@ export const ImportCsvModal: React.FC<ImportCsvModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-white/10 bg-slate-900/50 flex items-center justify-end gap-3">
+        <div className="px-6 py-4 border-t border-line bg-surface flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white rounded-xl hover:bg-white/5 transition"
+            className="px-4 py-2 text-xs font-semibold text-ink-muted hover:text-ink rounded-xl hover:bg-subtle transition"
           >
             Скасувати
           </button>

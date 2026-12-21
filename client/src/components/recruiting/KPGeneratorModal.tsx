@@ -61,26 +61,26 @@ export const KPGeneratorModal: React.FC<KPGeneratorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 font-sans animate-in fade-in duration-150">
       <div
         role="dialog"
         aria-modal="true"
-        className="relative bg-[#0a0f1c]/95 border border-white/[0.12] rounded-3xl w-full max-w-4xl h-[90vh] flex flex-col shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative bg-surface border border-line rounded-3xl w-full max-w-4xl h-[90vh] flex flex-col shadow-popover backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 to-transparent pointer-events-none" />
         
         {/* Header */}
-        <div className="h-16 px-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02] flex-shrink-0">
+        <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-subtle flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-500/15 text-blue-400 flex items-center justify-center border border-blue-400/30 shadow-[0_0_20px_-4px_rgba(59,130,246,0.3)]">
+            <div className="w-10 h-10 rounded-2xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-400/30 shadow-[0_0_20px_-4px_rgba(59,130,246,0.3)]">
               <FileText className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-display text-base font-bold text-white flex items-center gap-2">
+              <h2 className="font-display text-base font-bold text-ink flex items-center gap-2">
                 <span>Генератор Комерційної Пропозиції (КП)</span>
-                <span className="text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 font-bold px-2 py-0.5 rounded-full">PDF & Messenger Ready</span>
+                <span className="text-[10px] font-mono bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/25 font-bold px-2 py-0.5 rounded-full">PDF & Messenger Ready</span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-ink-muted">
                 Автоматичне формування офіційної пропозиції під реквізити клієнта
               </p>
             </div>
@@ -89,12 +89,12 @@ export const KPGeneratorModal: React.FC<KPGeneratorModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="p-2 text-slate-400 hover:text-white bg-slate-800 rounded-xl transition"
+              className="p-2 text-ink-muted hover:text-ink bg-subtle rounded-xl transition"
               title="Друк / Зберегти як PDF"
             >
               <Printer className="w-4 h-4" />
             </button>
-            <button onClick={onClose} className="p-2 text-slate-400 hover:text-white rounded-xl">
+            <button onClick={onClose} className="p-2 text-ink-muted hover:text-ink rounded-xl">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -104,25 +104,25 @@ export const KPGeneratorModal: React.FC<KPGeneratorModalProps> = ({
         <div className="flex-1 grid grid-cols-12 overflow-hidden">
           
           {/* Left Config Panel (4 cols) */}
-          <div className="col-span-4 p-5 border-r border-slate-800/80 space-y-4 overflow-y-auto bg-[#0f1523] text-xs">
+          <div className="col-span-4 p-5 border-r border-line space-y-4 overflow-y-auto bg-surface text-xs">
             <div>
-              <label className="text-slate-400 font-semibold block mb-1">Компанія клієнта</label>
-              <div className="font-bold text-white p-2.5 bg-slate-900 rounded-xl border border-slate-800 flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-blue-400" />
+              <label className="text-ink-muted font-semibold block mb-1">Компанія клієнта</label>
+              <div className="font-bold text-ink p-2.5 bg-surface rounded-xl border border-line flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 <span className="truncate">{companyName}</span>
               </div>
             </div>
 
             <div>
-              <label className="text-slate-400 font-semibold block mb-1">Контактна особа</label>
-              <div className="font-bold text-white p-2.5 bg-slate-900 rounded-xl border border-slate-800 flex items-center gap-2">
-                <UserIcon className="w-4 h-4 text-indigo-400" />
+              <label className="text-ink-muted font-semibold block mb-1">Контактна особа</label>
+              <div className="font-bold text-ink p-2.5 bg-surface rounded-xl border border-line flex items-center gap-2">
+                <UserIcon className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <span className="truncate">{clientName}</span>
               </div>
             </div>
 
             <div>
-              <label className="text-slate-400 font-semibold block mb-1.5">Профіль персоналу</label>
+              <label className="text-ink-muted font-semibold block mb-1.5">Профіль персоналу</label>
               <div className="space-y-1.5">
                 <button
                   type="button"
@@ -131,11 +131,11 @@ export const KPGeneratorModal: React.FC<KPGeneratorModalProps> = ({
                     setPricePerWorker(1200);
                   }}
                   className={`w-full p-2.5 rounded-xl border text-left transition ${
-                    profileType === 'russian' ? 'bg-purple-600/20 border-purple-500 text-white font-bold' : 'bg-slate-900 border-slate-800 text-slate-400'
+                    profileType === 'russian' ? 'bg-purple-600/20 border-purple-500 text-ink font-bold' : 'bg-surface border-line text-ink-muted'
                   }`}
                 >
                   <div>Російськомовні (Центр. Азія)</div>
-                  <div className="text-[10px] text-slate-400">€1 200 / особа (1-2 міс.)</div>
+                  <div className="text-[10px] text-ink-muted">€1 200 / особа (1-2 міс.)</div>
                 </button>
 
                 <button
@@ -145,34 +145,34 @@ export const KPGeneratorModal: React.FC<KPGeneratorModalProps> = ({
                     setPricePerWorker(1000);
                   }}
                   className={`w-full p-2.5 rounded-xl border text-left transition ${
-                    profileType === 'english' ? 'bg-blue-600/20 border-blue-500 text-white font-bold' : 'bg-slate-900 border-slate-800 text-slate-400'
+                    profileType === 'english' ? 'bg-blue-600/20 border-blue-500 text-ink font-bold' : 'bg-surface border-line text-ink-muted'
                   }`}
                 >
                   <div>Англомовні (Індія, Азія, Африка)</div>
-                  <div className="text-[10px] text-slate-400">€1 000 / особа (3-4 міс.)</div>
+                  <div className="text-[10px] text-ink-muted">€1 000 / особа (3-4 міс.)</div>
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="text-slate-400 font-semibold block mb-1">Кількість працівників</label>
+              <label className="text-ink-muted font-semibold block mb-1">Кількість працівників</label>
               <input
                 type="number"
                 min={3}
                 max={200}
                 value={headcount}
                 onChange={(e) => setHeadcount(Number(e.target.value))}
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white font-bold"
+                className="w-full bg-surface border border-line rounded-xl p-2.5 text-ink font-bold"
               />
             </div>
 
-            <div className="pt-3 border-t border-slate-800 space-y-2">
+            <div className="pt-3 border-t border-line space-y-2">
               <button
                 type="button"
                 onClick={handleCopy}
-                className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold transition flex items-center justify-center gap-2"
+                className="w-full py-2.5 bg-subtle hover:bg-hover text-ink rounded-xl font-bold transition flex items-center justify-center gap-2"
               >
-                {isCopied ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <FileText className="w-4 h-4" />}
+                {isCopied ? <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <FileText className="w-4 h-4" />}
                 <span>{isCopied ? 'Текст скопійовано!' : 'Копіювати текст КП'}</span>
               </button>
 
@@ -193,7 +193,7 @@ export const KPGeneratorModal: React.FC<KPGeneratorModalProps> = ({
           </div>
 
           {/* Right Live Document Preview (8 cols) */}
-          <div className="col-span-8 p-8 overflow-y-auto bg-slate-950 flex justify-center">
+          <div className="col-span-8 p-8 overflow-y-auto bg-canvas flex justify-center">
             <div className="w-full max-w-2xl bg-white text-slate-900 rounded-2xl p-8 shadow-2xl space-y-6 print:p-0 print:shadow-none text-xs font-sans">
               
               {/* Document Header */}
@@ -202,9 +202,9 @@ export const KPGeneratorModal: React.FC<KPGeneratorModalProps> = ({
                   <div className="text-xl font-black tracking-tight text-slate-900 flex items-center gap-1.5">
                     <span>МІЖНАРОДНИЙ НАЙМ ПЕРСОНАЛУ</span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">Офіційне залучення працівників у штат підприємства</p>
+                  <p className="text-xs text-ink-muted mt-1">Офіційне залучення працівників у штат підприємства</p>
                 </div>
-                <div className="text-right text-[11px] text-slate-500">
+                <div className="text-right text-[11px] text-ink-muted">
                   <div className="font-bold text-slate-800">КОМЕРЦІЙНА ПРОПОЗИЦІЯ</div>
                   <div>№ КП-{deal.id.substring(0, 6).toUpperCase()}</div>
                   <div>{new Date().toLocaleDateString('uk-UA')}</div>
@@ -214,11 +214,11 @@ export const KPGeneratorModal: React.FC<KPGeneratorModalProps> = ({
               {/* Client Info */}
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 grid grid-cols-2 gap-4">
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Роботодавець:</span>
+                  <span className="text-[10px] text-ink-muted uppercase font-bold block">Роботодавець:</span>
                   <span className="font-bold text-slate-800 text-sm">{companyName}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Контактна особа:</span>
+                  <span className="text-[10px] text-ink-muted uppercase font-bold block">Контактна особа:</span>
                   <span className="font-bold text-slate-800 text-sm">{clientName}</span>
                 </div>
               </div>
@@ -230,28 +230,28 @@ export const KPGeneratorModal: React.FC<KPGeneratorModalProps> = ({
                 </h3>
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-100 text-slate-600 text-[11px]">
+                    <tr className="bg-slate-100 text-ink-muted text-[11px]">
                       <th className="p-2.5 rounded-l-lg">Параметр</th>
                       <th className="p-2.5 rounded-r-lg">Умови</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-[11px]">
                     <tr>
-                      <td className="p-2.5 text-slate-500">Профіль кандидатів:</td>
+                      <td className="p-2.5 text-ink-muted">Профіль кандидатів:</td>
                       <td className="p-2.5 font-semibold text-slate-800">
                         {profileType === 'russian' ? 'Центральна Азія (Узбекистан / Азербайджан) — вільне володіння мовою' : 'Індія / Азія / Африка (Англомовні, супровід старшого)'}
                       </td>
                     </tr>
                     <tr>
-                      <td className="p-2.5 text-slate-500">Кількість працівників:</td>
+                      <td className="p-2.5 text-ink-muted">Кількість працівників:</td>
                       <td className="p-2.5 font-bold text-blue-600">{headcount} осіб</td>
                     </tr>
                     <tr>
-                      <td className="p-2.5 text-slate-500">Строк до першого робочого дня:</td>
+                      <td className="p-2.5 text-ink-muted">Строк до першого робочого дня:</td>
                       <td className="p-2.5 font-semibold text-slate-800">{profileType === 'russian' ? '1–2 місяці' : '3–4 місяці'}</td>
                     </tr>
                     <tr>
-                      <td className="p-2.5 text-slate-500">Форма співпраці:</td>
+                      <td className="p-2.5 text-ink-muted">Форма співпраці:</td>
                       <td className="p-2.5 font-semibold text-slate-800">Прямий офіційний найм у штат вашого бізнесу (1–2 роки)</td>
                     </tr>
                   </tbody>
@@ -265,11 +265,11 @@ export const KPGeneratorModal: React.FC<KPGeneratorModalProps> = ({
                 </h3>
                 <div className="p-4 bg-blue-50/60 rounded-xl border border-blue-100 flex justify-between items-center mb-3">
                   <div>
-                    <span className="text-xs text-slate-500">Загальний бюджет проекту ({headcount} осіб):</span>
+                    <span className="text-xs text-ink-muted">Загальний бюджет проекту ({headcount} осіб):</span>
                     <div className="text-2xl font-black text-blue-700">€{totalCost}</div>
                   </div>
                   <div className="text-right">
-                    <span className="text-[11px] text-slate-500 block">Вартість на 1 працівника:</span>
+                    <span className="text-[11px] text-ink-muted block">Вартість на 1 працівника:</span>
                     <span className="font-bold text-slate-800 text-base">€{pricePerWorker}</span>
                   </div>
                 </div>
@@ -277,29 +277,29 @@ export const KPGeneratorModal: React.FC<KPGeneratorModalProps> = ({
                 <div className="grid grid-cols-4 gap-2 text-center text-[10px]">
                   <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
                     <span className="font-bold text-blue-600 block text-xs">25% (€{milestonePayment})</span>
-                    <span className="text-slate-600 font-semibold block mt-1">1. Запуск проекту</span>
-                    <span className="text-slate-400 block mt-0.5">Підписання договору</span>
+                    <span className="text-ink-muted font-semibold block mt-1">1. Запуск проекту</span>
+                    <span className="text-ink-muted block mt-0.5">Підписання договору</span>
                   </div>
                   <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
                     <span className="font-bold text-blue-600 block text-xs">25% (€{milestonePayment})</span>
-                    <span className="text-slate-600 font-semibold block mt-1">2. Затвердження</span>
-                    <span className="text-slate-400 block mt-0.5">Після інтерв'ю</span>
+                    <span className="text-ink-muted font-semibold block mt-1">2. Затвердження</span>
+                    <span className="text-ink-muted block mt-0.5">Після інтерв'ю</span>
                   </div>
                   <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
                     <span className="font-bold text-blue-600 block text-xs">25% (€{milestonePayment})</span>
-                    <span className="text-slate-600 font-semibold block mt-1">3. Готовність візи</span>
-                    <span className="text-slate-400 block mt-0.5">Дозвіл та віза D</span>
+                    <span className="text-ink-muted font-semibold block mt-1">3. Готовність візи</span>
+                    <span className="text-ink-muted block mt-0.5">Дозвіл та віза D</span>
                   </div>
                   <div className="p-2.5 rounded-lg border border-emerald-300 bg-emerald-50">
                     <span className="font-bold text-emerald-600 block text-xs">25% (€{milestonePayment})</span>
                     <span className="text-slate-700 font-bold block mt-1">4. Вихід на зміну</span>
-                    <span className="text-slate-500 block mt-0.5">Прибуття на завод</span>
+                    <span className="text-ink-muted block mt-0.5">Прибуття на завод</span>
                   </div>
                 </div>
               </div>
 
               {/* Guarantees */}
-              <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1 leading-relaxed">
+              <div className="pt-2 border-t border-slate-100 text-[11px] text-ink-muted space-y-1 leading-relaxed">
                 <div className="font-bold text-slate-800">Гарантійні зобов'язання:</div>
                 <p>• 1 місяць безперервного супроводу координатором (4 контрольні точки контролю адаптації).</p>
                 <p>• 1 гарантійна заміна у разі невідповідності кандидата узгодженим критеріям.</p>

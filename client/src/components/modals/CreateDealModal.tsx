@@ -181,22 +181,22 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
   return (
     <div
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 font-sans animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 font-sans animate-in fade-in duration-150"
     >
-      <div className="relative bg-[#0b101d]/95 backdrop-blur-2xl border border-white/[0.12] rounded-3xl w-full max-w-lg shadow-[0_32px_80px_-16px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden">
+      <div className="relative bg-surface backdrop-blur-2xl border border-line rounded-3xl w-full max-w-lg shadow-[0_32px_80px_-16px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 to-transparent pointer-events-none" />
         
         {/* Modal Header */}
-        <div className="h-16 px-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+        <div className="h-16 px-6 border-b border-line flex items-center justify-between bg-subtle">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 border border-blue-400/25 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-400/25 flex items-center justify-center">
               <Plus className="w-5 h-5" strokeWidth={2.2} />
             </div>
             <div>
-              <h2 className="font-display text-base font-bold tracking-tight text-white">
+              <h2 className="font-display text-base font-bold tracking-tight text-ink">
                 Нова угода
               </h2>
-              <p className="text-[11px] text-slate-400 font-normal">
+              <p className="text-[11px] text-ink-muted font-normal">
                 Створення картки клієнта та замовлення
               </p>
             </div>
@@ -204,7 +204,7 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
           <button 
             type="button"
             onClick={onClose} 
-            className="p-2 text-slate-400 hover:text-white hover:bg-white/[0.08] rounded-xl transition"
+            className="p-2 text-ink-muted hover:text-ink hover:bg-hover rounded-xl transition"
             title="Закрити"
             aria-label="Закрити"
             data-testid="close-modal"
@@ -224,7 +224,7 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[calc(88vh-8rem)] overflow-y-auto">
           
           {/* Main Deal Info Card */}
-          <div className="p-4 rounded-2xl bg-white/60 dark:bg-slate-800/30 border border-slate-200/50 dark:border-slate-800/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300 space-y-3.5">
+          <div className="p-4 rounded-2xl bg-white/60 dark:bg-subtle border border-slate-200/50 dark:border-line shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300 space-y-3.5">
             <div>
               <label className="text-slate-800 dark:text-slate-200 block mb-1.5 font-semibold text-xs tracking-tight">
                 Назва угоди <span className="text-rose-500">*</span>
@@ -235,14 +235,14 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
-                className="w-full bg-white/80 dark:bg-slate-800/80 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
+                className="w-full bg-white/80 dark:bg-subtle border border-slate-200/50 dark:border-line rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-slate-800 dark:text-slate-200 block mb-1.5 font-semibold text-xs tracking-tight flex items-center gap-1.5">
-                  <Euro className="w-3.5 h-3.5 text-slate-400" />
+                  <Euro className="w-3.5 h-3.5 text-ink-muted" />
                   <span>Бюджет (€)</span>
                 </label>
                 <input
@@ -250,25 +250,25 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
                   placeholder="6500"
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
-                  className="w-full bg-white/80 dark:bg-slate-800/80 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 font-mono"
+                  className="w-full bg-white/80 dark:bg-subtle border border-slate-200/50 dark:border-line rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 font-mono"
                 />
               </div>
               <div>
                 <label className="text-slate-800 dark:text-slate-200 block mb-1.5 font-semibold text-xs tracking-tight flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-slate-400" />
+                  <User className="w-3.5 h-3.5 text-ink-muted" />
                   <span>Відповідальний менеджер</span>
                 </label>
                 <div className="relative">
                   <select
                     value={responsibleId}
                     onChange={(e) => setResponsibleId(e.target.value)}
-                    className="w-full bg-white/80 dark:bg-slate-800/80 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 appearance-none pr-9 cursor-pointer"
+                    className="w-full bg-white/80 dark:bg-subtle border border-slate-200/50 dark:border-line rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 appearance-none pr-9 cursor-pointer"
                   >
                     {users.map(u => (
                       <option key={u.id} value={u.id}>{u.name}</option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
             </div>
@@ -276,7 +276,7 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-slate-800 dark:text-slate-200 block mb-1.5 font-semibold text-xs tracking-tight flex items-center gap-1.5">
-                  <FolderKanban className="w-3.5 h-3.5 text-slate-400" />
+                  <FolderKanban className="w-3.5 h-3.5 text-ink-muted" />
                   <span>Воронка</span>
                 </label>
                 <div className="relative">
@@ -287,13 +287,13 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
                        const p = pipelines.find(pl => pl.id === e.target.value);
                        if (p && p.stages && p.stages.length > 0) setStageId(p.stages[0].id);
                     }}
-                    className="w-full bg-white/80 dark:bg-slate-800/80 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 appearance-none pr-9 cursor-pointer"
+                    className="w-full bg-white/80 dark:bg-subtle border border-slate-200/50 dark:border-line rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 appearance-none pr-9 cursor-pointer"
                   >
                     {pipelines.map(p => (
                       <option key={p.id} value={p.id}>{p.name}</option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
               <div>
@@ -302,26 +302,26 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
                   <select
                     value={stageId}
                     onChange={(e) => setStageId(e.target.value)}
-                    className="w-full bg-white/80 dark:bg-slate-800/80 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 appearance-none pr-9 cursor-pointer"
+                    className="w-full bg-white/80 dark:bg-subtle border border-slate-200/50 dark:border-line rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 appearance-none pr-9 cursor-pointer"
                   >
                     {(selectedPipeline?.stages || []).map(s => (
                       <option key={s.id} value={s.id}>{s.name}</option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
             </div>
           </div>
 
           {/* Client Details Floating Card */}
-          <div className="p-4 rounded-2xl bg-white/60 dark:bg-slate-800/30 border border-slate-200/50 dark:border-slate-800/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300 space-y-3">
+          <div className="p-4 rounded-2xl bg-white/60 dark:bg-subtle border border-slate-200/50 dark:border-line shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-semibold tracking-tight text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                 <Building2 className="w-3.5 h-3.5 text-blue-500" />
                 <span>Контактні дані клієнта та підприємства</span>
               </h3>
-              <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">
+              <span className="text-[10px] font-medium text-ink-muted uppercase tracking-wider">
                 Автостворення
               </span>
             </div>
@@ -332,7 +332,7 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
                 placeholder="Підприємство / Завод / Роботодавець"
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                className="w-full bg-white/80 dark:bg-slate-800/80 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
+                className="w-full bg-white/80 dark:bg-subtle border border-slate-200/50 dark:border-line rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
               />
             </div>
 
@@ -343,7 +343,7 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
                   placeholder="Контактна особа (ПІБ)"
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
-                  className="w-full bg-white/80 dark:bg-slate-800/80 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
+                  className="w-full bg-white/80 dark:bg-subtle border border-slate-200/50 dark:border-line rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
                 />
               </div>
               <div className="relative">
@@ -352,7 +352,7 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
                   placeholder="Основний телефон (+380...)"
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value)}
-                  className="w-full bg-white/80 dark:bg-slate-800/80 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 font-mono"
+                  className="w-full bg-white/80 dark:bg-subtle border border-slate-200/50 dark:border-line rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 font-mono"
                 />
               </div>
             </div>
@@ -363,7 +363,7 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
                 placeholder="Додатковий номер"
                 value={contactPhone2}
                 onChange={(e) => setContactPhone2(e.target.value)}
-                className="w-full bg-white/80 dark:bg-slate-800/80 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 font-mono"
+                className="w-full bg-white/80 dark:bg-subtle border border-slate-200/50 dark:border-line rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 font-mono"
               />
               <div className="relative">
                 <input
@@ -371,7 +371,7 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
                   placeholder="Telegram (@username)"
                   value={contactTelegram}
                   onChange={(e) => setContactTelegram(e.target.value)}
-                  className="w-full bg-white/80 dark:bg-slate-800/80 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 font-mono pr-8"
+                  className="w-full bg-white/80 dark:bg-subtle border border-slate-200/50 dark:border-line rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 font-mono pr-8"
                 />
                 {isDetectingTelegram && (
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-sky-500 font-mono animate-pulse" title="Пошук Telegram за номером...">
@@ -383,17 +383,17 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
 
             {/* Live Duplicate Warning Banner */}
             {duplicateWarning.length > 0 && (
-              <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-amber-300 text-xs space-y-2 animate-in fade-in">
-                <div className="flex items-center gap-1.5 font-bold text-amber-400">
-                  <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0" />
+              <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-amber-700 dark:text-amber-300 text-xs space-y-2 animate-in fade-in">
+                <div className="flex items-center gap-1.5 font-bold text-amber-600 dark:text-amber-400">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
                   <span>Увага: у системі вже є схожі клієнти/угоди!</span>
                 </div>
                 <div className="space-y-1.5">
                   {duplicateWarning.map(dup => (
                     <div key={dup.id} className="bg-black/30 p-2 rounded-xl border border-amber-500/20 text-[11px] flex items-center justify-between">
                       <div>
-                        <div className="font-semibold text-white">{dup.title}</div>
-                        <div className="text-slate-400 text-[10px]">
+                        <div className="font-semibold text-ink">{dup.title}</div>
+                        <div className="text-ink-muted text-[10px]">
                           {dup.companyName && <span>Підприємство: {dup.companyName} • </span>}
                           {dup.phone && <span>Тел: {dup.phone} • </span>}
                           <span>Менеджер: {dup.responsibleName} ({dup.stageName})</span>
@@ -412,19 +412,19 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
                   placeholder="Теги (через кому, наприклад: Лід, WhatsApp, Терміново)"
                   value={tagsInput}
                   onChange={(e) => setTagsInput(e.target.value)}
-                  className="w-full bg-white/80 dark:bg-slate-800/80 border border-slate-200/50 dark:border-slate-700/50 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
+                  className="w-full bg-white/80 dark:bg-subtle border border-slate-200/50 dark:border-line rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
                 />
-                <Tag className="w-3.5 h-3.5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Tag className="w-3.5 h-3.5 text-ink-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200/50 dark:border-slate-800/50">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200/50 dark:border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-medium tracking-tight rounded-2xl hover:bg-slate-100/60 dark:hover:bg-slate-800/60 transition-all duration-200"
+              className="px-5 py-2.5 text-xs text-ink-muted hover:text-slate-700 dark:hover:text-ink font-medium tracking-tight rounded-2xl hover:bg-slate-100/60 dark:hover:bg-subtle transition-all duration-200"
             >
               Скасувати
             </button>
@@ -433,7 +433,7 @@ export const CreateDealModal: React.FC<CreateDealModalProps> = ({
               disabled={isSubmitting}
               className="px-6 py-2.5 bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold tracking-tight rounded-2xl shadow-lg shadow-blue-500/30 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/40 active:translate-y-0 active:scale-[0.98] transition-all duration-300 disabled:opacity-50 disabled:pointer-events-none flex items-center gap-2"
             >
-              <Sparkles className="w-3.5 h-3.5 text-blue-200" />
+              <Sparkles className="w-3.5 h-3.5 text-blue-800 dark:text-blue-200" />
               <span>{isSubmitting ? 'Створення...' : 'Створити угоду'}</span>
             </button>
           </div>

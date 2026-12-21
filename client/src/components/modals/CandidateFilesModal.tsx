@@ -234,60 +234,60 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
   const getCategoryBadge = (cat?: string) => {
     switch (cat) {
       case 'resume':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">Резюме / CV</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">Резюме / CV</span>;
       case 'passport':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">Паспорт / ID</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30">Паспорт / ID</span>;
       case 'certificate':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Сертифікат / Диплом</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">Сертифікат / Диплом</span>;
       case 'contract':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Трудовий Договір</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Трудовий Договір</span>;
       case 'video':
         return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-pink-500/20 text-pink-300 border border-pink-500/30">Відеопрезентація</span>;
       default:
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700 text-slate-300">Документ</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700 text-ink-2">Документ</span>;
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto font-['Inter',sans-serif]">
-      <div className="bitrix-glass w-full max-w-3xl rounded-2xl border border-white/15 shadow-2xl overflow-hidden animate-in fade-in my-8">
+    <div className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto font-['Inter',sans-serif]">
+      <div className="bitrix-glass w-full max-w-3xl rounded-2xl border border-line shadow-2xl overflow-hidden animate-in fade-in my-8">
         
         {/* Header */}
-        <div className="p-6 border-b border-white/10 flex items-center justify-between bg-slate-900/70">
+        <div className="p-6 border-b border-line flex items-center justify-between bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-purple-300 font-bold text-lg">
+            <div className="w-11 h-11 rounded-xl bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-purple-700 dark:text-purple-300 font-bold text-lg">
               {candidate.name.charAt(0)}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-white tracking-tight">
+                <h2 className="text-lg font-bold text-ink tracking-tight">
                   {candidate.name}
                 </h2>
                 {candidate.country && (
-                  <span className="text-xs text-slate-400 font-medium">({candidate.country})</span>
+                  <span className="text-xs text-ink-muted font-medium">({candidate.country})</span>
                 )}
               </div>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-ink-2">
                 {candidate.position || candidate.profession || 'Кандидат'} • Медіатека та сховище файлів
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition"
+            className="p-1.5 text-ink-muted hover:text-ink rounded-lg hover:bg-subtle transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-white/10 bg-slate-950/40 px-6 pt-3 gap-3">
+        <div className="flex border-b border-line bg-canvas px-6 pt-3 gap-3">
           <button
             onClick={() => setActiveTab('video')}
             className={`pb-3 px-3 text-xs font-bold flex items-center gap-2 transition border-b-2 ${
               activeTab === 'video'
-                ? 'border-purple-400 text-purple-300'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-purple-400 text-purple-700 dark:text-purple-300'
+                : 'border-transparent text-ink-muted hover:text-ink'
             }`}
           >
             <Video className="w-4 h-4" />
@@ -298,8 +298,8 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
             onClick={() => setActiveTab('documents')}
             className={`pb-3 px-3 text-xs font-bold flex items-center gap-2 transition border-b-2 ${
               activeTab === 'documents'
-                ? 'border-purple-400 text-purple-300'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-purple-400 text-purple-700 dark:text-purple-300'
+                : 'border-transparent text-ink-muted hover:text-ink'
             }`}
           >
             <FileText className="w-4 h-4" />
@@ -310,14 +310,14 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
         {/* Modal Body */}
         <div className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
           {errorMessage && (
-            <div className="p-3 bg-rose-500/20 border border-rose-500/40 rounded-xl flex items-center gap-2 text-rose-300 text-xs">
+            <div className="p-3 bg-rose-500/20 border border-rose-500/40 rounded-xl flex items-center gap-2 text-rose-700 dark:text-rose-300 text-xs">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
 
           {successMessage && (
-            <div className="p-3 bg-emerald-500/20 border border-emerald-500/40 rounded-xl flex items-center gap-2 text-emerald-300 text-xs">
+            <div className="p-3 bg-emerald-500/20 border border-emerald-500/40 rounded-xl flex items-center gap-2 text-emerald-700 dark:text-emerald-300 text-xs">
               <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
               <span>{successMessage}</span>
             </div>
@@ -329,10 +329,10 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
               {candidate.videoUrl ? (
                 <div className="space-y-3">
                   {/* Video Player Box */}
-                  <div className="rounded-2xl overflow-hidden bg-black/90 border border-white/10 aspect-video flex items-center justify-center relative shadow-2xl">
+                  <div className="rounded-2xl overflow-hidden bg-black/35 dark:bg-black/65 border border-line aspect-video flex items-center justify-center relative shadow-2xl">
                     {(() => {
                       const embed = getVideoEmbedUrl(candidate.videoUrl);
-                      if (!embed) return <p className="text-xs text-slate-400">Відео недоступне</p>;
+                      if (!embed) return <p className="text-xs text-ink-muted">Відео недоступне</p>;
                       if (embed.type === 'iframe') {
                         return (
                           <iframe
@@ -357,9 +357,9 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
                     })()}
                   </div>
 
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-white/5 text-xs">
-                    <div className="flex items-center gap-2 text-slate-300 truncate max-w-md">
-                      <Video className="w-4 h-4 text-purple-400 flex-shrink-0" />
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-surface border border-line text-xs">
+                    <div className="flex items-center gap-2 text-ink-2 truncate max-w-md">
+                      <Video className="w-4 h-4 text-purple-600 dark:text-purple-400 flex-shrink-0" />
                       <span className="truncate">{candidate.videoUrl}</span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -367,13 +367,13 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
                         href={resolveMediaUrl(candidate.videoUrl)}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold flex items-center gap-1.5 transition"
+                        className="px-3 py-1.5 bg-subtle hover:bg-hover text-ink rounded-lg text-xs font-bold flex items-center gap-1.5 transition"
                       >
                         <ExternalLink className="w-3.5 h-3.5" /> Відкрити
                       </a>
                       <button
                         onClick={handleClearVideo}
-                        className="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 rounded-lg text-xs font-bold flex items-center gap-1.5 transition"
+                        className="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 rounded-lg text-xs font-bold flex items-center gap-1.5 transition"
                       >
                         <Trash2 className="w-3.5 h-3.5" /> Видалити
                       </button>
@@ -386,7 +386,7 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
                   {/* Upload video file dropzone */}
                   <div
                     onClick={() => videoInputRef.current?.click()}
-                    className="border-2 border-dashed border-purple-500/30 hover:border-purple-400 bg-purple-950/10 hover:bg-purple-950/20 rounded-2xl p-8 text-center cursor-pointer transition flex flex-col items-center justify-center gap-3 group"
+                    className="border-2 border-dashed border-purple-500/30 hover:border-purple-400 bg-purple-500/10 hover:bg-purple-500/10 rounded-2xl p-8 text-center cursor-pointer transition flex flex-col items-center justify-center gap-3 group"
                   >
                     <input
                       type="file"
@@ -395,15 +395,15 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
                       accept="video/*,.mp4,.webm,.mov,.avi,.mkv"
                       className="hidden"
                     />
-                    <div className="w-14 h-14 rounded-2xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-300 group-hover:scale-110 transition shadow-lg">
+                    <div className="w-14 h-14 rounded-2xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-700 dark:text-purple-300 group-hover:scale-110 transition shadow-lg">
                       {isUploading ? (
-                        <Loader2 className="w-7 h-7 animate-spin text-purple-400" />
+                        <Loader2 className="w-7 h-7 animate-spin text-purple-600 dark:text-purple-400" />
                       ) : (
                         <Video className="w-7 h-7" />
                       )}
                     </div>
                     <div>
-                      <h4 className="text-sm font-extrabold text-white">
+                      <h4 className="text-sm font-extrabold text-ink">
                         {compressionProgress !== null ? (
                           `⚡ Оптимізація відео: ${compressionProgress}% (стиснення 720p HD)...`
                         ) : isUploading ? (
@@ -412,7 +412,7 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
                           'Завантажити відеопрезентацію кандидата'
                         )}
                       </h4>
-                      <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+                      <p className="text-xs text-ink-muted mt-1 max-w-sm mx-auto">
                         {compressionProgress !== null ? (
                           'Браузерне апаратне стиснення: зменшення ваги файлу без втрати чіткості обличчя та звуку'
                         ) : (
@@ -424,7 +424,7 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
 
                   {/* Or link */}
                   <form onSubmit={handleSaveVideoUrl} className="pt-2">
-                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    <label className="block text-xs font-semibold text-ink-2 mb-1.5">
                       Або вкажіть пряме посилання на відео (Cloudinary, YouTube або Google Drive):
                     </label>
                     <div className="flex gap-2">
@@ -433,7 +433,7 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
                         value={newVideoUrl}
                         onChange={(e) => setNewVideoUrl(e.target.value)}
                         placeholder="https://res.cloudinary.com/... або https://youtu.be/..."
-                        className="flex-1 bg-slate-900/90 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-purple-500 transition"
+                        className="flex-1 bg-surface border border-line rounded-xl px-3.5 py-2 text-xs text-ink focus:outline-none focus:border-purple-500 transition"
                       />
                       <button
                         type="submit"
@@ -454,20 +454,20 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
           {activeTab === 'documents' && (
             <div className="space-y-4">
               {/* Upload New Document Box */}
-              <div className="p-4 rounded-2xl bg-slate-900/80 border border-white/10 space-y-3">
+              <div className="p-4 rounded-2xl bg-surface border border-line space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <Upload className="w-4 h-4 text-purple-400" />
+                  <span className="text-xs font-bold text-ink flex items-center gap-1.5">
+                    <Upload className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                     <span>Додати новий документ до кандидата:</span>
                   </span>
                   
                   {/* Category selector */}
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-slate-400">Тип:</span>
+                    <span className="text-[11px] text-ink-muted">Тип:</span>
                     <select
                       value={selectedCategory}
                       onChange={(e: any) => setSelectedCategory(e.target.value)}
-                      className="bg-slate-800 border border-white/10 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-purple-500 cursor-pointer"
+                      className="bg-subtle border border-line rounded-lg px-2 py-1 text-xs text-ink focus:outline-none focus:border-purple-500 cursor-pointer"
                     >
                       <option value="document">Звичайний документ</option>
                       <option value="resume">Резюме / CV</option>
@@ -480,7 +480,7 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
 
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="border border-dashed border-white/20 hover:border-purple-400/60 bg-slate-950/40 rounded-xl p-4 text-center cursor-pointer transition flex items-center justify-center gap-3 group"
+                  className="border border-dashed border-line hover:border-purple-400/60 bg-canvas rounded-xl p-4 text-center cursor-pointer transition flex items-center justify-center gap-3 group"
                 >
                   <input
                     type="file"
@@ -489,14 +489,14 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
                     accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp"
                     className="hidden"
                   />
-                  <div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-300 group-hover:scale-105 transition">
+                  <div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-700 dark:text-purple-300 group-hover:scale-105 transition">
                     {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                   </div>
                   <div className="text-left">
-                    <span className="text-xs font-bold text-white">
+                    <span className="text-xs font-bold text-ink">
                       {isUploading ? 'Завантаження та оптимізація в Cloudinary...' : 'Виберіть PDF, DOCX або зображення'}
                     </span>
-                    <p className="text-[10px] text-slate-400">
+                    <p className="text-[10px] text-ink-muted">
                       Автоматично зберігається в хмарному сховищі з постійним доступом
                     </p>
                   </div>
@@ -505,39 +505,39 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
 
               {/* Document List */}
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-ink-2 uppercase tracking-wider">
                   Збережені файли ({documents.length})
                 </h4>
 
                 {documents.length === 0 ? (
-                  <div className="p-8 text-center rounded-xl bg-slate-900/40 border border-white/5">
-                    <FileText className="w-8 h-8 text-slate-500 mx-auto mb-2 opacity-50" />
-                    <p className="text-xs text-slate-400">До цього кандидата ще не додано жодного документа</p>
+                  <div className="p-8 text-center rounded-xl bg-surface border border-line">
+                    <FileText className="w-8 h-8 text-ink-muted mx-auto mb-2 opacity-50" />
+                    <p className="text-xs text-ink-muted">До цього кандидата ще не додано жодного документа</p>
                   </div>
                 ) : (
                   documents.map((doc) => (
                     <div
                       key={doc.id}
-                      className="p-3.5 rounded-xl bg-slate-900/60 border border-white/10 flex items-center justify-between gap-3 hover:border-purple-500/30 transition group"
+                      className="p-3.5 rounded-xl bg-surface border border-line flex items-center justify-between gap-3 hover:border-purple-500/30 transition group"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-lg bg-slate-800 border border-white/10 flex items-center justify-center text-purple-300 flex-shrink-0">
+                        <div className="w-9 h-9 rounded-lg bg-subtle border border-line flex items-center justify-center text-purple-700 dark:text-purple-300 flex-shrink-0">
                           {doc.type.includes('image') ? (
-                            <ImageIcon className="w-4 h-4 text-emerald-400" />
+                            <ImageIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                           ) : doc.type.includes('video') ? (
                             <Video className="w-4 h-4 text-pink-400" />
                           ) : (
-                            <FileText className="w-4 h-4 text-blue-400" />
+                            <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                           )}
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-bold text-white truncate max-w-xs sm:max-w-sm">
+                            <span className="text-xs font-bold text-ink truncate max-w-xs sm:max-w-sm">
                               {doc.name}
                             </span>
                             {getCategoryBadge(doc.category)}
                           </div>
-                          <p className="text-[11px] text-slate-400 mt-0.5">
+                          <p className="text-[11px] text-ink-muted mt-0.5">
                             {formatFileSize(doc.size)} {doc.size ? '•' : ''} {new Date(doc.uploadedAt).toLocaleDateString('uk-UA')}
                           </p>
                         </div>
@@ -548,7 +548,7 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
                           href={resolveMediaUrl(doc.url)}
                           target="_blank"
                           rel="noreferrer"
-                          className="p-2 text-slate-400 hover:text-purple-300 hover:bg-slate-800 rounded-lg transition"
+                          className="p-2 text-ink-muted hover:text-purple-300 hover:bg-subtle rounded-lg transition"
                           title="Відкрити документ у новій вкладці"
                         >
                           <ExternalLink className="w-4 h-4" />
@@ -556,11 +556,11 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
                         <button
                           onClick={() => handleDeleteDocument(doc.id, doc.name)}
                           disabled={isDeletingId === doc.id}
-                          className="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition disabled:opacity-50"
+                          className="p-2 text-ink-muted hover:text-rose-400 hover:bg-subtle rounded-lg transition disabled:opacity-50"
                           title="Видалити зі сховища"
                         >
                           {isDeletingId === doc.id ? (
-                            <Loader2 className="w-4 h-4 animate-spin text-rose-400" />
+                            <Loader2 className="w-4 h-4 animate-spin text-rose-600 dark:text-rose-400" />
                           ) : (
                             <Trash2 className="w-4 h-4" />
                           )}
@@ -575,14 +575,14 @@ export const CandidateFilesModal: React.FC<CandidateFilesModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-white/10 bg-slate-900/40 flex items-center justify-between text-xs">
-          <span className="text-slate-400 flex items-center gap-1.5 text-[11px]">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+        <div className="p-4 border-t border-line bg-surface flex items-center justify-between text-xs">
+          <span className="text-ink-muted flex items-center gap-1.5 text-[11px]">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Всі файли захищені та доступні в системі 24/7</span>
           </span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-bold transition"
+            className="px-4 py-1.5 bg-subtle hover:bg-hover text-ink rounded-xl font-bold transition"
           >
             Закрити
           </button>

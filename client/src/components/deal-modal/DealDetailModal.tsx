@@ -183,7 +183,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
     }
   }, [isSnippetsOpen]);
 
-  // Expandable Side Panels state (Left: Client & Company, Right: Tasks & Notes)
+  // 2-Column Attio Record Sheet Inspector Tab (Desktop)
+  const [inspectorTab, setInspectorTab] = useState<'properties' | 'tasks_notes'>('properties');
   const [isLeftExpanded, setIsLeftExpanded] = useState(false);
   const [isRightExpanded, setIsRightExpanded] = useState(false);
 
@@ -1635,19 +1636,19 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
   if (!deal) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 font-['Inter',sans-serif]">
-        <div className="bg-slate-900 border border-white/15 rounded-3xl p-8 flex flex-col items-center gap-4 text-white shadow-2xl max-w-sm w-full animate-in fade-in zoom-in-95">
+      <div className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 font-['Inter',sans-serif]">
+        <div className="bg-surface border border-line rounded-3xl p-8 flex flex-col items-center gap-4 text-ink shadow-2xl max-w-sm w-full animate-in fade-in zoom-in-95">
           <div className="w-14 h-14 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center">
-            <Loader2 className="w-7 h-7 text-blue-400 animate-spin" />
+            <Loader2 className="w-7 h-7 text-blue-600 dark:text-blue-400 animate-spin" />
           </div>
           <div className="text-center space-y-1">
-            <h3 className="font-bold text-base text-white">Картка клієнта</h3>
-            <p className="text-xs text-slate-400">Синхронізація даних угоди та підприємства...</p>
+            <h3 className="font-bold text-base text-ink">Картка клієнта</h3>
+            <p className="text-xs text-ink-muted">Синхронізація даних угоди та підприємства...</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-full mt-2 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold rounded-xl border border-white/10 transition"
+            className="w-full mt-2 py-2.5 bg-subtle hover:bg-hover text-ink-2 hover:text-ink text-xs font-bold rounded-xl border border-line transition"
           >
             Закрити
           </button>
@@ -1687,61 +1688,50 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
   };
 
   return (
-    <div className={`fixed inset-0 z-50 bg-black/75 backdrop-blur-xl flex items-center justify-center ${isFullscreen ? 'p-0' : 'p-0 sm:p-3.5'} font-sans`}>
-      <div 
-        className={`relative flex flex-col shadow-[0_32px_90px_-15px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.12)] overflow-hidden transition-all duration-300 border border-white/[0.10] ${
-          isFullscreen ? 'w-full h-full rounded-none' : 'w-full h-[100dvh] max-h-[100dvh] sm:rounded-3xl sm:max-w-[1520px] 2xl:max-w-[1760px] sm:h-[94vh] animate-in fade-in zoom-in-95 duration-200'
+    <div className={`fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-sm flex items-center justify-center ${isFullscreen ? 'p-0' : 'p-0 sm:p-4'} font-sans`}>
+      <div
+        className={`relative flex flex-col bg-canvas shadow-popover overflow-hidden transition-all duration-200 border border-line ${
+          isFullscreen ? 'w-full h-full rounded-none' : 'w-full h-[100dvh] max-h-[100dvh] sm:rounded-2xl sm:max-w-[1440px] 2xl:max-w-[1640px] sm:h-[92vh] animate-in fade-in zoom-in-95 duration-150'
         }`}
-        style={{
-          backgroundColor: '#070b14',
-          backgroundImage: `
-            radial-gradient(ellipse 65% 45% at 10% 0%, rgba(59, 130, 246, 0.14), transparent 58%),
-            radial-gradient(ellipse 55% 40% at 92% 4%, rgba(139, 92, 246, 0.10), transparent 55%),
-            radial-gradient(ellipse 50% 40% at 50% 105%, rgba(16, 185, 129, 0.06), transparent 55%)
-          `
-        }}
       >
-        {/* Specular 1px Top Light Rim */}
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/45 to-transparent pointer-events-none z-30" />
-        
         {/* Modal Top Bar */}
-        <div className="h-14 px-3 sm:px-5 border-b border-white/[0.08] flex items-center justify-between bg-[#0a0f1c]/85 backdrop-blur-2xl flex-shrink-0 z-20">
+        <div className="h-13 px-3 sm:px-5 border-b border-line flex items-center justify-between bg-surface flex-shrink-0 z-20">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <h2 className="font-display text-xs sm:text-[15px] font-bold text-white tracking-tight truncate max-w-[150px] sm:max-w-md">
+            <h2 className="font-display text-xs sm:text-[15px] font-bold text-ink tracking-tight truncate max-w-[150px] sm:max-w-md">
               {deal.title}
             </h2>
-            <span className="text-emerald-400 font-bold font-mono tabular-nums text-[11px] sm:text-xs px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/25 rounded-lg whitespace-nowrap flex-shrink-0">
+            <span className="text-emerald-600 dark:text-emerald-400 font-bold font-mono tabular-nums text-[11px] sm:text-xs px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/25 rounded-lg whitespace-nowrap flex-shrink-0">
               {formatCurrency(deal.budget || 0)}
             </span>
 
             {/* Task Status Luminescent Halo Badge */}
             {modalTaskStatus === 'future' && modalEarliestTask && (
               <span 
-                className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 shadow-[0_0_12px_rgba(52,211,153,0.15)]"
+                className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shadow-xs"
                 title={`Завдання на майбутнє: ${modalEarliestTask.text}`}
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,1)]" />
-                <Clock className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="w-2 h-2 rounded-full bg-emerald-400 " />
+                <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>{formatModalTaskTime(modalEarliestTask.dueDate)}</span>
               </span>
             )}
             {modalTaskStatus === 'overdue' && modalEarliestTask && (
               <span 
-                className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/40 shadow-[0_0_14px_rgba(244,63,94,0.25)] animate-pulse"
+                className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/40 shadow-xs animate-pulse"
                 title={`Увага! Прострочена задача: ${modalEarliestTask.text}`}
               >
-                <span className="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,1)]" />
-                <AlertCircle className="w-3.5 h-3.5 text-rose-400" />
+                <span className="w-2 h-2 rounded-full bg-rose-500 " />
+                <AlertCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                 <span>Прострочено ({formatModalTaskTime(modalEarliestTask.dueDate)})</span>
               </span>
             )}
             {modalTaskStatus === 'no_task' && (
               <span 
-                className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40 shadow-[0_0_14px_rgba(251,191,36,0.2)]"
+                className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40 shadow-xs"
                 title="Увага! У ліда немає жодної запланованої задачі. Призначте дію!"
               >
-                <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,1)] animate-ping" />
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+                <span className="w-2 h-2 rounded-full bg-amber-400  animate-ping" />
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                 <span>Без задачі!</span>
               </span>
             )}
@@ -1753,10 +1743,10 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             <button
               type="button"
               onClick={() => setIsKPModalOpen(true)}
-              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 bg-white/[0.04] hover:bg-blue-500/15 text-slate-200 hover:text-blue-200 border border-white/[0.08] hover:border-blue-400/35 rounded-xl text-[11px] font-semibold transition active:scale-95"
+              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 bg-subtle hover:bg-blue-500/15 text-ink hover:text-blue-200 border border-line hover:border-blue-400/35 rounded-xl text-[11px] font-semibold transition active:scale-95"
               title="Створити комерційну пропозицію (PDF)"
             >
-              <FileText className="w-3.5 h-3.5 text-blue-400" />
+              <FileText className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>КП (PDF)</span>
             </button>
 
@@ -1764,10 +1754,10 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             <button
               type="button"
               onClick={() => setIsCalcModalOpen(true)}
-              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 bg-white/[0.04] hover:bg-amber-500/15 text-slate-200 hover:text-amber-200 border border-white/[0.08] hover:border-amber-400/35 rounded-xl text-[11px] font-semibold transition active:scale-95"
+              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 bg-subtle hover:bg-amber-500/15 text-ink hover:text-amber-200 border border-line hover:border-amber-400/35 rounded-xl text-[11px] font-semibold transition active:scale-95"
               title="Калькулятор маржинальності найму"
             >
-              <Calculator className="w-3.5 h-3.5 text-amber-400" />
+              <Calculator className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span>Калькулятор</span>
             </button>
 
@@ -1775,10 +1765,10 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             <button
               type="button"
               onClick={handleOpenCallModal}
-              className="px-3 sm:px-3.5 py-1.5 bg-gradient-to-b from-emerald-500/25 to-emerald-600/20 hover:from-emerald-500/35 hover:to-emerald-600/30 text-emerald-300 border border-emerald-400/35 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_14px_rgba(16,185,129,0.2)]"
+              className="px-3 sm:px-3.5 py-1.5 bg-gradient-to-b from-emerald-500/25 to-emerald-600/20 hover:from-emerald-500/35 hover:to-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-400/35 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_14px_rgba(16,185,129,0.2)]"
               title="Зателефонувати клієнту"
             >
-              <Phone className="w-3.5 h-3.5 text-emerald-400" strokeWidth={2.2} />
+              <Phone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={2.2} />
               <span>Зателефонувати</span>
             </button>
 
@@ -1790,7 +1780,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border active:scale-95 ${
                   isActionsMenuOpen 
                     ? 'bg-blue-600 text-white border-blue-500 shadow-md' 
-                    : 'bg-white/[0.05] hover:bg-white/[0.1] text-slate-200 border-white/[0.1]'
+                    : 'bg-subtle hover:bg-hover text-ink border-line'
                 }`}
                 title="Додаткові дії та інструменти"
               >
@@ -1800,40 +1790,40 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               </button>
 
               {isActionsMenuOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-slate-900/95 border border-white/15 rounded-2xl p-1.5 shadow-2xl backdrop-blur-2xl z-50 animate-in fade-in zoom-in-95 space-y-0.5">
-                  <div className="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <div className="absolute right-0 mt-2 w-64 bg-surface border border-line rounded-2xl p-1.5 shadow-2xl backdrop-blur-2xl z-50 animate-in fade-in zoom-in-95 space-y-0.5">
+                  <div className="px-2.5 py-1.5 text-[10px] font-bold text-ink-muted uppercase tracking-wider">
                     Інструменти угоди
                   </div>
 
                   <button
                     type="button"
                     onClick={() => { setIsActionsMenuOpen(false); setIsKPModalOpen(true); }}
-                    className="w-full px-2.5 py-2 hover:bg-white/[0.08] text-slate-200 hover:text-white rounded-xl text-xs font-medium flex items-center gap-2.5 transition text-left"
+                    className="w-full px-2.5 py-2 hover:bg-hover text-ink hover:text-ink rounded-xl text-xs font-medium flex items-center gap-2.5 transition text-left"
                   >
-                    <FileText className="w-4 h-4 text-blue-400" />
+                    <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                     <span>Створити КП (PDF)</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => { setIsActionsMenuOpen(false); setIsCalcModalOpen(true); }}
-                    className="w-full px-2.5 py-2 hover:bg-white/[0.08] text-slate-200 hover:text-white rounded-xl text-xs font-medium flex items-center gap-2.5 transition text-left"
+                    className="w-full px-2.5 py-2 hover:bg-hover text-ink hover:text-ink rounded-xl text-xs font-medium flex items-center gap-2.5 transition text-left"
                   >
-                    <Calculator className="w-4 h-4 text-amber-400" />
+                    <Calculator className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                     <span>Калькулятор найму</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => { setIsActionsMenuOpen(false); handleScoreDeal(); }}
-                    className="w-full px-2.5 py-2 hover:bg-white/[0.08] text-slate-200 hover:text-white rounded-xl text-xs font-medium flex items-center justify-between transition text-left"
+                    className="w-full px-2.5 py-2 hover:bg-hover text-ink hover:text-ink rounded-xl text-xs font-medium flex items-center justify-between transition text-left"
                   >
                     <div className="flex items-center gap-2.5">
-                      <Sparkles className="w-4 h-4 text-purple-400" />
+                      <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                       <span>ШІ-Скоринг угоди</span>
                     </div>
                     {aiDealScore && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300">
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-700 dark:text-purple-300">
                         {aiDealScore.score}%
                       </span>
                     )}
@@ -1842,18 +1832,18 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={() => { setIsActionsMenuOpen(false); setIsPauseModalOpen(true); }}
-                    className="w-full px-2.5 py-2 hover:bg-white/[0.08] text-slate-200 hover:text-white rounded-xl text-xs font-medium flex items-center gap-2.5 transition text-left"
+                    className="w-full px-2.5 py-2 hover:bg-hover text-ink hover:text-ink rounded-xl text-xs font-medium flex items-center gap-2.5 transition text-left"
                   >
-                    <PauseCircle className="w-4 h-4 text-indigo-400" />
+                    <PauseCircle className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                     <span>Поставити на паузу</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => { setIsActionsMenuOpen(false); setIsTelephonyPairModalOpen(true); }}
-                    className="w-full px-2.5 py-2 hover:bg-white/[0.08] text-slate-200 hover:text-white rounded-xl text-xs font-medium flex items-center gap-2.5 transition text-left"
+                    className="w-full px-2.5 py-2 hover:bg-hover text-ink hover:text-ink rounded-xl text-xs font-medium flex items-center gap-2.5 transition text-left"
                   >
-                    <Smartphone className="w-4 h-4 text-cyan-400" />
+                    <Smartphone className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                     <span>Підключити SIM-шлюз</span>
                   </button>
 
@@ -1861,21 +1851,21 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => { setIsActionsMenuOpen(false); setIsMergeModalOpen(true); }}
-                      className="w-full px-2.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 rounded-xl text-xs font-bold flex items-center gap-2.5 transition text-left shadow-sm"
+                      className="w-full px-2.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 rounded-xl text-xs font-bold flex items-center gap-2.5 transition text-left shadow-sm"
                     >
-                      <ArrowRightLeft className="w-4 h-4 text-amber-400" />
+                      <ArrowRightLeft className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                       <span>Об'єднати з дублем</span>
                     </button>
                   )}
 
-                  <div className="my-1 h-px bg-white/10" />
+                  <div className="my-1 h-px bg-subtle" />
 
                   <button
                     type="button"
                     onClick={() => { setIsActionsMenuOpen(false); handleCopyDealLink(); }}
-                    className="w-full px-2.5 py-2 hover:bg-white/[0.08] text-slate-200 hover:text-white rounded-xl text-xs font-medium flex items-center gap-2.5 transition text-left"
+                    className="w-full px-2.5 py-2 hover:bg-hover text-ink hover:text-ink rounded-xl text-xs font-medium flex items-center gap-2.5 transition text-left"
                   >
-                    <Link2 className="w-4 h-4 text-slate-400" />
+                    <Link2 className="w-4 h-4 text-ink-muted" />
                     <span>{isCopiedLink ? 'Скопійовано!' : 'Скопіювати пряме посилання'}</span>
                   </button>
 
@@ -1884,21 +1874,21 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setIsActionsMenuOpen(false)}
-                    className="w-full px-2.5 py-2 hover:bg-white/[0.08] text-slate-200 hover:text-white rounded-xl text-xs font-medium flex items-center gap-2.5 transition text-left"
+                    className="w-full px-2.5 py-2 hover:bg-hover text-ink hover:text-ink rounded-xl text-xs font-medium flex items-center gap-2.5 transition text-left"
                   >
-                    <ExternalLink className="w-4 h-4 text-slate-400" />
+                    <ExternalLink className="w-4 h-4 text-ink-muted" />
                     <span>Відкрити в окремій вкладці</span>
                   </a>
 
                   {currentUser?.canDeleteDeals && (
                     <>
-                      <div className="my-1 h-px bg-white/10" />
+                      <div className="my-1 h-px bg-subtle" />
                       <button
                         type="button"
                         onClick={() => { setIsActionsMenuOpen(false); handleDeleteDeal(); }}
-                        className="w-full px-2.5 py-2 hover:bg-rose-500/15 text-rose-300 hover:text-rose-200 rounded-xl text-xs font-medium flex items-center gap-2.5 transition text-left"
+                        className="w-full px-2.5 py-2 hover:bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:text-rose-200 rounded-xl text-xs font-medium flex items-center gap-2.5 transition text-left"
                       >
-                        <Trash2 className="w-4 h-4 text-rose-400" />
+                        <Trash2 className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                         <span>Видалити угоду</span>
                       </button>
                     </>
@@ -1907,13 +1897,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               )}
             </div>
 
-            <div className="w-px h-5 bg-white/10 mx-0.5" />
+            <div className="w-px h-5 bg-subtle mx-0.5" />
 
             {/* Fullscreen Workspace Toggle */}
             <button
               type="button"
               onClick={() => setIsFullscreen(prev => !prev)}
-              className="p-1.5 text-slate-400 hover:text-white bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] rounded-xl transition active:scale-95"
+              className="p-1.5 text-ink-muted hover:text-ink bg-subtle hover:bg-hover border border-line rounded-xl transition active:scale-95"
               title={isFullscreen ? "Згорнути у вікно" : "Розгорнути на весь екран"}
             >
               {isFullscreen ? <Minimize2 className="w-4 h-4" strokeWidth={1.75} /> : <Maximize2 className="w-4 h-4" strokeWidth={1.75} />}
@@ -1925,7 +1915,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               onClick={onClose}
               data-testid="close-modal"
               data-modal-close="deal-detail"
-              className="p-1.5 text-slate-400 hover:text-white hover:bg-white/[0.08] rounded-xl transition active:scale-95"
+              className="p-1.5 text-ink-muted hover:text-ink hover:bg-hover rounded-xl transition active:scale-95"
               title="Закрити"
               aria-label="Закрити"
             >
@@ -1936,20 +1926,20 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
         {/* Anti-Duplicate Guard Banner with Merge Action */}
         {duplicateAlert && (
-          <div className="bg-gradient-to-r from-amber-950/90 via-orange-950/80 to-amber-950/90 border-b border-amber-500/40 px-4 sm:px-6 py-2.5 flex items-center justify-between text-xs text-amber-200 animate-in fade-in flex-shrink-0 backdrop-blur-md">
+          <div className="bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-transparent border-b border-amber-500/40 px-4 sm:px-6 py-2.5 flex items-center justify-between text-xs text-amber-800 dark:text-amber-200 animate-in fade-in flex-shrink-0 backdrop-blur-md">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center border border-amber-500/30 flex-shrink-0 shadow-[0_0_10px_rgba(245,158,11,0.2)]">
-                <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
+              <div className="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center border border-amber-500/30 flex-shrink-0 shadow-[0_0_10px_rgba(245,158,11,0.2)]">
+                <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               </div>
               <div className="truncate">
-                <strong className="text-amber-300">Виявлено дубль:</strong> схожа угода {duplicateAlert.phone ? `за номером ${duplicateAlert.phone}` : ''} — <strong>«{duplicateAlert.title}»</strong> ({duplicateAlert.stageName}, {duplicateAlert.responsibleName})
+                <strong className="text-amber-700 dark:text-amber-300">Виявлено дубль:</strong> схожа угода {duplicateAlert.phone ? `за номером ${duplicateAlert.phone}` : ''} — <strong>«{duplicateAlert.title}»</strong> ({duplicateAlert.stageName}, {duplicateAlert.responsibleName})
               </div>
             </div>
             <div className="flex items-center gap-2 flex-shrink-0 ml-3">
               <button
                 type="button"
                 onClick={() => setIsMergeModalOpen(true)}
-                className="px-3 py-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold rounded-xl transition shadow-[0_0_12px_rgba(245,158,11,0.3)] active:scale-95 flex items-center gap-1.5 text-xs"
+                className="px-3 py-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold rounded-xl transition shadow-xs active:scale-95 flex items-center gap-1.5 text-xs"
                 title="Об'єднати завдання, замітки та історію листування в одну угоду"
               >
                 <ArrowRightLeft className="w-3.5 h-3.5" />
@@ -1958,7 +1948,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               <button
                 type="button"
                 onClick={() => setDuplicateAlert(null)}
-                className="text-amber-400/80 hover:text-amber-300 text-xs px-2 py-1"
+                className="text-amber-600 dark:text-amber-400/80 hover:text-amber-300 text-xs px-2 py-1"
               >
                 Сховати
               </button>
@@ -1972,14 +1962,14 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
           const isDealPaused = currentStageName.includes('відкладений') || currentStageName.includes('отложенный') || currentStageName.includes('пауз');
           if (!isDealPaused) return null;
           return (
-            <div className="bg-gradient-to-r from-indigo-950/90 via-purple-950/80 to-indigo-950/90 border-b border-indigo-500/40 px-4 sm:px-6 py-2.5 flex items-center justify-between text-xs text-indigo-200 animate-in fade-in flex-shrink-0 backdrop-blur-md">
+            <div className="bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-transparent border-b border-indigo-500/40 px-4 sm:px-6 py-2.5 flex items-center justify-between text-xs text-indigo-800 dark:text-indigo-200 animate-in fade-in flex-shrink-0 backdrop-blur-md">
               <div className="flex items-center gap-2.5">
-                <div className="w-6 h-6 rounded-lg bg-indigo-500/25 text-indigo-300 flex items-center justify-center border border-indigo-500/40 shadow-[0_0_10px_rgba(99,102,241,0.3)]">
+                <div className="w-6 h-6 rounded-lg bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 flex items-center justify-center border border-indigo-500/40 shadow-[0_0_10px_rgba(99,102,241,0.3)]">
                   <PauseCircle className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="font-bold text-white">Угода на паузі (Відкладений попит).</span>
-                  <span className="text-indigo-300 ml-1.5 hidden sm:inline">Контакт заплановано на пізніший термін. Всі матеріали збережені.</span>
+                  <span className="font-bold text-ink">Угода на паузі (Відкладений попит).</span>
+                  <span className="text-indigo-700 dark:text-indigo-300 ml-1.5 hidden sm:inline">Контакт заплановано на пізніший термін. Всі матеріали збережені.</span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -2001,9 +1991,9 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
         })()}
 
         {/* Luxury Pipeline Stage Stepper Bar */}
-        <div className="px-3 sm:px-6 py-2 bg-slate-950/40 backdrop-blur-md border-b border-white/10 flex items-center gap-2 overflow-x-auto scrollbar-none flex-shrink-0 z-10">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1 flex-shrink-0 flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3 text-blue-400" />
+        <div className="px-3 sm:px-6 py-2 bg-canvas backdrop-blur-md border-b border-line flex items-center gap-2 overflow-x-auto scrollbar-none flex-shrink-0 z-10">
+          <span className="text-[10px] font-bold text-ink-muted uppercase tracking-wider mr-1 flex-shrink-0 flex items-center gap-1">
+            <CheckCircle2 className="w-3 h-3 text-blue-600 dark:text-blue-400" />
             <span>Етап:</span>
           </span>
           {currentStages.map((stage, idx) => {
@@ -2016,8 +2006,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                 onClick={() => handleStageChange(stage.id)}
                 className={`relative group px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all duration-200 flex-shrink-0 ${
                   isCurrent
-                    ? 'text-white border shadow-[0_0_16px_rgba(59,130,246,0.3)]'
-                    : 'text-slate-400 hover:text-slate-200 bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08]'
+                    ? 'text-ink border shadow-xs'
+                    : 'text-ink-muted hover:text-ink bg-subtle hover:bg-hover border border-line'
                 }`}
                 style={isCurrent ? {
                   backgroundColor: `${stageColor}22`,
@@ -2041,17 +2031,17 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
         </div>
 
         {/* Mobile Navigation Tabs (Phone/Tablet portrait): Chat | Info | Tasks */}
-        <div className="md:hidden flex items-center bg-slate-950/70 backdrop-blur-xl border-b border-white/10 p-1.5 gap-1.5 flex-shrink-0 z-20">
+        <div className="md:hidden flex items-center bg-canvas backdrop-blur-xl border-b border-line p-1.5 gap-1.5 flex-shrink-0 z-20">
           <button
             type="button"
             onClick={() => setActiveMobileTab('chat')}
             className={`flex-1 py-2.5 px-2 min-h-[44px] rounded-2xl flex items-center justify-center gap-1.5 transition-all duration-150 text-xs active:scale-95 ${
               activeMobileTab === 'chat'
-                ? 'bg-blue-600 text-white shadow-[0_0_15px_rgba(37,99,235,0.4)] font-bold border border-blue-400/40'
-                : 'text-slate-300 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08]'
+                ? 'bg-blue-600 text-white shadow-xs font-bold border border-blue-400/40'
+                : 'text-ink-2 hover:text-ink bg-subtle hover:bg-hover border border-line'
             }`}
           >
-            <MessageSquare className="w-4 h-4 text-blue-300" />
+            <MessageSquare className="w-4 h-4 text-blue-700 dark:text-blue-300" />
             <span className="truncate font-semibold">Чат ({(deal?.messages || []).length})</span>
           </button>
           <button
@@ -2059,11 +2049,11 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             onClick={() => setActiveMobileTab('info')}
             className={`flex-1 py-2.5 px-2 min-h-[44px] rounded-2xl flex items-center justify-center gap-1.5 transition-all duration-150 text-xs active:scale-95 ${
               activeMobileTab === 'info'
-                ? 'bg-purple-600 text-white shadow-[0_0_15px_rgba(147,51,234,0.4)] font-bold border border-purple-400/40'
-                : 'text-slate-300 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08]'
+                ? 'bg-purple-600 text-white shadow-xs font-bold border border-purple-400/40'
+                : 'text-ink-2 hover:text-ink bg-subtle hover:bg-hover border border-line'
             }`}
           >
-            <Building2 className="w-4 h-4 text-purple-300" />
+            <Building2 className="w-4 h-4 text-purple-700 dark:text-purple-300" />
             <span className="truncate font-semibold">Інфо</span>
           </button>
           <button
@@ -2071,47 +2061,51 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             onClick={() => setActiveMobileTab('tasks_notes')}
             className={`flex-1 py-2.5 px-2 min-h-[44px] rounded-2xl flex items-center justify-center gap-1.5 transition-all duration-150 text-xs active:scale-95 ${
               activeMobileTab === 'tasks_notes'
-                ? 'bg-amber-600 text-white shadow-[0_0_15px_rgba(217,119,6,0.4)] font-bold border border-amber-400/40'
-                : 'text-slate-300 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08]'
+                ? 'bg-amber-600 text-white shadow-xs font-bold border border-amber-400/40'
+                : 'text-ink-2 hover:text-ink bg-subtle hover:bg-hover border border-line'
             }`}
           >
-            <CheckSquare className="w-4 h-4 text-amber-300" />
+            <CheckSquare className="w-4 h-4 text-amber-700 dark:text-amber-300" />
             <span className="truncate font-semibold">Задачі ({(deal?.tasks || []).length})</span>
           </button>
         </div>
 
-        {/* 3-Column Content Layout with Smooth Width Expansion */}
-        <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-transparent min-h-0 relative">
+        {/* 2-Column Attio Record Sheet Layout: 66% Main Activity/Chat Canvas + 34% Inspector */}
+        <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-canvas min-h-0 relative">
           
-          {/* Left Column: Client & Project Params */}
-          <div className={`relative h-full border-r border-white/10 transition-all duration-300 ease-in-out ${
-            activeMobileTab === 'info' ? 'block w-full' : 'hidden md:block'
+          {/* Right Inspector — Tab 1: Client & Deal Properties (rendered on right via md:order-2) */}
+          <div className={`relative h-full md:order-2 md:border-l border-line bg-surface flex flex-col transition-all duration-200 ${
+            activeMobileTab === 'info' ? 'flex w-full' : (inspectorTab === 'properties' ? 'hidden md:flex' : 'hidden')
           } ${
-            isLeftExpanded 
-              ? 'md:w-[46%] lg:w-[42%] flex-shrink-0' 
-              : isRightExpanded 
-                ? 'md:w-[20%] lg:w-[18%] flex-shrink-0' 
-                : 'md:w-[28%] lg:w-[25%] flex-shrink-0'
+            isLeftExpanded
+              ? 'md:w-[460px] lg:w-[500px] flex-shrink-0'
+              : 'md:w-[370px] lg:w-[410px] flex-shrink-0'
           }`}>
-            {/* Floating Toggle Arrow on Right Border */}
-            <div className="hidden md:block absolute -right-3.5 top-1/2 -translate-y-1/2 z-30">
+            {/* Desktop Inspector Switcher */}
+            <div className="hidden md:flex items-center gap-1 p-2 border-b border-line bg-surface flex-shrink-0">
               <button
                 type="button"
-                onClick={() => setIsLeftExpanded(prev => !prev)}
-                className="w-7 h-7 rounded-full bg-slate-900/95 hover:bg-blue-600 text-slate-300 hover:text-white border border-white/20 hover:border-blue-400 shadow-[0_2px_12px_rgba(0,0,0,0.5)] flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
-                title={isLeftExpanded ? "Згорнути панель інфо" : "Розширити панель інфо"}
+                onClick={() => setInspectorTab('properties')}
+                className="flex-1 h-7 rounded-lg text-xs font-medium bg-subtle text-ink shadow-xs transition"
               >
-                <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${isLeftExpanded ? 'rotate-180 text-blue-400 group-hover:text-white' : 'text-slate-300 group-hover:text-white'}`} />
+                Властивості
+              </button>
+              <button
+                type="button"
+                onClick={() => setInspectorTab('tasks_notes')}
+                className="flex-1 h-7 rounded-lg text-xs font-medium text-ink-2 hover:text-ink hover:bg-hover transition"
+              >
+                Завдання і замітки ({modalActiveTasks.length})
               </button>
             </div>
 
             {/* Inner Scrollable Area */}
-            <div className="h-full overflow-y-auto p-4 sm:p-5 space-y-4 bg-slate-950/45 backdrop-blur-xl text-xs">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-surface text-xs">
             {/* Responsible manager */}
-            <div className="bg-slate-900/50 border border-white/10 rounded-2xl p-3 space-y-1.5 shadow-sm backdrop-blur-md">
+            <div className="bg-surface border border-line rounded-2xl p-3 space-y-1.5 shadow-sm backdrop-blur-md">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <UserIcon className="w-3.5 h-3.5 text-blue-400" />
+                <label className="text-[10px] font-extrabold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
+                  <UserIcon className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   <span>Відповідальний менеджер</span>
                 </label>
                 <div className="flex items-center gap-1.5">
@@ -2119,10 +2113,10 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsLeftExpanded(prev => !prev)}
-                    className="hidden md:flex p-0.5 hover:bg-white/[0.08] text-slate-400 hover:text-white rounded transition"
+                    className="hidden md:flex p-0.5 hover:bg-hover text-ink-muted hover:text-ink rounded transition"
                     title={isLeftExpanded ? "Згорнути панель інфо" : "Розширити панель інфо"}
                   >
-                    {isLeftExpanded ? <Minimize2 className="w-3 h-3 text-blue-400" /> : <Maximize2 className="w-3 h-3" />}
+                    {isLeftExpanded ? <Minimize2 className="w-3 h-3 text-blue-600 dark:text-blue-400" /> : <Maximize2 className="w-3 h-3" />}
                   </button>
                 </div>
               </div>
@@ -2130,7 +2124,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                 value={deal.responsibleId}
                 onChange={(e) => handleResponsibleChange(e.target.value)}
                 disabled={!currentUser?.canEditDeals}
-                className="w-full bg-slate-900/90 border border-white/[0.08] hover:border-blue-500/40 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-blue-500 transition cursor-pointer"
+                className="w-full bg-surface border border-line hover:border-blue-500/40 rounded-xl px-2.5 py-1.5 text-xs font-bold text-ink focus:outline-none focus:border-blue-500 transition cursor-pointer"
               >
                 {users.map((u) => (
                   <option key={u.id} value={u.id}>
@@ -2143,15 +2137,15 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             {/* Contact Details */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <UserIcon className="w-3.5 h-3.5 text-blue-400" />
+                <label className="text-[10px] font-extrabold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
+                  <UserIcon className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   <span>Контакт клієнта (HR / Директор)</span>
                 </label>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => setSelectedClientIdForModal(deal.companyId || deal.company?.id || deal.contactId || deal.contact?.id || null)}
-                    className="px-2 py-0.5 text-blue-300 hover:text-white bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 rounded-lg transition flex items-center gap-1 text-[10px] font-bold"
+                    className="px-2 py-0.5 text-blue-700 dark:text-blue-300 hover:text-ink bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 rounded-lg transition flex items-center gap-1 text-[10px] font-bold"
                     title="Відкрити повну картку клієнта"
                   >
                     <ExternalLink className="w-3 h-3" />
@@ -2161,7 +2155,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={handleStartEditContact}
-                      className="p-1 text-slate-400 hover:text-blue-400 rounded-lg hover:bg-white/[0.06] transition flex items-center gap-1 text-[10px]"
+                      className="p-1 text-ink-muted hover:text-blue-400 rounded-lg hover:bg-hover transition flex items-center gap-1 text-[10px]"
                       title="Редагувати дані клієнта"
                     >
                       <Edit3 className="w-3 h-3" />
@@ -2171,7 +2165,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={handleStartEditContact}
-                      className="p-1 text-blue-400 hover:text-blue-300 rounded-lg hover:bg-white/[0.06] transition flex items-center gap-1 text-[10px] font-bold"
+                      className="p-1 text-blue-600 dark:text-blue-400 hover:text-blue-300 rounded-lg hover:bg-hover transition flex items-center gap-1 text-[10px] font-bold"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Додати</span>
@@ -2181,69 +2175,69 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               </div>
 
               {isEditingContact ? (
-                <form onSubmit={handleSaveContact} className="bg-slate-900/95 border border-blue-500/40 rounded-2xl p-3.5 space-y-2.5 animate-in fade-in shadow-xl">
+                <form onSubmit={handleSaveContact} className="bg-surface border border-blue-500/40 rounded-2xl p-3.5 space-y-2.5 animate-in fade-in shadow-xl">
                   <div>
-                    <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">ПІБ / Назва контакту</label>
+                    <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">ПІБ / Назва контакту</label>
                     <input
                       type="text"
                       placeholder="Олександр Директор"
                       value={editContactName}
                       onChange={(e) => setEditContactName(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+                      className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-blue-500"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Телефон 1</label>
+                      <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">Телефон 1</label>
                       <input
                         type="text"
                         placeholder="+380..."
                         value={editContactPhone}
                         onChange={(e) => setEditContactPhone(e.target.value)}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+                        className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-blue-500"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Телефон 2</label>
+                      <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">Телефон 2</label>
                       <input
                         type="text"
                         placeholder="+380..."
                         value={editContactPhone2}
                         onChange={(e) => setEditContactPhone2(e.target.value)}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+                        className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-blue-500"
                       />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Telegram (@username)</label>
+                      <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">Telegram (@username)</label>
                       <input
                         type="text"
                         placeholder="@username"
                         value={editContactTg}
                         onChange={(e) => setEditContactTg(e.target.value)}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+                        className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-blue-500"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Посада</label>
+                      <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">Посада</label>
                       <input
                         type="text"
                         placeholder="Керівник"
                         value={editContactPosition}
                         onChange={(e) => setEditContactPosition(e.target.value)}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+                        className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-blue-500"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Email</label>
+                    <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">Email</label>
                     <input
                       type="email"
                       placeholder="client@company.com"
                       value={editContactEmail}
                       onChange={(e) => setEditContactEmail(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+                      className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-blue-500"
                     />
                   </div>
 
@@ -2251,7 +2245,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsEditingContact(false)}
-                      className="px-2.5 py-1 text-slate-400 hover:text-white text-xs font-semibold"
+                      className="px-2.5 py-1 text-ink-muted hover:text-ink text-xs font-semibold"
                     >
                       Скасувати
                     </button>
@@ -2266,7 +2260,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   </div>
                 </form>
               ) : deal.contact ? (
-                <div className="relative overflow-hidden bg-[#0e1628]/90 border border-white/[0.08] hover:border-blue-500/40 rounded-2xl p-3.5 space-y-2.5 transition-all shadow-md">
+                <div className="relative overflow-hidden bg-surface border border-line hover:border-blue-500/40 rounded-2xl p-3.5 space-y-2.5 transition-all shadow-md">
                   <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/30 to-transparent" />
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -2288,12 +2282,12 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
                         return (
                           <>
-                            <div className="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-300 font-extrabold text-xs flex-shrink-0">
-                              {avatarChar ? avatarChar : <UserIcon className="w-4 h-4 text-blue-400" />}
+                            <div className="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-blue-700 dark:text-blue-300 font-extrabold text-xs flex-shrink-0">
+                              {avatarChar ? avatarChar : <UserIcon className="w-4 h-4 text-blue-600 dark:text-blue-400" />}
                             </div>
                             <div className="min-w-0">
-                              <div className="font-extrabold text-xs text-white truncate">{displayName}</div>
-                              <div className="text-[10px] text-slate-400 font-medium truncate">{deal.contact.position || 'Клієнт'}</div>
+                              <div className="font-extrabold text-xs text-ink truncate">{displayName}</div>
+                              <div className="text-[10px] text-ink-muted font-medium truncate">{deal.contact.position || 'Клієнт'}</div>
                             </div>
                           </>
                         );
@@ -2302,16 +2296,16 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   </div>
 
                   {deal.contact.phone && (
-                    <div className="text-xs text-slate-300 flex items-center justify-between gap-1 bg-[#080c16]/60 p-2 rounded-xl border border-white/[0.04]">
+                    <div className="text-xs text-ink-2 flex items-center justify-between gap-1 bg-canvas p-2 rounded-xl border border-line">
                       <div className="flex items-center gap-1.5 truncate">
-                        <Phone className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
-                        <span className="truncate font-mono font-bold text-white text-[11px]">{deal.contact.phone}</span>
+                        <Phone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                        <span className="truncate font-mono font-bold text-ink text-[11px]">{deal.contact.phone}</span>
                       </div>
                       <a
                         href={`tg://resolve?phone=${deal.contact.phone.replace(/\D/g, '')}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-2 py-0.5 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 rounded-lg text-[10px] font-bold flex items-center gap-1 transition flex-shrink-0"
+                        className="px-2 py-0.5 bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 border border-sky-500/30 rounded-lg text-[10px] font-bold flex items-center gap-1 transition flex-shrink-0"
                         title="Відкрити чат Telegram за номером"
                       >
                         <span>Telegram</span>
@@ -2320,16 +2314,16 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   )}
 
                   {deal.contact.phone2 && (
-                    <div className="text-xs text-slate-300 flex items-center justify-between gap-1 bg-[#080c16]/60 p-2 rounded-xl border border-white/[0.04]">
+                    <div className="text-xs text-ink-2 flex items-center justify-between gap-1 bg-canvas p-2 rounded-xl border border-line">
                       <div className="flex items-center gap-1.5 truncate">
-                        <Phone className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                        <Phone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                         <span className="truncate font-mono text-[11px]">{deal.contact.phone2}</span>
                       </div>
                       <a
                         href={`tg://resolve?phone=${deal.contact.phone2.replace(/\D/g, '')}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-2 py-0.5 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 rounded-lg text-[10px] font-bold flex items-center gap-1 transition flex-shrink-0"
+                        className="px-2 py-0.5 bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 border border-sky-500/30 rounded-lg text-[10px] font-bold flex items-center gap-1 transition flex-shrink-0"
                         title="Відкрити чат Telegram за дод. номером"
                       >
                         <span>Telegram 2</span>
@@ -2338,10 +2332,10 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   )}
 
                   {deal.contact.telegram ? (
-                    <div className="text-xs text-slate-300 flex items-center justify-between gap-1 bg-[#080c16]/60 p-2 rounded-xl border border-white/[0.04]">
+                    <div className="text-xs text-ink-2 flex items-center justify-between gap-1 bg-canvas p-2 rounded-xl border border-line">
                       <div className="flex items-center gap-1.5 truncate">
-                        <span className="text-sky-400 font-extrabold text-[11px]">TG:</span>
-                        <a href={`https://t.me/${deal.contact.telegram.replace('@', '')}`} target="_blank" rel="noreferrer" className="hover:underline text-sky-300 font-bold truncate text-[11px]">
+                        <span className="text-sky-600 dark:text-sky-400 font-extrabold text-[11px]">TG:</span>
+                        <a href={`https://t.me/${deal.contact.telegram.replace('@', '')}`} target="_blank" rel="noreferrer" className="hover:underline text-sky-700 dark:text-sky-300 font-bold truncate text-[11px]">
                           @{deal.contact.telegram.replace('@', '')}
                         </a>
                       </div>
@@ -2349,7 +2343,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         href={`https://t.me/${deal.contact.telegram.replace('@', '')}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-2 py-0.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 rounded-lg text-[10px] font-bold transition flex-shrink-0"
+                        className="px-2 py-0.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-700 dark:text-sky-300 border border-sky-500/40 rounded-lg text-[10px] font-bold transition flex-shrink-0"
                       >
                         Відкрити
                       </a>
@@ -2357,19 +2351,19 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   ) : null}
 
                   {deal.contact.email && (
-                    <div className="text-xs text-slate-300 flex items-center gap-2 px-1">
-                      <Mail className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
-                      <span className="truncate text-[11px] text-slate-300">{deal.contact.email}</span>
+                    <div className="text-xs text-ink-2 flex items-center gap-2 px-1">
+                      <Mail className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                      <span className="truncate text-[11px] text-ink-2">{deal.contact.email}</span>
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="p-3.5 bg-[#0e1628]/60 border border-dashed border-white/[0.12] rounded-2xl text-center space-y-2">
-                  <p className="text-xs text-slate-400 italic">Контакт ще не заповнено</p>
+                <div className="p-3.5 bg-surface border border-dashed border-line rounded-2xl text-center space-y-2">
+                  <p className="text-xs text-ink-muted italic">Контакт ще не заповнено</p>
                   <button
                     type="button"
                     onClick={handleStartEditContact}
-                    className="px-3 py-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 rounded-xl text-xs font-bold transition shadow-sm"
+                    className="px-3 py-1.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-700 dark:text-blue-300 border border-blue-500/30 rounded-xl text-xs font-bold transition shadow-sm"
                   >
                     + Заповнити дані клієнта
                   </button>
@@ -2380,15 +2374,15 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             {/* Company Info with 1-Click Inline Editing */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <Building2 className="w-3.5 h-3.5 text-purple-400" />
+                <label className="text-[10px] font-extrabold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
+                  <Building2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                   <span>Підприємство / Завод</span>
                 </label>
                 {deal.company ? (
                   <button
                     type="button"
                     onClick={handleStartEditCompany}
-                    className="p-1 text-slate-400 hover:text-purple-400 rounded-lg hover:bg-white/[0.06] transition flex items-center gap-1 text-[10px]"
+                    className="p-1 text-ink-muted hover:text-purple-400 rounded-lg hover:bg-hover transition flex items-center gap-1 text-[10px]"
                     title="Редагувати дані підприємства"
                   >
                     <Edit3 className="w-3 h-3" />
@@ -2398,7 +2392,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={handleStartEditCompany}
-                    className="p-1 text-purple-400 hover:text-purple-300 rounded-lg hover:bg-white/[0.06] transition flex items-center gap-1 text-[10px] font-bold"
+                    className="p-1 text-purple-600 dark:text-purple-400 hover:text-purple-300 rounded-lg hover:bg-hover transition flex items-center gap-1 text-[10px] font-bold"
                   >
                     <Plus className="w-3 h-3" />
                     <span>Додати</span>
@@ -2407,47 +2401,47 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               </div>
 
               {isEditingCompany ? (
-                <form onSubmit={handleSaveCompany} className="bg-slate-900/95 border border-purple-500/40 rounded-2xl p-3.5 space-y-2.5 animate-in fade-in shadow-xl">
+                <form onSubmit={handleSaveCompany} className="bg-surface border border-purple-500/40 rounded-2xl p-3.5 space-y-2.5 animate-in fade-in shadow-xl">
                   <div>
-                    <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Назва підприємства / заводу</label>
+                    <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">Назва підприємства / заводу</label>
                     <input
                       type="text"
                       placeholder="ТОВ 'Промбуд Схід' / Budimex S.A."
                       value={editCompanyName}
                       onChange={(e) => setEditCompanyName(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500"
+                      className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-purple-500"
                       required
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Адреса / Місто / Країна</label>
+                    <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">Адреса / Місто / Країна</label>
                     <input
                       type="text"
                       placeholder="Польща, м. Вроцлав, вул. Fabryczna 10"
                       value={editCompanyAddress}
                       onChange={(e) => setEditCompanyAddress(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500"
+                      className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-purple-500"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Телефон</label>
+                      <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">Телефон</label>
                       <input
                         type="text"
                         placeholder="+48..."
                         value={editCompanyPhone}
                         onChange={(e) => setEditCompanyPhone(e.target.value)}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500"
+                        className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-purple-500"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Email</label>
+                      <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">Email</label>
                       <input
                         type="email"
                         placeholder="office@company.com"
                         value={editCompanyEmail}
                         onChange={(e) => setEditCompanyEmail(e.target.value)}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500"
+                        className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-purple-500"
                       />
                     </div>
                   </div>
@@ -2455,7 +2449,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsEditingCompany(false)}
-                      className="px-2.5 py-1 text-slate-400 hover:text-white text-xs font-semibold"
+                      className="px-2.5 py-1 text-ink-muted hover:text-ink text-xs font-semibold"
                     >
                       Скасувати
                     </button>
@@ -2470,29 +2464,29 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   </div>
                 </form>
               ) : deal.company ? (
-                <div className="relative overflow-hidden bg-[#0e1628]/90 border border-white/[0.08] hover:border-purple-500/40 rounded-2xl p-3.5 space-y-2.5 transition-all shadow-md">
+                <div className="relative overflow-hidden bg-surface border border-line hover:border-purple-500/40 rounded-2xl p-3.5 space-y-2.5 transition-all shadow-md">
                   <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-purple-400/30 to-transparent" />
-                  <div className="font-extrabold text-xs text-white flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-300 flex-shrink-0">
+                  <div className="font-extrabold text-xs text-ink flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-700 dark:text-purple-300 flex-shrink-0">
                       <Building2 className="w-4 h-4" />
                     </div>
                     <span className="truncate">{deal.company.name}</span>
                   </div>
                   {deal.company.address && (
-                    <div className="text-[11px] text-slate-300 flex items-start gap-1.5 bg-[#080c16]/60 p-2 rounded-xl border border-white/[0.04]">
-                      <Globe2 className="w-3.5 h-3.5 text-slate-400 mt-0.5 flex-shrink-0" />
+                    <div className="text-[11px] text-ink-2 flex items-start gap-1.5 bg-canvas p-2 rounded-xl border border-line">
+                      <Globe2 className="w-3.5 h-3.5 text-ink-muted mt-0.5 flex-shrink-0" />
                       <span className="leading-snug">{deal.company.address}</span>
                     </div>
                   )}
                   {deal.company.phone && (
-                    <div className="text-[11px] text-slate-300 flex items-center gap-1.5 bg-[#080c16]/60 p-2 rounded-xl border border-white/[0.04]">
-                      <Phone className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
-                      <span className="font-mono font-bold text-white">{deal.company.phone}</span>
+                    <div className="text-[11px] text-ink-2 flex items-center gap-1.5 bg-canvas p-2 rounded-xl border border-line">
+                      <Phone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                      <span className="font-mono font-bold text-ink">{deal.company.phone}</span>
                     </div>
                   )}
                   {deal.company.email && (
-                    <div className="text-[11px] text-slate-300 flex items-center gap-1.5 bg-[#080c16]/60 p-2 rounded-xl border border-white/[0.04]">
-                      <Mail className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+                    <div className="text-[11px] text-ink-2 flex items-center gap-1.5 bg-canvas p-2 rounded-xl border border-line">
+                      <Mail className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
                       <span className="truncate">{deal.company.email}</span>
                     </div>
                   )}
@@ -2501,9 +2495,9 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                 <button
                   type="button"
                   onClick={handleStartEditCompany}
-                  className="w-full py-2 px-3 border border-dashed border-white/15 hover:border-purple-400/50 rounded-xl text-xs font-semibold text-slate-400 hover:text-purple-300 hover:bg-purple-500/10 transition flex items-center justify-center gap-1.5 active:scale-95 group"
+                  className="w-full py-2 px-3 border border-dashed border-line hover:border-purple-400/50 rounded-xl text-xs font-semibold text-ink-muted hover:text-purple-300 hover:bg-purple-500/10 transition flex items-center justify-center gap-1.5 active:scale-95 group"
                 >
-                  <Building2 className="w-3.5 h-3.5 text-purple-400/70 group-hover:text-purple-400 transition" />
+                  <Building2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400/70 group-hover:text-purple-400 transition" />
                   <span>+ Прив'язати підприємство / завод</span>
                 </button>
               )}
@@ -2512,14 +2506,14 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             {/* Order / Vacancy Needs Parameters (Editable on the fly) */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                <label className="text-[10px] font-extrabold text-ink-muted uppercase tracking-wider flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>Замовлення / Потреба</span>
                 </label>
                 <button
                   type="button"
                   onClick={handleStartEditOrder}
-                  className="p-1 text-slate-400 hover:text-emerald-400 rounded-lg hover:bg-white/[0.06] transition flex items-center gap-1 text-[10px]"
+                  className="p-1 text-ink-muted hover:text-emerald-400 rounded-lg hover:bg-hover transition flex items-center gap-1 text-[10px]"
                   title="Редагувати параметри замовлення"
                 >
                   <Edit3 className="w-3 h-3" />
@@ -2528,58 +2522,58 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               </div>
 
               {isEditingOrder ? (
-                <form onSubmit={handleSaveOrder} className="bg-slate-900/95 border border-emerald-500/40 rounded-2xl p-3.5 space-y-2.5 animate-in fade-in shadow-xl">
+                <form onSubmit={handleSaveOrder} className="bg-surface border border-emerald-500/40 rounded-2xl p-3.5 space-y-2.5 animate-in fade-in shadow-xl">
                   <div>
-                    <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Посада / Спеціальність</label>
+                    <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">Посада / Спеціальність</label>
                     <input
                       type="text"
                       placeholder="Зварювальник MIG/MAG, Арматурник..."
                       value={editOrderPosition}
                       onChange={(e) => setEditOrderPosition(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Кількість людей</label>
+                      <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">Кількість людей</label>
                       <input
                         type="text"
                         placeholder="10 осіб"
                         value={editOrderCount}
                         onChange={(e) => setEditOrderCount(e.target.value)}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-emerald-500"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Ставка / Оплата</label>
+                      <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">Ставка / Оплата</label>
                       <input
                         type="text"
                         placeholder="25 PLN/год або €14/год"
                         value={editOrderSalary}
                         onChange={(e) => setEditOrderSalary(e.target.value)}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-emerald-500"
                       />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Житло / Умови</label>
+                      <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">Житло / Умови</label>
                       <input
                         type="text"
                         placeholder="Безкоштовно / €100/міс"
                         value={editOrderHousing}
                         onChange={(e) => setEditOrderHousing(e.target.value)}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-emerald-500"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Локація / Місто</label>
+                      <label className="text-[10px] text-ink-muted font-semibold block mb-0.5">Локація / Місто</label>
                       <input
                         type="text"
                         placeholder="Вроцлав / Варшава"
                         value={editOrderLocation}
                         onChange={(e) => setEditOrderLocation(e.target.value)}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full bg-subtle border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-emerald-500"
                       />
                     </div>
                   </div>
@@ -2587,7 +2581,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsEditingOrder(false)}
-                      className="px-2.5 py-1 text-slate-400 hover:text-white text-xs font-semibold"
+                      className="px-2.5 py-1 text-ink-muted hover:text-ink text-xs font-semibold"
                     >
                       Скасувати
                     </button>
@@ -2602,10 +2596,10 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   </div>
                 </form>
               ) : (
-                <div className="relative overflow-hidden bg-[#0e1628]/90 border border-white/[0.08] hover:border-emerald-500/40 rounded-2xl p-3.5 space-y-2.5 transition-all shadow-md">
+                <div className="relative overflow-hidden bg-surface border border-line hover:border-emerald-500/40 rounded-2xl p-3.5 space-y-2.5 transition-all shadow-md">
                   <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/30 to-transparent" />
                   <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-xs text-white truncate">
+                    <span className="font-extrabold text-xs text-ink truncate">
                       {(() => {
                         const isAutoDealTitle = deal.title.startsWith('🚨') ||
                           deal.title.startsWith('📞') ||
@@ -2619,28 +2613,28 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       })()}
                     </span>
                     {(customFieldsObj as any)?.orderInfo?.count && (
-                      <span className="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 text-[10px] font-extrabold border border-emerald-500/30 font-mono">
+                      <span className="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold border border-emerald-500/30 font-mono">
                         {(customFieldsObj as any)?.orderInfo?.count}
                       </span>
                     )}
                   </div>
                   <div className="grid grid-cols-2 gap-1.5 pt-0.5 text-[11px]">
-                    <div className="bg-[#080c16]/70 p-2 rounded-xl border border-white/[0.04]">
-                      <span className="text-[9px] font-bold text-slate-400 block uppercase tracking-wider">Ставка:</span>
-                      <span className="font-bold text-emerald-400 font-mono">
+                    <div className="bg-canvas p-2 rounded-xl border border-line">
+                      <span className="text-[9px] font-bold text-ink-muted block uppercase tracking-wider">Ставка:</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">
                         {(customFieldsObj as any)?.orderInfo?.salary || 'За домовленістю'}
                       </span>
                     </div>
-                    <div className="bg-[#080c16]/70 p-2 rounded-xl border border-white/[0.04]">
-                      <span className="text-[9px] font-bold text-slate-400 block uppercase tracking-wider">Житло:</span>
-                      <span className="font-bold text-slate-200">
+                    <div className="bg-canvas p-2 rounded-xl border border-line">
+                      <span className="text-[9px] font-bold text-ink-muted block uppercase tracking-wider">Житло:</span>
+                      <span className="font-bold text-ink">
                         {(customFieldsObj as any)?.orderInfo?.housing || 'Уточнюється'}
                       </span>
                     </div>
                   </div>
                   {(customFieldsObj as any)?.orderInfo?.location && (
-                    <div className="text-[10px] text-slate-400 flex items-center gap-1.5 pt-0.5">
-                      <Globe2 className="w-3 h-3 text-slate-500" />
+                    <div className="text-[10px] text-ink-muted flex items-center gap-1.5 pt-0.5">
+                      <Globe2 className="w-3 h-3 text-ink-muted" />
                       <span>{(customFieldsObj as any)?.orderInfo?.location}</span>
                     </div>
                   )}
@@ -2649,23 +2643,23 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             </div>
 
             {/* Dedicated Documents & Contract Execution Block (Collapsible Accordion) */}
-            <div className="relative overflow-hidden bg-[#0e1628]/80 border border-white/[0.08] hover:border-blue-500/30 rounded-2xl transition-all shadow-md backdrop-blur-md">
+            <div className="relative overflow-hidden bg-surface border border-line hover:border-blue-500/30 rounded-2xl transition-all shadow-md backdrop-blur-md">
               <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/25 to-transparent" />
               <button
                 type="button"
                 onClick={() => setIsDocsAccordionOpen(prev => !prev)}
-                className="w-full p-3.5 flex items-center justify-between hover:bg-white/[0.02] transition text-left group"
+                className="w-full p-3.5 flex items-center justify-between hover:bg-hover transition text-left group"
                 title="Натисніть щоб розгорнути або сховати документи"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="p-2 rounded-xl bg-blue-500/15 text-blue-400 border border-blue-500/25 shadow-[0_0_10px_rgba(59,130,246,0.15)] group-hover:scale-105 transition-transform">
+                  <span className="p-2 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/25 shadow-[0_0_10px_rgba(59,130,246,0.15)] group-hover:scale-105 transition-transform">
                     <FileText className="w-4 h-4" />
                   </span>
                   <div>
-                    <span className="text-xs font-bold text-white uppercase tracking-wider block">
+                    <span className="text-xs font-bold text-ink uppercase tracking-wider block">
                       Документи та оформлення
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[10px] text-ink-muted">
                       {documentsList.length > 0 ? `${documentsList.length} файлів у базі` : 'Заявка, договір, рахунок (3 слоти)'}
                     </span>
                   </div>
@@ -2675,40 +2669,40 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   {(() => {
                     const st = (customFieldsObj as any).contractStatus || 'not_sent';
                     if (st === 'signed_active') {
-                      return <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shadow-[0_0_8px_rgba(16,185,129,0.2)]">🟢 Договір діє</span>;
+                      return <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 ">🟢 Договір діє</span>;
                     }
                     if (st === 'signed_unpaid') {
-                      return <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30 shadow-[0_0_8px_rgba(59,130,246,0.2)]">🔵 Підписано</span>;
+                      return <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 ">🔵 Підписано</span>;
                     }
                     if (documentsList.length > 0) {
-                      return <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[#090e18] text-blue-300 border border-blue-500/30">{documentsList.length} прикріплено</span>;
+                      return <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-surface text-blue-700 dark:text-blue-300 border border-blue-500/30">{documentsList.length} прикріплено</span>;
                     }
-                    return <span className="px-2 py-0.5 rounded-lg text-[10px] font-medium bg-white/[0.04] text-slate-400 border border-white/[0.06]">Додати документи</span>;
+                    return <span className="px-2 py-0.5 rounded-lg text-[10px] font-medium bg-subtle text-ink-muted border border-line">Додати документи</span>;
                   })()}
                   {isDocsAccordionOpen ? (
-                    <ChevronUp className="w-4 h-4 text-blue-400 transition" />
+                    <ChevronUp className="w-4 h-4 text-blue-600 dark:text-blue-400 transition" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-white transition" />
+                    <ChevronDown className="w-4 h-4 text-ink-muted group-hover:text-ink transition" />
                   )}
                 </div>
               </button>
 
               {/* Accordion Body */}
               {isDocsAccordionOpen && (
-                <div className="p-3.5 pt-0 space-y-2.5 border-t border-white/[0.06] mt-1 animate-in fade-in duration-150">
+                <div className="p-3.5 pt-0 space-y-2.5 border-t border-line mt-1 animate-in fade-in duration-150">
                   {/* Slot 1: Employer Requisition (Заявка / Бриф) */}
-                  <div className="p-3 bg-[#080c16]/80 border border-white/[0.06] hover:border-white/[0.12] rounded-xl space-y-2.5 transition">
+                  <div className="p-3 bg-canvas border border-line hover:border-line rounded-xl space-y-2.5 transition">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                        <span className="p-1 rounded bg-blue-500/15 text-blue-400 text-[10px]">📋</span>
+                      <span className="text-xs font-bold text-ink flex items-center gap-1.5">
+                        <span className="p-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px]">📋</span>
                         <span>Заявка / Бриф роботодавця</span>
                       </span>
                       {((customFieldsObj as any).requisitionDoc || documentsList.find(d => d.category.includes('Заявка'))) ? (
-                        <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
                           <Check className="w-2.5 h-2.5" /> Прикріплено
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-md text-[9px] font-medium bg-white/[0.04] text-slate-400 border border-white/[0.06]">
+                        <span className="px-2 py-0.5 rounded-md text-[9px] font-medium bg-subtle text-ink-muted border border-line">
                           Не прикріплено
                         </span>
                       )}
@@ -2719,18 +2713,18 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       const reqDoc = (customFieldsObj as any).requisitionDoc || documentsList.find(d => d.category.includes('Заявка'));
                       if (!reqDoc) return null;
                       return (
-                        <div className="p-2 bg-[#0c1220] border border-white/[0.06] rounded-lg flex items-center justify-between gap-2 text-xs">
+                        <div className="p-2 bg-surface border border-line rounded-lg flex items-center justify-between gap-2 text-xs">
                           <div className="flex items-center gap-2 truncate">
-                            <FileText className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                            <span className="font-semibold text-slate-200 truncate">{reqDoc.name}</span>
-                            <span className="text-[10px] text-slate-500">({reqDoc.sizeKb} KB)</span>
+                            <FileText className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                            <span className="font-semibold text-ink truncate">{reqDoc.name}</span>
+                            <span className="text-[10px] text-ink-muted">({reqDoc.sizeKb} KB)</span>
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
                             <a
                               href={resolveMediaUrl(reqDoc.url)}
                               target="_blank"
                               rel="noreferrer"
-                              className="px-2 py-0.5 bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 text-[10px] font-bold rounded-md border border-blue-500/30 flex items-center gap-1 transition"
+                              className="px-2 py-0.5 bg-blue-600/20 hover:bg-blue-600/40 text-blue-700 dark:text-blue-300 text-[10px] font-bold rounded-md border border-blue-500/30 flex items-center gap-1 transition"
                             >
                               <Download className="w-3 h-3" />
                               <span>Файл</span>
@@ -2742,8 +2736,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
                     {/* Action buttons for Requisition */}
                     <div className="flex items-center gap-1.5 pt-0.5">
-                      <label className="flex-1 cursor-pointer py-1.5 px-2.5 bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/[0.08] rounded-xl text-[11px] font-semibold text-center transition flex items-center justify-center gap-1.5 active:scale-95">
-                        <UploadCloud className="w-3 h-3 text-blue-400" />
+                      <label className="flex-1 cursor-pointer py-1.5 px-2.5 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-xl text-[11px] font-semibold text-center transition flex items-center justify-center gap-1.5 active:scale-95">
+                        <UploadCloud className="w-3 h-3 text-blue-600 dark:text-blue-400" />
                         <span>{isUploadingSlotDoc === 'requisition' ? 'Завантаження...' : '+ Файл заявки'}</span>
                         <input
                           ref={reqFileInputRef}
@@ -2758,35 +2752,35 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setIsAiRequisitionModalOpen(true)}
-                        className="flex-1 py-1.5 px-2.5 bg-gradient-to-r from-purple-600/20 to-blue-600/20 hover:from-purple-600/30 hover:to-blue-600/30 border border-purple-500/30 text-purple-200 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
+                        className="flex-1 py-1.5 px-2.5 bg-gradient-to-r from-purple-600/20 to-blue-600/20 hover:from-purple-600/30 hover:to-blue-600/30 border border-purple-500/30 text-purple-800 dark:text-purple-200 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
                         title="ШІ автоматично розпізнає посади, кількість людей, ставку та локацію"
                       >
-                        <Sparkles className="w-3 h-3 text-purple-400" />
+                        <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400" />
                         <span>✨ ШІ-парсинг</span>
                       </button>
                     </div>
                   </div>
 
                   {/* Slot 2: Cooperation Contract (Договір) */}
-                  <div className="p-3 bg-[#080c16]/80 border border-white/[0.06] hover:border-white/[0.12] rounded-xl space-y-2.5 transition">
+                  <div className="p-3 bg-canvas border border-line hover:border-line rounded-xl space-y-2.5 transition">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                        <span className="p-1 rounded bg-purple-500/15 text-purple-400 text-[10px]">⚖️</span>
+                      <span className="text-xs font-bold text-ink flex items-center gap-1.5">
+                        <span className="p-1 rounded bg-purple-500/15 text-purple-600 dark:text-purple-400 text-[10px]">⚖️</span>
                         <span>Договір про співпрацю</span>
                       </span>
                       {/* Status Badge */}
                       {(() => {
                         const st = (customFieldsObj as any).contractStatus || 'not_sent';
                         if (st === 'signed_active') {
-                          return <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">🟢 Підписано та діє</span>;
+                          return <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">🟢 Підписано та діє</span>;
                         }
                         if (st === 'signed_unpaid') {
-                          return <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30">🔵 Підписано</span>;
+                          return <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">🔵 Підписано</span>;
                         }
                         if (st === 'sent_unsigned') {
-                          return <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">🟡 Надіслано</span>;
+                          return <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">🟡 Надіслано</span>;
                         }
-                        return <span className="px-2 py-0.5 rounded-md text-[9px] font-medium bg-white/[0.04] text-slate-400 border border-white/[0.06]">⚪ Не надіслано</span>;
+                        return <span className="px-2 py-0.5 rounded-md text-[9px] font-medium bg-subtle text-ink-muted border border-line">⚪ Не надіслано</span>;
                       })()}
                     </div>
 
@@ -2795,17 +2789,17 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       const contractDoc = (customFieldsObj as any).contractDoc || documentsList.find(d => d.category.includes('Договір'));
                       if (!contractDoc) return null;
                       return (
-                        <div className="p-2 bg-[#0c1220] border border-white/[0.06] rounded-lg flex items-center justify-between gap-2 text-xs">
+                        <div className="p-2 bg-surface border border-line rounded-lg flex items-center justify-between gap-2 text-xs">
                           <div className="flex items-center gap-2 truncate">
-                            <FileText className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-                            <span className="font-semibold text-slate-200 truncate">{contractDoc.name}</span>
-                            <span className="text-[10px] text-slate-500">({contractDoc.sizeKb} KB)</span>
+                            <FileText className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                            <span className="font-semibold text-ink truncate">{contractDoc.name}</span>
+                            <span className="text-[10px] text-ink-muted">({contractDoc.sizeKb} KB)</span>
                           </div>
                           <a
                             href={resolveMediaUrl(contractDoc.url)}
                             target="_blank"
                             rel="noreferrer"
-                            className="px-2 py-0.5 bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 text-[10px] font-bold rounded-md border border-purple-500/30 flex items-center gap-1 transition shrink-0"
+                            className="px-2 py-0.5 bg-purple-600/20 hover:bg-purple-600/40 text-purple-700 dark:text-purple-300 text-[10px] font-bold rounded-md border border-purple-500/30 flex items-center gap-1 transition shrink-0"
                           >
                             <Download className="w-3 h-3" />
                             <span>Файл</span>
@@ -2819,7 +2813,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       <select
                         value={(customFieldsObj as any).contractStatus || 'not_sent'}
                         onChange={(e) => handleUpdateContractStatus(e.target.value)}
-                        className="bg-[#0c1220] border border-white/[0.08] rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-purple-300 focus:outline-none focus:border-purple-500/50 cursor-pointer"
+                        className="bg-surface border border-line rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-purple-700 dark:text-purple-300 focus:outline-none focus:border-purple-500/50 cursor-pointer"
                       >
                         <option value="not_sent">⚪ Не надіслано</option>
                         <option value="sent_unsigned">🟡 Надіслано клієнту</option>
@@ -2827,8 +2821,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         <option value="signed_active">🟢 Підписано та діє</option>
                       </select>
 
-                      <label className="cursor-pointer py-1.5 px-2 bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/[0.08] rounded-xl text-[10px] font-semibold text-center transition flex items-center justify-center gap-1 active:scale-95">
-                        <UploadCloud className="w-3 h-3 text-purple-400" />
+                      <label className="cursor-pointer py-1.5 px-2 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-xl text-[10px] font-semibold text-center transition flex items-center justify-center gap-1 active:scale-95">
+                        <UploadCloud className="w-3 h-3 text-purple-600 dark:text-purple-400" />
                         <span>{isUploadingSlotDoc === 'contract' ? 'Завантаження...' : '+ Файл договору'}</span>
                         <input
                           ref={contractFileInputRef}
@@ -2843,21 +2837,21 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   </div>
 
                   {/* Slot 3: Payment Receipt / Check (Чек / Оплата) */}
-                  <div className="p-3 bg-[#080c16]/80 border border-white/[0.06] hover:border-white/[0.12] rounded-xl space-y-2.5 transition">
+                  <div className="p-3 bg-canvas border border-line hover:border-line rounded-xl space-y-2.5 transition">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                        <span className="p-1 rounded bg-emerald-500/15 text-emerald-400 text-[10px]">💳</span>
+                      <span className="text-xs font-bold text-ink flex items-center gap-1.5">
+                        <span className="p-1 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px]">💳</span>
                         <span>Чек / Підтвердження оплати</span>
                       </span>
                       {/* Status Badge */}
                       {(() => {
                         const isPaid = (customFieldsObj as any).paymentStatus === 'paid';
                         return isPaid ? (
-                          <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                          <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                             🟢 Оплачено
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-md text-[9px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                          <span className="px-2 py-0.5 rounded-md text-[9px] font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
                             ⚪ Очікує оплати
                           </span>
                         );
@@ -2869,17 +2863,17 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       const receiptDoc = (customFieldsObj as any).receiptDoc || documentsList.find(d => d.category.includes('Чек') || d.category.includes('Рахунок'));
                       if (!receiptDoc) return null;
                       return (
-                        <div className="p-2 bg-[#0c1220] border border-white/[0.06] rounded-lg flex items-center justify-between gap-2 text-xs">
+                        <div className="p-2 bg-surface border border-line rounded-lg flex items-center justify-between gap-2 text-xs">
                           <div className="flex items-center gap-2 truncate">
-                            <CreditCard className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                            <span className="font-semibold text-slate-200 truncate">{receiptDoc.name}</span>
-                            <span className="text-[10px] text-slate-500">({receiptDoc.sizeKb} KB)</span>
+                            <CreditCard className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            <span className="font-semibold text-ink truncate">{receiptDoc.name}</span>
+                            <span className="text-[10px] text-ink-muted">({receiptDoc.sizeKb} KB)</span>
                           </div>
                           <a
                             href={resolveMediaUrl(receiptDoc.url)}
                             target="_blank"
                             rel="noreferrer"
-                            className="px-2 py-0.5 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 text-[10px] font-bold rounded-md border border-emerald-500/30 flex items-center gap-1 transition shrink-0"
+                            className="px-2 py-0.5 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold rounded-md border border-emerald-500/30 flex items-center gap-1 transition shrink-0"
                           >
                             <Download className="w-3 h-3" />
                             <span>Чек</span>
@@ -2893,14 +2887,14 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       <select
                         value={(customFieldsObj as any).paymentStatus || 'unpaid'}
                         onChange={(e) => handleUpdatePaymentStatus(e.target.value)}
-                        className="bg-[#0c1220] border border-white/[0.08] rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-emerald-300 focus:outline-none focus:border-emerald-500/50 cursor-pointer"
+                        className="bg-surface border border-line rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 focus:outline-none focus:border-emerald-500/50 cursor-pointer"
                       >
                         <option value="unpaid">⚪ Очікує оплати</option>
                         <option value="paid">🟢 Оплачено (Підтверджено)</option>
                       </select>
 
-                      <label className="cursor-pointer py-1.5 px-2 bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/[0.08] rounded-xl text-[10px] font-semibold text-center transition flex items-center justify-center gap-1 active:scale-95">
-                        <UploadCloud className="w-3 h-3 text-emerald-400" />
+                      <label className="cursor-pointer py-1.5 px-2 bg-subtle hover:bg-hover text-ink-2 hover:text-ink border border-line rounded-xl text-[10px] font-semibold text-center transition flex items-center justify-center gap-1 active:scale-95">
+                        <UploadCloud className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                         <span>{isUploadingSlotDoc === 'receipt' ? 'Завантаження...' : '+ Додати чек'}</span>
                         <input
                           ref={receiptFileInputRef}
@@ -2917,10 +2911,10 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={handlePromoteDealToCompany}
-                      className="w-full mt-1.5 py-2 px-3 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:brightness-110 text-white rounded-xl text-xs font-bold transition shadow-[0_0_16px_rgba(16,185,129,0.25)] border border-emerald-400/30 flex items-center justify-center gap-1.5 active:scale-95"
+                      className="w-full mt-1.5 py-2 px-3 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:brightness-110 text-white rounded-xl text-xs font-bold transition shadow-xs border border-emerald-400/30 flex items-center justify-center gap-1.5 active:scale-95"
                       title="Офіційно створити або підтвердити підприємство в каталозі роботодавців"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-200" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-200" />
                       <span>💎 Внести в офіційні підприємства (Оплачено)</span>
                     </button>
                   </div>
@@ -2930,14 +2924,14 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
             {/* Tags */}
             <div className="space-y-2">
-              <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+              <label className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider block">
                 Теги угоди
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {tagsList.map((tag, idx) => (
                   <span
                     key={idx}
-                    className="text-xs font-semibold bg-slate-900/50 text-slate-300 border border-white/10 hover:border-blue-500/40 hover:text-white px-2.5 py-1 rounded-xl transition backdrop-blur-sm"
+                    className="text-xs font-semibold bg-surface text-ink-2 border border-line hover:border-blue-500/40 hover:text-ink px-2.5 py-1 rounded-xl transition backdrop-blur-sm"
                   >
                     #{tag}
                   </span>
@@ -2947,19 +2941,19 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
           </div>
         </div>
 
-          {/* Central Column: Live Timeline & Messengers Chat */}
-          <div className={`flex flex-col min-h-0 h-full bg-slate-950/35 backdrop-blur-xl border-r border-white/10 flex-1 transition-all duration-300 ease-in-out relative ${
+          {/* Main Column (66%): Live Timeline, Chat, Candidates & Documents */}
+          <div className={`flex flex-col min-h-0 h-full bg-canvas md:order-1 flex-1 min-w-0 transition-all duration-200 relative ${
             activeMobileTab === 'chat' ? 'flex w-full' : 'hidden md:flex'
           }`}>
             {/* Timeline Filter tabs */}
-            <div className="p-2 sm:p-2.5 border-b border-white/10 flex items-center justify-between gap-2 overflow-x-auto scrollbar-none bg-slate-950/40 backdrop-blur-md flex-shrink-0">
-              <div className="flex items-center gap-1 bg-white/[0.04] p-1 rounded-xl border border-white/10 flex-shrink-0">
+            <div className="p-2 sm:p-2.5 border-b border-line flex items-center justify-between gap-2 overflow-x-auto scrollbar-none bg-canvas backdrop-blur-md flex-shrink-0">
+              <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-line flex-shrink-0">
                 <button
                   onClick={() => setActiveTab('all')}
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap flex-shrink-0 ${
                     activeTab === 'all' 
-                      ? 'bg-blue-600/30 text-white border border-blue-500/40 shadow-[0_0_10px_rgba(59,130,246,0.2)]' 
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                      ? 'bg-blue-600/30 text-ink border border-blue-500/40 shadow-[0_0_10px_rgba(59,130,246,0.2)]' 
+                      : 'text-ink-muted hover:text-ink hover:bg-hover'
                   }`}
                 >
                   Всі події
@@ -2968,44 +2962,44 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   onClick={() => setActiveTab('chat')}
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all whitespace-nowrap flex-shrink-0 ${
                     activeTab === 'chat' 
-                      ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 shadow-[0_0_10px_rgba(16,185,129,0.2)]' 
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                      ? 'bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-[0_0_10px_rgba(16,185,129,0.2)]' 
+                      : 'text-ink-muted hover:text-ink hover:bg-hover'
                   }`}
                 >
-                  <MessageSquare className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                  <MessageSquare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                   <span>Чат</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('candidates')}
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all whitespace-nowrap flex-shrink-0 ${
                     activeTab === 'candidates' 
-                      ? 'bg-purple-600/30 text-purple-300 border border-purple-500/40 shadow-[0_0_10px_rgba(168,85,247,0.2)]' 
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                      ? 'bg-purple-600/30 text-purple-700 dark:text-purple-300 border border-purple-500/40 shadow-[0_0_10px_rgba(168,85,247,0.2)]' 
+                      : 'text-ink-muted hover:text-ink hover:bg-hover'
                   }`}
                 >
-                  <Users className="w-3.5 h-3.5 text-purple-400 flex-shrink-0" />
+                  <Users className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 flex-shrink-0" />
                   <span>Кандидати ({assignedCandidates.length})</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('notes')}
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all whitespace-nowrap flex-shrink-0 ${
                     activeTab === 'notes' 
-                      ? 'bg-amber-600/30 text-amber-300 border border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.2)]' 
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                      ? 'bg-amber-600/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.2)]' 
+                      : 'text-ink-muted hover:text-ink hover:bg-hover'
                   }`}
                 >
-                  <Edit3 className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+                  <Edit3 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
                   <span>Замітки</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('documents')}
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all whitespace-nowrap flex-shrink-0 ${
                     activeTab === 'documents' 
-                      ? 'bg-cyan-600/30 text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(6,182,212,0.2)]' 
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                      ? 'bg-cyan-600/30 text-cyan-700 dark:text-cyan-300 border border-cyan-500/40 shadow-[0_0_10px_rgba(6,182,212,0.2)]' 
+                      : 'text-ink-muted hover:text-ink hover:bg-hover'
                   }`}
                 >
-                  <FileText className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
+                  <FileText className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 flex-shrink-0" />
                   <span>Документи ({documentsList.length})</span>
                 </button>
               </div>
@@ -3014,16 +3008,16 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <button
                   onClick={() => setIsGeminiModalOpen(true)}
-                  className="text-[11px] font-extrabold text-indigo-200 hover:text-white flex items-center gap-1.5 bg-gradient-to-r from-indigo-600/25 to-purple-600/25 hover:from-indigo-600/40 hover:to-purple-600/40 px-2.5 py-1.5 rounded-xl border border-indigo-500/35 shadow-[0_0_10px_rgba(99,102,241,0.2)] transition active:scale-95 whitespace-nowrap flex-shrink-0"
+                  className="text-[11px] font-extrabold text-indigo-800 dark:text-indigo-200 hover:text-ink flex items-center gap-1.5 bg-gradient-to-r from-indigo-600/25 to-purple-600/25 hover:from-indigo-600/40 hover:to-purple-600/40 px-2.5 py-1.5 rounded-xl border border-indigo-500/35 shadow-[0_0_10px_rgba(99,102,241,0.2)] transition active:scale-95 whitespace-nowrap flex-shrink-0"
                   title="Google Gemini AI помічник з рекрутингу"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-400 animate-pulse flex-shrink-0" />
+                  <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 animate-pulse flex-shrink-0" />
                   <span>Gemini AI</span>
                 </button>
 
                 <button
                   onClick={() => setIsObjectionsModalOpen(true)}
-                  className="text-[11px] font-bold text-slate-300 hover:text-white flex items-center gap-1 bg-white/[0.04] hover:bg-white/[0.08] px-2.5 py-1.5 rounded-xl border border-white/[0.08] transition active:scale-95 whitespace-nowrap flex-shrink-0"
+                  className="text-[11px] font-bold text-ink-2 hover:text-ink flex items-center gap-1 bg-subtle hover:bg-hover px-2.5 py-1.5 rounded-xl border border-line transition active:scale-95 whitespace-nowrap flex-shrink-0"
                 >
                   <span>Скрипти</span>
                 </button>
@@ -3035,13 +3029,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               /* Huntflow Candidate Tracker & 4x25% Milestone Manager */
               <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4">
                 {/* 4x25% Payment Milestones */}
-                <div className="bg-[#111726] border border-slate-800/90 rounded-2xl p-3.5 space-y-2.5">
+                <div className="bg-surface border border-line rounded-2xl p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <h5 className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                      <CreditCard className="w-3.5 h-3.5 text-emerald-400" />
+                    <h5 className="text-xs font-bold text-ink uppercase tracking-wider flex items-center gap-1.5">
+                      <CreditCard className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>Фінансові транші договору (4х25%)</span>
                     </h5>
-                    <span className="text-[11px] font-bold text-emerald-400">
+                    <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                       Бюджет: {formatCurrency(deal.budget || 0)}
                     </span>
                   </div>
@@ -3062,23 +3056,23 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                           onClick={() => handleToggleMilestone(m.index)}
                           className={`p-2.5 rounded-xl border text-left transition flex flex-col justify-between ${
                             isPaid
-                              ? 'bg-emerald-950/40 border-emerald-500/60 text-white'
-                              : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700'
+                              ? 'bg-emerald-500/10 border-emerald-500/60 text-ink'
+                              : 'bg-surface border-line text-ink-muted hover:border-line'
                           }`}
                         >
                           <div className="flex items-center justify-between">
                             <span className="text-[11px] font-bold">{m.label}</span>
                             <span className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] font-black ${
-                              isPaid ? 'bg-emerald-500 text-black' : 'bg-slate-800 text-slate-500'
+                              isPaid ? 'bg-emerald-500 text-black' : 'bg-subtle text-ink-muted'
                             }`}>
                               {isPaid ? '✓' : ''}
                             </span>
                           </div>
                           <div className="mt-1 flex items-baseline justify-between">
-                            <span className={`text-xs font-extrabold ${isPaid ? 'text-emerald-300' : 'text-slate-300'}`}>
+                            <span className={`text-xs font-extrabold ${isPaid ? 'text-emerald-700 dark:text-emerald-300' : 'text-ink-2'}`}>
                               {formatCurrency(amount)}
                             </span>
-                            <span className="text-[9px] text-slate-500">{isPaid ? 'Сплачено' : 'Очікується'}</span>
+                            <span className="text-[9px] text-ink-muted">{isPaid ? 'Сплачено' : 'Очікується'}</span>
                           </div>
                         </button>
                       );
@@ -3086,8 +3080,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   </div>
 
                   {/* 1-Click Ukrainian Invoice Generator (PDF) */}
-                  <div className="flex flex-wrap items-center justify-between pt-1 text-xs border-t border-slate-800/80 gap-2">
-                    <span className="text-[11px] text-slate-400">Натисніть на транш для позначки або сформуйте офіційний рахунок:</span>
+                  <div className="flex flex-wrap items-center justify-between pt-1 text-xs border-t border-line gap-2">
+                    <span className="text-[11px] text-ink-muted">Натисніть на транш для позначки або сформуйте офіційний рахунок:</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -3114,13 +3108,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                 {/* Candidate Pool Header */}
                 <div className="flex flex-wrap items-center justify-between pt-1 gap-2">
                   <div>
-                    <h4 className="font-bold text-sm text-white flex items-center gap-2">
+                    <h4 className="font-bold text-sm text-ink flex items-center gap-2">
                       <span>Пул кандидатів</span>
-                      <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-700 dark:text-purple-300 text-xs font-bold">
                         {assignedCandidates.length}
                       </span>
                     </h4>
-                    <p className="text-[11px] text-slate-400">Керування працівниками, візами та виїздом на об'єкт</p>
+                    <p className="text-[11px] text-ink-muted">Керування працівниками, візами та виїздом на об'єкт</p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -3144,7 +3138,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       }}
                       className="px-3 py-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-90 text-white rounded-xl text-xs font-bold transition shadow-md shadow-indigo-600/30 flex items-center gap-1.5"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                      <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
                       <span>{isMatchingAI ? 'Сховати смарт-підбір' : '🔍 AI Смарт-підбір'}</span>
                     </button>
 
@@ -3161,13 +3155,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
                 {/* AI Resume Parser Input Block */}
                 {isParsingResume && (
-                  <div className="bg-slate-900 border border-indigo-500/40 rounded-2xl p-4 space-y-3 animate-in fade-in">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                  <div className="bg-surface border border-indigo-500/40 rounded-2xl p-4 space-y-3 animate-in fade-in">
+                    <div className="flex items-center justify-between border-b border-line pb-2">
                       <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-indigo-400" />
-                        <span className="text-xs font-bold text-white">AI-парсер резюме (Gemini 2.5 Flash)</span>
+                        <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                        <span className="text-xs font-bold text-ink">AI-парсер резюме (Gemini 2.5 Flash)</span>
                       </div>
-                      <span className="text-[10px] text-slate-400">Вставте текст резюме або анкету</span>
+                      <span className="text-[10px] text-ink-muted">Вставте текст резюме або анкету</span>
                     </div>
 
                     <textarea
@@ -3175,14 +3169,14 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       onChange={(e) => setResumeInputText(e.target.value)}
                       rows={3}
                       placeholder="Вставте сюди текст резюме кандидата (ПІБ, телефон, спеціальність, досвід)..."
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                      className="w-full bg-canvas border border-line rounded-xl p-3 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-indigo-500"
                     />
 
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setIsParsingResume(false)}
-                        className="px-3 py-1.5 text-slate-400 hover:text-white text-xs font-semibold"
+                        className="px-3 py-1.5 text-ink-muted hover:text-ink text-xs font-semibold"
                       >
                         Скасувати
                       </button>
@@ -3201,14 +3195,14 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
                 {/* AI Semantic Candidate Matchmaking Panel */}
                 {isMatchingAI && (
-                  <div className="bg-gradient-to-br from-indigo-950/40 via-purple-950/30 to-slate-900 border border-indigo-500/40 rounded-2xl p-4 space-y-3 animate-in fade-in">
+                  <div className="bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-transparent border border-indigo-500/40 rounded-2xl p-4 space-y-3 animate-in fade-in">
                     <div className="flex flex-wrap items-center justify-between border-b border-indigo-500/20 pb-2 gap-2">
                       <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-amber-300" />
-                        <span className="text-xs font-bold text-white">Векторний AI-підбір кандидатів (gemini-embedding-2)</span>
-                        <span className="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">1,500 RPM • 0$</span>
+                        <Sparkles className="w-4 h-4 text-amber-700 dark:text-amber-300" />
+                        <span className="text-xs font-bold text-ink">Векторний AI-підбір кандидатів (gemini-embedding-2)</span>
+                        <span className="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">1,500 RPM • 0$</span>
                       </div>
-                      <span className="text-[10px] text-slate-400">Семантичний аналіз за досвідом та паспортом</span>
+                      <span className="text-[10px] text-ink-muted">Семантичний аналіз за досвідом та паспортом</span>
                     </div>
 
                     <div className="flex gap-2">
@@ -3217,7 +3211,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         value={matchJobText}
                         onChange={(e) => setMatchJobText(e.target.value)}
                         placeholder="Опишіть вимоги до людей або спеціальність..."
-                        className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                        className="flex-1 bg-surface border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-indigo-500"
                       />
                       <button
                         type="button"
@@ -3234,14 +3228,14 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     {matchedResults.length > 0 && (
                       <div className="space-y-2 pt-1">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <div className="text-[11px] font-bold text-slate-300">Найбільш відповідні кандидати з бази:</div>
+                          <div className="text-[11px] font-bold text-ink-2">Найбільш відповідні кандидати з бази:</div>
                           <button
                             type="button"
                             onClick={handleAddAllMatchedCandidates}
                             className="px-2.5 py-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-90 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 transition shadow-sm active:scale-95"
                             title="Додати всіх кандидатів з високим збігом до замовлення"
                           >
-                            <Sparkles className="w-3 h-3 text-amber-300" />
+                            <Sparkles className="w-3 h-3 text-amber-700 dark:text-amber-300" />
                             <span>⚡ Прикріпити всіх підібраних</span>
                           </button>
                         </div>
@@ -3251,20 +3245,20 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                             return (
                               <div
                                 key={m.id}
-                                className="p-2.5 bg-slate-900/90 border border-slate-800 hover:border-indigo-500/40 rounded-xl flex items-center justify-between gap-3 transition"
+                                className="p-2.5 bg-surface border border-line hover:border-indigo-500/40 rounded-xl flex items-center justify-between gap-3 transition"
                               >
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-2">
-                                    <span className="font-bold text-xs text-white">{m.name}</span>
-                                    <span className="text-[10px] text-slate-400">({m.country})</span>
-                                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold border border-emerald-500/30">
+                                    <span className="font-bold text-xs text-ink">{m.name}</span>
+                                    <span className="text-[10px] text-ink-muted">({m.country})</span>
+                                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold border border-emerald-500/30">
                                       {m.score}% Збіг
                                     </span>
                                   </div>
-                                  <div className="text-[11px] text-indigo-300 font-medium truncate">
+                                  <div className="text-[11px] text-indigo-700 dark:text-indigo-300 font-medium truncate">
                                     {m.profession}
                                   </div>
-                                  <div className="text-[10px] text-slate-400 mt-0.5">
+                                  <div className="text-[10px] text-ink-muted mt-0.5">
                                     {m.matchReason}
                                   </div>
                                 </div>
@@ -3275,7 +3269,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                                   disabled={isAssigned}
                                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 flex-shrink-0 ${
                                     isAssigned
-                                      ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                                      ? 'bg-subtle text-ink-muted cursor-not-allowed'
                                       : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/30'
                                   }`}
                                 >
@@ -3302,15 +3296,15 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
                 {/* Inline Add Candidate Form */}
                 {isAddingCandidate && (
-                  <form onSubmit={handleSaveCandidate} className="bg-slate-900 border border-purple-500/40 rounded-2xl p-3.5 space-y-3 animate-in fade-in">
-                    <div className="text-xs font-bold text-purple-300">Новий кандидат на об'єкт:</div>
+                  <form onSubmit={handleSaveCandidate} className="bg-surface border border-purple-500/40 rounded-2xl p-3.5 space-y-3 animate-in fade-in">
+                    <div className="text-xs font-bold text-purple-700 dark:text-purple-300">Новий кандидат на об'єкт:</div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <input
                         type="text"
                         placeholder="ПІБ кандидата (напр. Бахром Юлдашев)"
                         value={newCandName}
                         onChange={(e) => setNewCandName(e.target.value)}
-                        className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500"
+                        className="bg-subtle border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-purple-500"
                         required
                         autoFocus
                       />
@@ -3319,7 +3313,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         placeholder="Професія / Спеціальність"
                         value={newCandProfession}
                         onChange={(e) => setNewCandProfession(e.target.value)}
-                        className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500"
+                        className="bg-subtle border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-purple-500"
                         required
                       />
                     </div>
@@ -3327,7 +3321,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       <select
                         value={newCandCountry}
                         onChange={(e) => setNewCandCountry(e.target.value)}
-                        className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
+                        className="bg-subtle border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none"
                       >
                         <option value="Узбекистан">🇺🇿 Узбекистан</option>
                         <option value="Індія">🇮🇳 Індія</option>
@@ -3339,7 +3333,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       <select
                         value={newCandStatus}
                         onChange={(e) => setNewCandStatus(e.target.value)}
-                        className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
+                        className="bg-subtle border border-line rounded-xl px-3 py-2 text-xs text-ink focus:outline-none"
                       >
                         <option value="Кваліфіковано / Резюме">Кваліфіковано / Резюме</option>
                         <option value="Оформлення візи D">Оформлення візи D</option>
@@ -3353,7 +3347,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setIsAddingCandidate(false)}
-                        className="px-3 py-1.5 text-slate-400 hover:text-white text-xs font-semibold"
+                        className="px-3 py-1.5 text-ink-muted hover:text-ink text-xs font-semibold"
                       >
                         Скасувати
                       </button>
@@ -3370,28 +3364,28 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                 {/* Candidate List Cards */}
                 <div className="space-y-2.5">
                   {assignedCandidates.length === 0 ? (
-                    <div className="text-center py-8 text-slate-500 text-xs">
+                    <div className="text-center py-8 text-ink-muted text-xs">
                       Кандидатів ще не додано. Натисніть "+ Додати кандидата"
                     </div>
                   ) : (
                     assignedCandidates.map(c => (
                       <div
                         key={c.id}
-                        className="p-3.5 bg-slate-900/90 border border-slate-800 hover:border-slate-700/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition"
+                        className="p-3.5 bg-surface border border-line hover:border-line rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-xs font-bold text-purple-300 flex-shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-xs font-bold text-purple-700 dark:text-purple-300 flex-shrink-0">
                             {c.name.slice(0, 1)}
                           </div>
                           <div>
-                            <div className="font-bold text-white text-xs flex items-center gap-1.5">
+                            <div className="font-bold text-ink text-xs flex items-center gap-1.5">
                               <span>{c.name}</span>
-                              <span className="text-[10px] text-slate-500">({c.country})</span>
+                              <span className="text-[10px] text-ink-muted">({c.country})</span>
                             </div>
-                            <div className="text-[11px] text-slate-400 font-medium flex items-center gap-2 mt-0.5">
+                            <div className="text-[11px] text-ink-muted font-medium flex items-center gap-2 mt-0.5">
                               <span>{c.profession}</span>
-                              <span className="text-slate-600">•</span>
-                              <span className="text-[10px] font-semibold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-1.5 py-0.5 rounded flex items-center gap-1">
+                              <span className="text-ink-muted">•</span>
+                              <span className="text-[10px] font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-1.5 py-0.5 rounded flex items-center gap-1">
                                 <FileText className="w-2.5 h-2.5" /> Резюме (PDF)
                               </span>
                             </div>
@@ -3402,7 +3396,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                           <select
                             value={c.status}
                             onChange={(e) => handleUpdateCandidateStatus(c.id, e.target.value)}
-                            className="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1 text-[11px] font-bold text-purple-300 focus:outline-none"
+                            className="bg-subtle border border-line rounded-xl px-2.5 py-1 text-[11px] font-bold text-purple-700 dark:text-purple-300 focus:outline-none"
                           >
                             <option value="Кваліфіковано / Резюме">Кваліфіковано</option>
                             <option value="Оформлення візи D">Оформлення візи D</option>
@@ -3415,7 +3409,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleDeleteCandidate(c.id)}
-                            className="p-1 text-slate-500 hover:text-rose-400 transition"
+                            className="p-1 text-ink-muted hover:text-rose-400 transition"
                             title="Видалити з пулу"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -3430,19 +3424,19 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               /* Enterprise Documents & Contracts Manager */
               <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4">
                 {/* Upload Document Box */}
-                <div className="bg-[#111726] border border-cyan-500/30 rounded-2xl p-4 space-y-3">
+                <div className="bg-surface border border-cyan-500/30 rounded-2xl p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                        <FileText className="w-3.5 h-3.5 text-cyan-400" />
+                      <h4 className="text-xs font-bold text-ink uppercase tracking-wider flex items-center gap-1.5">
+                        <FileText className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                         <span>Документообіг підприємства</span>
                       </h4>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-ink-muted">
                         Договори, бриф-заявки, рахунки 4х25% та акти в хмарному сховищі Cloudinary з авто-стисненням (0$ Free Tier)
                       </p>
                     </div>
 
-                    <label className="cursor-pointer px-3.5 py-1.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-xl text-xs font-bold transition shadow-md shadow-cyan-600/30 flex items-center gap-1.5">
+                    <label className="cursor-pointer px-3.5 py-1.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-ink rounded-xl text-xs font-bold transition shadow-md shadow-cyan-600/30 flex items-center gap-1.5">
                       <UploadCloud className="w-3.5 h-3.5" />
                       <span>{isUploadingDoc ? 'Стиснення та завантаження...' : '+ Додати документ'}</span>
                       <input
@@ -3458,11 +3452,11 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
                   {/* Category Selector */}
                   <div className="flex items-center gap-2 pt-1">
-                    <span className="text-[11px] text-slate-400 font-semibold">Категорія файлу:</span>
+                    <span className="text-[11px] text-ink-muted font-semibold">Категорія файлу:</span>
                     <select
                       value={docCategory}
                       onChange={(e) => setDocCategory(e.target.value)}
-                      className="bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1 text-xs text-cyan-300 font-semibold focus:outline-none focus:border-cyan-500"
+                      className="bg-surface border border-line rounded-xl px-2.5 py-1 text-xs text-cyan-700 dark:text-cyan-300 font-semibold focus:outline-none focus:border-cyan-500"
                     >
                       <option value="Договір з підприємством">⚖️ Договір з підприємством</option>
                       <option value="Заявка на підбір (Бриф)">📋 Заявка на підбір (Бриф)</option>
@@ -3476,7 +3470,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                 {/* Document List */}
                 <div className="space-y-2.5">
                   {documentsList.length === 0 ? (
-                    <div className="text-center py-12 text-slate-500 text-xs">
+                    <div className="text-center py-12 text-ink-muted text-xs">
                       Документів ще не завантажено. Натисніть «+ Додати документ»
                     </div>
                   ) : (
@@ -3488,42 +3482,42 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       return (
                         <div
                           key={doc.id}
-                          className="p-3.5 bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition"
+                          className="p-3.5 bg-surface border border-line hover:border-line rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition"
                         >
                           <div className="flex items-center gap-3">
                             <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold border flex-shrink-0 ${
                               isContract
-                                ? 'bg-purple-500/20 text-purple-300 border-purple-500/30'
+                                ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/30'
                                 : isBrief
-                                ? 'bg-blue-500/20 text-blue-300 border-blue-500/30'
+                                ? 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30'
                                 : isInvoice
-                                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-                                : 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30'
+                                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                                : 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border-cyan-500/30'
                             }`}>
                               <FileText className="w-4 h-4" />
                             </div>
 
                             <div>
-                              <div className="font-bold text-white text-xs flex items-center gap-2">
+                              <div className="font-bold text-ink text-xs flex items-center gap-2">
                                 <span className="truncate max-w-[240px] sm:max-w-md">{doc.name}</span>
                                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                                   isContract
-                                    ? 'bg-purple-500/10 text-purple-300 border-purple-500/30'
+                                    ? 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30'
                                     : isBrief
-                                    ? 'bg-blue-500/10 text-blue-300 border-blue-500/30'
+                                    ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30'
                                     : isInvoice
-                                    ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-                                    : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'
+                                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                                    : 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/30'
                                 }`}>
                                   {doc.category}
                                 </span>
                               </div>
 
-                              <div className="text-[11px] text-slate-400 flex items-center gap-3 mt-0.5">
+                              <div className="text-[11px] text-ink-muted flex items-center gap-3 mt-0.5">
                                 <span>{doc.sizeKb} KB</span>
                                 <span>•</span>
                                 <span>{new Date(doc.uploadedAt).toLocaleDateString()} {new Date(doc.uploadedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                                <span className="text-emerald-400 font-medium flex items-center gap-0.5 text-[10px]">
+                                <span className="text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-0.5 text-[10px]">
                                   <Check className="w-3 h-3" /> Стиснено в хмарі
                                 </span>
                               </div>
@@ -3535,16 +3529,16 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                               href={doc.url}
                               target="_blank"
                               rel="noreferrer"
-                              className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
+                              className="px-3 py-1.5 bg-subtle hover:bg-hover text-ink rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
                             >
-                              <Download className="w-3.5 h-3.5 text-cyan-400" />
+                              <Download className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                               <span>Відкрити / Скачати</span>
                             </a>
 
                             <button
                               type="button"
                               onClick={() => handleDeleteDocument(doc.id)}
-                              className="p-1.5 text-slate-500 hover:text-rose-400 transition"
+                              className="p-1.5 text-ink-muted hover:text-rose-400 transition"
                               title="Видалити документ"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -3560,7 +3554,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               /* Timeline Stream */
               <div className="flex-1 p-4 overflow-y-auto space-y-3.5">
                 {displayedTimelineItems.length === 0 ? (
-                  <div className="text-center py-12 text-slate-500 text-xs">
+                  <div className="text-center py-12 text-ink-muted text-xs">
                     {activeTab === 'chat'
                       ? 'Повідомлень у чаті месенджерів (WhatsApp / Telegram) поки немає. Напишіть повідомлення в полі нижче!'
                       : activeTab === 'notes'
@@ -3584,11 +3578,11 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         >
                           <div className="flex items-center gap-2 mb-1">
                             <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                              isWhatsApp ? 'bg-emerald-500/20 text-emerald-400' : 'bg-sky-500/20 text-sky-400'
+                              isWhatsApp ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400' : 'bg-sky-500/20 text-sky-600 dark:text-sky-400'
                             }`}>
                               {isWhatsApp ? 'WhatsApp' : 'Telegram'}
                             </span>
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-ink-muted">
                               {isOutgoing 
                                 ? 'Менеджер' 
                                 : ((deal?.contact?.name && !deal.contact.name.startsWith('+') && !deal.contact.name.startsWith('Клієнт (+') && !deal.contact.name.startsWith('Вихідний дзвінок') && !deal.contact.name.startsWith('Вхідний дзвінок') && deal.contact.name !== 'Користувач Telegram' && deal.contact.name !== 'Новий лід' && deal.contact.name !== 'Не вказано')
@@ -3597,7 +3591,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                                         ? item.senderName
                                         : (deal?.contact?.phone || deal?.contact?.whatsapp || item.senderPhone || 'Клієнт')))}
                             </span>
-                            <span className="text-[10px] text-slate-500 flex items-center gap-1">
+                            <span className="text-[10px] text-ink-muted flex items-center gap-1">
                               {new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                               {isOutgoing && (
                                 <span className="inline-flex items-center ml-0.5" title={
@@ -3606,13 +3600,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                                   item.status === 'sent' ? 'Надіслано (1 сіра галочка)' : 'Відправка...'
                                 }>
                                   {item.status === 'read' ? (
-                                    <CheckCheck className="w-3.5 h-3.5 text-cyan-400" />
+                                    <CheckCheck className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                                   ) : item.status === 'delivered' ? (
-                                    <CheckCheck className="w-3.5 h-3.5 text-slate-400" />
+                                    <CheckCheck className="w-3.5 h-3.5 text-ink-muted" />
                                   ) : item.status === 'sent' ? (
-                                    <Check className="w-3.5 h-3.5 text-slate-400" />
+                                    <Check className="w-3.5 h-3.5 text-ink-muted" />
                                   ) : (
-                                    <Clock className="w-3 h-3 text-slate-500 animate-pulse" />
+                                    <Clock className="w-3 h-3 text-ink-muted animate-pulse" />
                                   )}
                                 </span>
                               )}
@@ -3629,22 +3623,22 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                               />
                             </div>
                           ) : isVideo && item.mediaUrl ? (
-                            <div className="max-w-xs sm:max-w-sm rounded-2xl overflow-hidden border border-slate-700 bg-black shadow-xl">
+                            <div className="max-w-xs sm:max-w-sm rounded-2xl overflow-hidden border border-line bg-black shadow-xl">
                               <video
                                 controls
                                 preload="metadata"
                                 src={resolveMediaUrl(item.mediaUrl)}
                                 className="w-full max-h-64 object-contain bg-black rounded-t-2xl"
                               />
-                              <div className="p-2.5 bg-slate-900 flex items-center justify-between text-xs text-slate-300 border-t border-slate-800">
+                              <div className="p-2.5 bg-surface flex items-center justify-between text-xs text-ink-2 border-t border-line">
                                 <div className="flex items-center gap-1.5 truncate">
-                                  <Video className="w-4 h-4 text-rose-400 flex-shrink-0" />
+                                  <Video className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0" />
                                   <span className="truncate font-medium">{item.text?.replace(/^🎥\s*/, '') || 'Відео'}</span>
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => setViewingMedia({ url: resolveMediaUrl(item.mediaUrl), type: 'video', title: item.text || 'Відеоповідомлення', messageId: item.id, channel: item.channel })}
-                                  className="p-1 hover:text-blue-400 text-slate-400 hover:bg-slate-800 rounded-lg transition ml-2 flex-shrink-0"
+                                  className="p-1 hover:text-blue-400 text-ink-muted hover:bg-subtle rounded-lg transition ml-2 flex-shrink-0"
                                   title="Відкрити у вікні перегляду"
                                 >
                                   <Maximize2 className="w-4 h-4" />
@@ -3654,7 +3648,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                           ) : isImage && item.mediaUrl ? (
                             <div
                               onClick={() => setViewingMedia({ url: resolveMediaUrl(item.mediaUrl), type: 'image', title: 'Фото від клієнта', messageId: item.id, channel: item.channel })}
-                              className="cursor-pointer max-w-xs rounded-2xl overflow-hidden border border-slate-700 shadow-md hover:opacity-90 transition"
+                              className="cursor-pointer max-w-xs rounded-2xl overflow-hidden border border-line shadow-md hover:opacity-90 transition"
                             >
                               <img src={resolveMediaUrl(item.mediaUrl)} alt="Зображення" className="w-full object-cover max-h-48" />
                             </div>
@@ -3677,16 +3671,16 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                                 } ${
                                   isOutgoing
                                     ? isWhatsApp
-                                      ? 'bg-[#005c4b] text-white'
-                                      : 'bg-[#2b5278] text-white'
-                                    : 'bg-[#202c33] text-slate-100'
+                                      ? 'bg-surface text-ink'
+                                      : 'bg-[#2b5278] text-ink'
+                                    : 'bg-[#202c33] text-ink'
                                 }`}
                               >
                                 {isFile && item.mediaUrl ? (
                                   <div className="flex items-center gap-2 font-semibold">
-                                    <FileText className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+                                    <FileText className="w-4 h-4 text-emerald-700 dark:text-emerald-300 flex-shrink-0" />
                                     <span className="underline">{item.text || 'Документ'}</span>
-                                    <ExternalLink className="w-3 h-3 text-slate-300 flex-shrink-0 ml-1" />
+                                    <ExternalLink className="w-3 h-3 text-ink-2 flex-shrink-0 ml-1" />
                                   </div>
                                 ) : (
                                   <p className="leading-relaxed whitespace-pre-line select-text">
@@ -3697,10 +3691,10 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                               <button
                                 type="button"
                                 onClick={(e) => handleCopyText(item.id, item.text || '', e)}
-                                className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-slate-800 text-slate-500 hover:text-white transition flex-shrink-0"
+                                className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-subtle text-ink-muted hover:text-ink transition flex-shrink-0"
                                 title={copiedItemTextId === item.id ? "Скопійовано!" : "Скопіювати"}
                               >
-                                {copiedItemTextId === item.id ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                                {copiedItemTextId === item.id ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3 h-3" />}
                               </button>
                             </div>
                           )}
@@ -3743,28 +3737,28 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                           key={item.id}
                           className={`rounded-2xl p-3.5 text-xs space-y-2 transition select-text shadow-sm border ${
                             isMissed
-                              ? 'bg-rose-950/30 border-rose-500/40 shadow-[0_0_15px_rgba(244,63,94,0.12)]'
+                              ? 'bg-rose-500/10 border-rose-500/40 shadow-xs'
                               : isInbound
-                              ? 'bg-emerald-950/30 border-emerald-500/35 shadow-[0_0_15px_rgba(16,185,129,0.1)]'
-                              : 'bg-sky-950/30 border-sky-500/35 shadow-[0_0_15px_rgba(14,165,233,0.1)]'
+                              ? 'bg-emerald-500/10 border-emerald-500/35 shadow-xs'
+                              : 'bg-sky-500/10 border-sky-500/35 shadow-xs'
                           }`}
                         >
-                          <div className="flex items-center justify-between text-slate-400 flex-wrap gap-2">
+                          <div className="flex items-center justify-between text-ink-muted flex-wrap gap-2">
                             <div className="flex items-center gap-2 flex-wrap">
                               {/* Distinct Direction Badge with matching icon */}
                               {isMissed ? (
-                                <span className="px-2.5 py-1 rounded-xl bg-rose-500/20 text-rose-300 font-bold text-[11px] flex items-center gap-1.5 border border-rose-500/40 shadow-sm animate-pulse">
-                                  <PhoneMissed className="w-3.5 h-3.5 text-rose-400 flex-shrink-0" />
+                                <span className="px-2.5 py-1 rounded-xl bg-rose-500/20 text-rose-700 dark:text-rose-300 font-bold text-[11px] flex items-center gap-1.5 border border-rose-500/40 shadow-sm animate-pulse">
+                                  <PhoneMissed className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 flex-shrink-0" />
                                   <span>Пропущений дзвінок</span>
                                 </span>
                               ) : isInbound ? (
-                                <span className="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold text-[11px] flex items-center gap-1.5 border border-emerald-500/40 shadow-sm">
-                                  <PhoneIncoming className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                                <span className="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold text-[11px] flex items-center gap-1.5 border border-emerald-500/40 shadow-sm">
+                                  <PhoneIncoming className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                                   <span>Вхідний дзвінок</span>
                                 </span>
                               ) : (
-                                <span className="px-2.5 py-1 rounded-xl bg-sky-500/20 text-sky-300 font-bold text-[11px] flex items-center gap-1.5 border border-sky-500/40 shadow-sm">
-                                  <PhoneOutgoing className="w-3.5 h-3.5 text-sky-400 flex-shrink-0" />
+                                <span className="px-2.5 py-1 rounded-xl bg-sky-500/20 text-sky-700 dark:text-sky-300 font-bold text-[11px] flex items-center gap-1.5 border border-sky-500/40 shadow-sm">
+                                  <PhoneOutgoing className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 flex-shrink-0" />
                                   <span>Вихідний дзвінок</span>
                                 </span>
                               )}
@@ -3772,22 +3766,22 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                               {/* Channel badge */}
                               <span className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border ${
                                 isWhatsAppCall 
-                                  ? 'bg-[#25D366]/15 text-emerald-300 border-[#25D366]/30' 
-                                  : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+                                  ? 'bg-[#25D366]/15 text-emerald-700 dark:text-emerald-300 border-[#25D366]/30' 
+                                  : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30'
                               }`}>
                                 {isWhatsAppCall ? 'WhatsApp Call' : 'GSM SIM'}
                               </span>
 
-                              <span className="font-semibold text-slate-300 text-[11px]">
+                              <span className="font-semibold text-ink-2 text-[11px]">
                                 {item.user?.name || (isInbound ? 'Клієнт' : 'Менеджер')}
                               </span>
                             </div>
 
                             {/* Exact Timestamp Display with seconds */}
-                            <div className="flex items-center gap-2 text-slate-400 text-[11px] font-mono font-medium">
-                              <span className="text-slate-300 font-semibold">{exactDateDisplay}</span>
-                              <span className="text-slate-500">•</span>
-                              <span className="text-amber-300/90 font-bold bg-black/30 px-2 py-0.5 rounded-md border border-white/5">
+                            <div className="flex items-center gap-2 text-ink-muted text-[11px] font-mono font-medium">
+                              <span className="text-ink-2 font-semibold">{exactDateDisplay}</span>
+                              <span className="text-ink-muted">•</span>
+                              <span className="text-amber-700 dark:text-amber-300/90 font-bold bg-black/30 px-2 py-0.5 rounded-md border border-line">
                                 🕒 {exactTimeDisplay}
                               </span>
                             </div>
@@ -3804,19 +3798,19 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                               <div className="flex items-center justify-between gap-3 flex-wrap">
                                 <div className="flex items-center gap-2 text-xs flex-wrap">
                                   {targetPhone && (
-                                    <span className="font-mono font-bold text-white bg-black/40 px-2 py-0.5 rounded-md border border-white/10 shadow-sm">
+                                    <span className="font-mono font-bold text-ink bg-black/40 px-2 py-0.5 rounded-md border border-line shadow-sm">
                                       {targetPhone}
                                     </span>
                                   )}
-                                  <span className="text-slate-300 font-medium">{directionText}</span>
+                                  <span className="text-ink-2 font-medium">{directionText}</span>
                                   {!isAutoNote && noteText.trim() && (
-                                    <p className="w-full text-slate-200 mt-1 leading-relaxed whitespace-pre-line select-text">
+                                    <p className="w-full text-ink mt-1 leading-relaxed whitespace-pre-line select-text">
                                       {noteText}
                                     </p>
                                   )}
                                 </div>
                                 {durationStr && !isMissed && (
-                                  <span className="px-2 py-0.5 rounded-md bg-white/[0.06] text-slate-300 text-[10px] font-mono font-bold whitespace-nowrap border border-white/10">
+                                  <span className="px-2 py-0.5 rounded-md bg-subtle text-ink-2 text-[10px] font-mono font-bold whitespace-nowrap border border-line">
                                     ⏱️ {durationStr}
                                   </span>
                                 )}
@@ -3826,7 +3820,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
                           {/* Recording Audio Player if audio recording exists */}
                           {recordingUrl && (
-                            <div className="mt-2 p-2 bg-[#060a14] border border-blue-500/30 rounded-xl flex items-center justify-between gap-2 shadow-inner">
+                            <div className="mt-2 p-2 bg-surface border border-blue-500/30 rounded-xl flex items-center justify-between gap-2 shadow-inner">
                               <audio 
                                 controls 
                                 src={resolveMediaUrl(recordingUrl)} 
@@ -3839,7 +3833,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                                 target="_blank"
                                 rel="noreferrer"
                                 title="Завантажити аудіозапис"
-                                className="p-1.5 text-slate-400 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition flex-shrink-0"
+                                className="p-1.5 text-ink-muted hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition flex-shrink-0"
                               >
                                 <Download className="w-3.5 h-3.5" />
                               </a>
@@ -3854,38 +3848,38 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         key={item.id}
                         className={`rounded-2xl p-3 text-xs space-y-1.5 transition select-text cursor-text group/note relative ${
                           isAudit
-                            ? 'bg-indigo-950/30 border border-indigo-500/30'
-                            : 'bg-slate-900/80 border border-slate-800'
+                            ? 'bg-indigo-500/10 border border-indigo-500/30'
+                            : 'bg-surface border border-line'
                         }`}
                       >
-                        <div className="flex items-center justify-between text-slate-400">
+                        <div className="flex items-center justify-between text-ink-muted">
                           <div className="flex items-center gap-1.5">
                             {isAudit ? (
-                              <span className="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 font-bold text-[10px] flex items-center gap-1 border border-indigo-500/30">
+                              <span className="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold text-[10px] flex items-center gap-1 border border-indigo-500/30">
                                 <span>🔄</span>
                                 <span>Аудит / Історія змін</span>
                               </span>
                             ) : (
-                              <span className="font-semibold text-slate-200">
+                              <span className="font-semibold text-ink">
                                 {item.user?.name || 'Система'}
                               </span>
                             )}
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-[10px] text-slate-500">
+                            <span className="text-[10px] text-ink-muted">
                               {new Date(item.createdAt).toLocaleString('uk-UA')}
                             </span>
                             <button
                               type="button"
                               onClick={(e) => handleCopyText(item.id, item.text || item.content || '', e)}
-                              className="opacity-0 group-hover/note:opacity-100 p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition"
+                              className="opacity-0 group-hover/note:opacity-100 p-1 rounded bg-subtle hover:bg-hover text-ink-muted hover:text-ink transition"
                               title={copiedItemTextId === item.id ? "Скопійовано!" : "Скопіювати замітку"}
                             >
-                              {copiedItemTextId === item.id ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                              {copiedItemTextId === item.id ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3 h-3" />}
                             </button>
                           </div>
                         </div>
-                        <p className={`leading-relaxed whitespace-pre-line select-text ${isAudit ? 'text-indigo-200 font-medium' : 'text-slate-300'}`}>
+                        <p className={`leading-relaxed whitespace-pre-line select-text ${isAudit ? 'text-indigo-800 dark:text-indigo-200 font-medium' : 'text-ink-2'}`}>
                           {item.text || item.content}
                         </p>
                       </div>
@@ -3898,13 +3892,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             )}
 
             {/* Input / Message Bar */}
-            <div className="relative p-3 sm:p-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] border-t border-white/10 bg-slate-950/75 space-y-2.5 flex-shrink-0 backdrop-blur-2xl">
+            <div className="relative p-3 sm:p-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] border-t border-line bg-canvas space-y-2.5 flex-shrink-0 backdrop-blur-2xl">
               <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
               {activeTab === 'notes' ? (
                 /* Dedicated Voice Dictation & Note Box */
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                       <FileText className="w-3.5 h-3.5" />
                       <span>Нова замітка по угоді</span>
                     </span>
@@ -3915,7 +3909,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       className={`px-3 py-1 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
                         isDictating 
                           ? 'bg-rose-600 text-white animate-pulse' 
-                          : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 shadow-[0_0_10px_rgba(245,158,11,0.15)]'
+                          : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 shadow-[0_0_10px_rgba(245,158,11,0.15)]'
                       }`}
                     >
                       <Mic className="w-3.5 h-3.5" />
@@ -3930,14 +3924,14 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       placeholder="Надиктуйте голосом або напишіть замітку..."
                       value={noteText}
                       onChange={(e) => setNoteText(e.target.value)}
-                      className={`flex-1 bg-slate-900/60 border rounded-2xl p-2.5 text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none transition resize-none leading-relaxed overflow-y-auto ${
-                        isDictating ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-white/10 focus:border-amber-500/60 shadow-inner'
+                      className={`flex-1 bg-surface border rounded-2xl p-2.5 text-base sm:text-xs text-ink placeholder:text-ink-muted focus:outline-none transition resize-none leading-relaxed overflow-y-auto ${
+                        isDictating ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-line focus:border-amber-500/60 shadow-inner'
                       }`}
                       style={{ minHeight: '48px', maxHeight: '180px' }}
                     />
                     <button
                       type="submit"
-                      className="px-4 py-2 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1.5 self-end shadow-[0_0_12px_rgba(245,158,11,0.25)] border border-amber-400/30 active:scale-95"
+                      className="px-4 py-2 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1.5 self-end shadow-xs border border-amber-400/30 active:scale-95"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Зберегти</span>
@@ -3954,19 +3948,19 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                 /* Regular Chat Bar with File Attachment & Voice Recording */
                 <>
                   {selectedFile && (
-                    <div className="p-2 bg-[#0c1220] border border-amber-500/40 rounded-xl flex items-center justify-between text-xs text-amber-300 animate-in fade-in">
+                    <div className="p-2 bg-surface border border-amber-500/40 rounded-xl flex items-center justify-between text-xs text-amber-700 dark:text-amber-300 animate-in fade-in">
                       <div className="flex items-center gap-2 truncate">
                         {selectedFile.type.startsWith('video/') ? (
-                          <Video className="w-4 h-4 text-rose-400 flex-shrink-0" />
+                          <Video className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0" />
                         ) : (
-                          <Paperclip className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                          <Paperclip className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
                         )}
                         <span className="font-semibold truncate">
                           {selectedFile.type.startsWith('video/') ? '🎥 Відео: ' : 'Прикріплено: '}
                           {selectedFile.name}
                         </span>
                       </div>
-                      <button onClick={() => setSelectedFile(null)} className="p-1 hover:text-white">
+                      <button onClick={() => setSelectedFile(null)} className="p-1 hover:text-ink">
                         <X className="w-4 h-4" />
                       </button>
                     </div>
@@ -3974,15 +3968,15 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     {/* Left: Messengers (WhatsApp & Telegram) */}
-                    <div className="flex items-center gap-1.5 p-1 bg-[#0c1220] border border-white/[0.06] rounded-2xl">
+                    <div className="flex items-center gap-1.5 p-1 bg-surface border border-line rounded-2xl">
                       {/* WhatsApp Channel */}
                       <button
                         type="button"
                         onClick={() => setChatChannel('whatsapp')}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
                           chatChannel === 'whatsapp'
-                            ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.2)]'
-                            : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                            ? 'bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-xs'
+                            : 'text-ink-muted hover:text-ink hover:bg-hover'
                         }`}
                         title={
                           messengerStatus.whatsapp.exists
@@ -3995,11 +3989,11 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         {messengerStatus.loading ? (
                           <span className="text-[10px] opacity-60">...</span>
                         ) : messengerStatus.whatsapp.exists ? (
-                          <span className="text-[9px] bg-emerald-500/20 text-emerald-300 font-extrabold px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-extrabold px-1.5 py-0.2 rounded">
                             АКТИВНИЙ
                           </span>
                         ) : (
-                          <span className="text-[10px] text-slate-300/75 font-normal">
+                          <span className="text-[10px] text-ink-2/75 font-normal">
                             не знайдено
                           </span>
                         )}
@@ -4011,8 +4005,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         onClick={() => setChatChannel('telegram')}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
                           chatChannel === 'telegram'
-                            ? 'bg-sky-600/30 text-sky-300 border border-sky-500/40 shadow-[0_0_12px_rgba(14,165,233,0.2)]'
-                            : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                            ? 'bg-sky-600/30 text-sky-700 dark:text-sky-300 border border-sky-500/40 shadow-xs'
+                            : 'text-ink-muted hover:text-ink hover:bg-hover'
                         }`}
                         title={
                           messengerStatus.telegram.exists
@@ -4025,11 +4019,11 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         {messengerStatus.loading ? (
                           <span className="text-[10px] opacity-60">...</span>
                         ) : messengerStatus.telegram.exists ? (
-                          <span className="text-[9px] bg-sky-500/20 text-sky-300 font-extrabold px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] bg-sky-500/20 text-sky-700 dark:text-sky-300 font-extrabold px-1.5 py-0.2 rounded">
                             {messengerStatus.telegram.username || 'АКТИВНИЙ'}
                           </span>
                         ) : (
-                          <span className="text-[10px] text-slate-300/75 font-normal">
+                          <span className="text-[10px] text-ink-2/75 font-normal">
                             не знайдено
                           </span>
                         )}
@@ -4043,10 +4037,10 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         type="button"
                         onClick={() => handleGenerateAiDraft('followup')}
                         disabled={isGeneratingAiDraft}
-                        className="px-2.5 py-1.5 bg-gradient-to-r from-purple-600/20 to-indigo-600/20 hover:from-purple-600/30 hover:to-indigo-600/30 text-purple-200 border border-purple-500/30 rounded-xl transition flex items-center gap-1.5 text-xs font-semibold shadow-[0_0_10px_rgba(168,85,247,0.15)] active:scale-95"
+                        className="px-2.5 py-1.5 bg-gradient-to-r from-purple-600/20 to-indigo-600/20 hover:from-purple-600/30 hover:to-indigo-600/30 text-purple-800 dark:text-purple-200 border border-purple-500/30 rounded-xl transition flex items-center gap-1.5 text-xs font-semibold shadow-[0_0_10px_rgba(168,85,247,0.15)] active:scale-95"
                         title="Згенерувати персоналізовану відповідь за контекстом угоди через Gemini AI"
                       >
-                        <Sparkles className={`w-3.5 h-3.5 text-purple-400 ${isGeneratingAiDraft ? 'animate-spin' : ''}`} />
+                        <Sparkles className={`w-3.5 h-3.5 text-purple-600 dark:text-purple-400 ${isGeneratingAiDraft ? 'animate-spin' : ''}`} />
                         <span className="hidden sm:inline">{isGeneratingAiDraft ? 'Генерація...' : 'ШІ-чернетка'}</span>
                       </button>
 
@@ -4058,7 +4052,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                           className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border active:scale-95 ${
                             isSnippetsOpen
                               ? 'bg-blue-600 text-white border-blue-500 shadow-md'
-                              : 'bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border-white/[0.08]'
+                              : 'bg-subtle hover:bg-hover text-ink-2 border-line'
                           }`}
                           title="Швидкі шаблони повідомлень"
                         >
@@ -4068,8 +4062,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         </button>
 
                         {isSnippetsOpen && (
-                          <div className="absolute right-0 bottom-full mb-2 w-72 bg-slate-900/95 border border-white/15 rounded-2xl p-2 shadow-2xl backdrop-blur-2xl z-50 animate-in fade-in zoom-in-95 space-y-1">
-                            <div className="px-2 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                          <div className="absolute right-0 bottom-full mb-2 w-72 bg-surface border border-line rounded-2xl p-2 shadow-2xl backdrop-blur-2xl z-50 animate-in fade-in zoom-in-95 space-y-1">
+                            <div className="px-2 py-1 text-[10px] font-bold text-ink-muted uppercase tracking-wider">
                               Швидкі відповіді
                             </div>
                             {[
@@ -4086,12 +4080,12 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                                   setChatMessageText(snip.text);
                                   setIsSnippetsOpen(false);
                                 }}
-                                className="w-full text-left p-2 hover:bg-white/[0.08] rounded-xl transition group"
+                                className="w-full text-left p-2 hover:bg-hover rounded-xl transition group"
                               >
-                                <div className="text-xs font-bold text-slate-200 group-hover:text-blue-300 transition">
+                                <div className="text-xs font-bold text-ink group-hover:text-blue-300 transition">
                                   {snip.label}
                                 </div>
-                                <div className="text-[11px] text-slate-400 line-clamp-2 mt-0.5 font-normal leading-relaxed">
+                                <div className="text-[11px] text-ink-muted line-clamp-2 mt-0.5 font-normal leading-relaxed">
                                   {snip.text}
                                 </div>
                               </button>
@@ -4106,12 +4100,12 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         onClick={toggleVoiceDictation}
                         className={`p-2 rounded-xl text-xs font-bold flex items-center justify-center transition border ${
                           isDictating 
-                            ? 'bg-rose-600 text-white border-rose-500 animate-pulse shadow-[0_0_12px_rgba(244,63,94,0.4)]' 
-                            : 'bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border-white/[0.08]'
+                            ? 'bg-rose-600 text-white border-rose-500 animate-pulse shadow-xs' 
+                            : 'bg-subtle hover:bg-hover text-ink-2 border-line'
                         }`}
                         title={isDictating ? 'Зупинити голосове введення' : 'Голосове введення (диктовка)'}
                       >
-                        <Mic className="w-4 h-4 text-emerald-400" />
+                        <Mic className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       </button>
 
                       {/* Sound Toggle */}
@@ -4121,11 +4115,11 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         title={soundEnabled ? "Звукові сповіщення увімкнено (натисніть щоб вимкнути)" : "Звукові сповіщення вимкнено (натисніть щоб увімкнути)"}
                         className={`p-2 rounded-xl border transition flex items-center justify-center text-xs ${
                           soundEnabled 
-                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300 shadow-[0_0_8px_rgba(16,185,129,0.2)]' 
-                            : 'bg-white/[0.04] border-white/[0.08] text-slate-400 hover:text-slate-200'
+                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300 ' 
+                            : 'bg-subtle border-line text-ink-muted hover:text-ink'
                         }`}
                       >
-                        {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
+                        {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <VolumeX className="w-4 h-4 text-ink-muted" />}
                       </button>
                     </div>
                   </div>
@@ -4164,7 +4158,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         title="Прикріпити файл (PDF / Фото / Договір)"
-                        className="p-2.5 mb-0.5 bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-amber-400 border border-white/[0.08] rounded-2xl transition flex items-center justify-center flex-shrink-0 active:scale-95"
+                        className="p-2.5 mb-0.5 bg-subtle hover:bg-hover text-ink-2 hover:text-amber-400 border border-line rounded-2xl transition flex items-center justify-center flex-shrink-0 active:scale-95"
                       >
                         <Paperclip className="w-4 h-4" />
                       </button>
@@ -4173,7 +4167,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         type="button"
                         onClick={() => videoInputRef.current?.click()}
                         title="Надіслати відео (зустріч кандидата, огляд житла/заводу, візитка)"
-                        className="p-2.5 mb-0.5 bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-rose-400 border border-white/[0.08] rounded-2xl transition flex items-center justify-center flex-shrink-0 active:scale-95"
+                        className="p-2.5 mb-0.5 bg-subtle hover:bg-hover text-ink-2 hover:text-rose-400 border border-line rounded-2xl transition flex items-center justify-center flex-shrink-0 active:scale-95"
                       >
                         <Video className="w-4 h-4" />
                       </button>
@@ -4182,7 +4176,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         type="button"
                         onClick={() => setIsVoiceRecording(true)}
                         title="Записати голосове повідомлення"
-                        className="p-2.5 mb-0.5 bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-emerald-400 border border-white/[0.08] rounded-2xl transition flex items-center justify-center flex-shrink-0 active:scale-95"
+                        className="p-2.5 mb-0.5 bg-subtle hover:bg-hover text-ink-2 hover:text-emerald-400 border border-line rounded-2xl transition flex items-center justify-center flex-shrink-0 active:scale-95"
                       >
                         <Mic className="w-4 h-4" />
                       </button>
@@ -4208,15 +4202,15 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                             handleSendMessage();
                           }
                         }}
-                        className={`flex-1 bg-slate-900/60 border rounded-2xl px-4 py-2.5 text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none transition resize-none leading-relaxed overflow-y-auto ${
-                          isDictating ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-white/10 focus:border-blue-500/60 shadow-inner'
+                        className={`flex-1 bg-surface border rounded-2xl px-4 py-2.5 text-base sm:text-xs text-ink placeholder:text-ink-muted focus:outline-none transition resize-none leading-relaxed overflow-y-auto ${
+                          isDictating ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-line focus:border-blue-500/60 shadow-inner'
                         }`}
                         style={{ minHeight: '40px', maxHeight: '220px' }}
                       />
                       <button
                         type="submit"
                         disabled={isSendingFile}
-                        className="px-4 py-2.5 mb-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-2xl text-xs font-bold flex items-center gap-1.5 transition shadow-[0_0_16px_rgba(59,130,246,0.3)] border border-blue-400/20 flex-shrink-0 active:scale-95"
+                        className="px-4 py-2.5 mb-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-2xl text-xs font-bold flex items-center gap-1.5 transition shadow-xs border border-blue-400/20 flex-shrink-0 active:scale-95"
                       >
                         <Send className="w-3.5 h-3.5" />
                         <span>{isSendingFile ? '...' : 'Надіслати'}</span>
@@ -4228,43 +4222,47 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Tasks Checklist & Quick Client Notes */}
-          <div className={`relative h-full transition-all duration-300 ease-in-out ${
-            activeMobileTab === 'tasks_notes' ? 'block w-full' : 'hidden md:block'
+          {/* Right Inspector — Tab 2: Tasks Checklist & Quick Client Notes */}
+          <div className={`relative h-full md:order-2 md:border-l border-line bg-surface flex flex-col transition-all duration-200 ${
+            activeMobileTab === 'tasks_notes' ? 'flex w-full' : (inspectorTab === 'tasks_notes' ? 'hidden md:flex' : 'hidden')
           } ${
-            isRightExpanded 
-              ? 'md:w-[50%] lg:w-[48%] flex-shrink-0 shadow-[-12px_0_30px_rgba(0,0,0,0.5)] z-10' 
-              : isLeftExpanded 
-                ? 'md:w-[20%] lg:w-[18%] flex-shrink-0' 
-                : 'md:w-[28%] lg:w-[25%] flex-shrink-0'
+            isRightExpanded
+              ? 'md:w-[460px] lg:w-[500px] flex-shrink-0'
+              : 'md:w-[370px] lg:w-[410px] flex-shrink-0'
           }`}>
-            {/* Floating Toggle Arrow on Left Border (as requested by user with circle and arrow) */}
-            <div className="hidden md:block absolute -left-3.5 top-1/2 -translate-y-1/2 z-30">
+            {/* Desktop Inspector Switcher */}
+            <div className="hidden md:flex items-center gap-1 p-2 border-b border-line bg-surface flex-shrink-0">
               <button
                 type="button"
-                onClick={() => setIsRightExpanded(prev => !prev)}
-                className="w-7 h-7 rounded-full bg-slate-900/95 hover:bg-blue-600 text-slate-300 hover:text-white border border-white/20 hover:border-blue-400 shadow-[0_2px_12px_rgba(0,0,0,0.5)] flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 group"
-                title={isRightExpanded ? "Згорнути панель заміток та задач" : "Розширити панель заміток та задач"}
+                onClick={() => setInspectorTab('properties')}
+                className="flex-1 h-7 rounded-lg text-xs font-medium text-ink-2 hover:text-ink hover:bg-hover transition"
               >
-                <ChevronLeft className={`w-4 h-4 transition-transform duration-300 ${isRightExpanded ? 'rotate-180 text-blue-400 group-hover:text-white' : 'text-slate-300 group-hover:text-white'}`} />
+                Властивості
+              </button>
+              <button
+                type="button"
+                onClick={() => setInspectorTab('tasks_notes')}
+                className="flex-1 h-7 rounded-lg text-xs font-medium bg-subtle text-ink shadow-xs transition"
+              >
+                Завдання і замітки ({modalActiveTasks.length})
               </button>
             </div>
 
             {/* Inner Scrollable Area */}
-            <div className="h-full overflow-y-auto p-3.5 sm:p-4 space-y-4 bg-slate-950/45 backdrop-blur-xl">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-surface">
               {/* VIP Prominent Task Control Widget (Prioritized at Top of Right Column) */}
-              <div className="relative overflow-hidden bg-slate-900/50 border border-amber-500/25 rounded-2xl p-4 space-y-3.5 shadow-xl backdrop-blur-md transition-all">
+              <div className="relative overflow-hidden bg-surface border border-amber-500/25 rounded-2xl p-4 space-y-3.5 shadow-xl backdrop-blur-md transition-all">
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/30 to-transparent" />
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-amber-400" />
-                    <h3 className="text-xs font-black text-amber-300 uppercase tracking-wider">
+                    <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    <h3 className="text-xs font-black text-amber-700 dark:text-amber-300 uppercase tracking-wider">
                       Завдання
                     </h3>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0 ${
                       modalActiveTasks.length > 0 
-                        ? (isModalTaskOverdue ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-[0_0_8px_rgba(244,63,94,0.3)]' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-[0_0_8px_rgba(16,185,129,0.3)]')
-                        : 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-[0_0_8px_rgba(245,158,11,0.3)]'
+                        ? (isModalTaskOverdue ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40 ' : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 ')
+                        : 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/40 '
                     }`}>
                       {modalActiveTasks.length > 0 ? `${modalActiveTasks.length} активні` : 'Без задачі'}
                     </span>
@@ -4273,15 +4271,15 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsRightExpanded(prev => !prev)}
-                      className="hidden md:flex p-1 hover:bg-white/[0.08] text-slate-400 hover:text-white rounded-lg transition items-center gap-1 text-[10px] font-semibold flex-shrink-0"
+                      className="hidden md:flex p-1 hover:bg-hover text-ink-muted hover:text-ink rounded-lg transition items-center gap-1 text-[10px] font-semibold flex-shrink-0"
                       title={isRightExpanded ? "Згорнути панель" : "Розширити панель"}
                     >
-                      {isRightExpanded ? <Minimize2 className="w-3.5 h-3.5 text-blue-400" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                      {isRightExpanded ? <Minimize2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" /> : <Maximize2 className="w-3.5 h-3.5" />}
                     </button>
                     <button
                       type="button"
                       onClick={() => setIsAddingTask(!isAddingTask)}
-                      className="px-2.5 py-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 rounded-xl text-xs font-bold transition flex items-center gap-1 active:scale-95 shadow-sm whitespace-nowrap flex-shrink-0"
+                      className="px-2.5 py-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-bold transition flex items-center gap-1 active:scale-95 shadow-sm whitespace-nowrap flex-shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5 flex-shrink-0" />
                       <span>{isAddingTask ? 'Сховати' : 'Завдання'}</span>
@@ -4291,38 +4289,38 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
               {/* No task warning banner with 1-click action presets */}
               {modalTaskStatus === 'no_task' && (
-                <div className="p-3 bg-amber-950/40 border border-amber-500/50 rounded-xl space-y-2 animate-in fade-in shadow-[0_0_12px_rgba(245,158,11,0.15)]">
-                  <div className="flex items-center gap-2 text-amber-300 font-bold text-xs">
-                    <AlertTriangle className="w-4 h-4 text-amber-400 animate-bounce" />
+                <div className="p-3 bg-amber-500/10 border border-amber-500/50 rounded-xl space-y-2 animate-in fade-in shadow-xs">
+                  <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 font-bold text-xs">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 animate-bounce" />
                     <span>Увага! У ліда немає наступного кроку</span>
                   </div>
-                  <p className="text-[11px] text-slate-300 leading-relaxed">
+                  <p className="text-[11px] text-ink-2 leading-relaxed">
                     Клієнт без завдання швидко «остигає». Поставте наступну дію в 1 клік:
                   </p>
                   <div className="grid grid-cols-1 gap-1.5 pt-1">
                     <button
                       type="button"
                       onClick={() => handleQuickTaskPreset('Зателефонувати клієнту', 24, 'call')}
-                      className="px-3 py-2 bg-[#080c16]/80 hover:bg-amber-950/40 text-slate-200 border border-white/[0.06] hover:border-amber-500/50 rounded-xl text-left text-xs flex items-center justify-between transition group active:scale-95"
+                      className="px-3 py-2 bg-canvas hover:bg-amber-500/10 text-ink border border-line hover:border-amber-500/50 rounded-xl text-left text-xs flex items-center justify-between transition group active:scale-95"
                     >
-                      <span className="font-semibold text-slate-100 group-hover:text-amber-300">📞 Дзвінок завтра</span>
-                      <span className="text-[10px] text-slate-400 group-hover:text-amber-300 font-mono">10:00 (+24г)</span>
+                      <span className="font-semibold text-ink group-hover:text-amber-300">📞 Дзвінок завтра</span>
+                      <span className="text-[10px] text-ink-muted group-hover:text-amber-300 font-mono">10:00 (+24г)</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleQuickTaskPreset('Контроль вивчення КП та розрахунку', 48, 'meeting')}
-                      className="px-3 py-2 bg-[#080c16]/80 hover:bg-amber-950/40 text-slate-200 border border-white/[0.06] hover:border-amber-500/50 rounded-xl text-left text-xs flex items-center justify-between transition group active:scale-95"
+                      className="px-3 py-2 bg-canvas hover:bg-amber-500/10 text-ink border border-line hover:border-amber-500/50 rounded-xl text-left text-xs flex items-center justify-between transition group active:scale-95"
                     >
-                      <span className="font-semibold text-slate-100 group-hover:text-amber-300">📄 Контроль КП</span>
-                      <span className="text-[10px] text-slate-400 group-hover:text-amber-300 font-mono">+2 дні</span>
+                      <span className="font-semibold text-ink group-hover:text-amber-300">📄 Контроль КП</span>
+                      <span className="text-[10px] text-ink-muted group-hover:text-amber-300 font-mono">+2 дні</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleQuickTaskPreset('Узгодити правки до договору', 72, 'other')}
-                      className="px-3 py-2 bg-[#080c16]/80 hover:bg-amber-950/40 text-slate-200 border border-white/[0.06] hover:border-amber-500/50 rounded-xl text-left text-xs flex items-center justify-between transition group active:scale-95"
+                      className="px-3 py-2 bg-canvas hover:bg-amber-500/10 text-ink border border-line hover:border-amber-500/50 rounded-xl text-left text-xs flex items-center justify-between transition group active:scale-95"
                     >
-                      <span className="font-semibold text-slate-100 group-hover:text-amber-300">⚖️ Договір</span>
-                      <span className="text-[10px] text-slate-400 group-hover:text-amber-300 font-mono">+3 дні</span>
+                      <span className="font-semibold text-ink group-hover:text-amber-300">⚖️ Договір</span>
+                      <span className="text-[10px] text-ink-muted group-hover:text-amber-300 font-mono">+3 дні</span>
                     </button>
                   </div>
                 </div>
@@ -4330,9 +4328,9 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
               {/* Overdue alert banner if there are overdue tasks */}
               {modalTaskStatus === 'overdue' && (
-                <div className="p-2.5 bg-rose-950/40 border border-rose-500/50 rounded-xl flex items-center justify-between gap-2 animate-in fade-in shadow-[0_0_12px_rgba(244,63,94,0.2)]">
-                  <div className="flex items-center gap-2 text-rose-300 text-xs font-bold min-w-0">
-                    <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0 animate-pulse" />
+                <div className="p-2.5 bg-rose-500/10 border border-rose-500/50 rounded-xl flex items-center justify-between gap-2 animate-in fade-in shadow-xs">
+                  <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 text-xs font-bold min-w-0">
+                    <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0 animate-pulse" />
                     <span className="truncate">Є прострочені завдання! Потрібен контакт.</span>
                   </div>
                 </div>
@@ -4340,20 +4338,20 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
               {/* New Task Inline Form */}
               {isAddingTask && (
-                <form onSubmit={handleCreateTask} className="bg-[#080c16]/90 border border-amber-500/40 rounded-xl p-3 space-y-2.5 animate-in fade-in">
+                <form onSubmit={handleCreateTask} className="bg-canvas border border-amber-500/40 rounded-xl p-3 space-y-2.5 animate-in fade-in">
                   <input
                     type="text"
                     placeholder="Що саме потрібно зробити з клієнтом?"
                     value={taskText}
                     onChange={(e) => setTaskText(e.target.value)}
-                    className="w-full bg-[#0c1220] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/60"
+                    className="w-full bg-surface border border-line rounded-xl p-2.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-amber-500/60"
                     autoFocus
                   />
                   <div className="grid grid-cols-2 gap-2">
                     <select
                       value={taskType}
                       onChange={(e) => setTaskType(e.target.value)}
-                      className="bg-[#0c1220] border border-white/[0.08] rounded-xl p-2 text-xs text-white focus:outline-none focus:border-amber-500/60 cursor-pointer"
+                      className="bg-surface border border-line rounded-xl p-2 text-xs text-ink focus:outline-none focus:border-amber-500/60 cursor-pointer"
                     >
                       <option value="call">📞 Дзвінок</option>
                       <option value="meeting">🤝 Зустріч / Зум</option>
@@ -4365,21 +4363,21 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       type="datetime-local"
                       value={taskDueDate}
                       onChange={(e) => setTaskDueDate(e.target.value)}
-                      className="bg-[#0c1220] border border-white/[0.08] rounded-xl p-2 text-xs text-white focus:outline-none focus:border-amber-500/60 cursor-pointer"
+                      className="bg-surface border border-line rounded-xl p-2 text-xs text-ink focus:outline-none focus:border-amber-500/60 cursor-pointer"
                     />
                   </div>
                   <div className="flex justify-end gap-2 pt-1">
                     <button
                       type="button"
                       onClick={() => setIsAddingTask(false)}
-                      className="px-3 py-1 text-slate-400 hover:text-white text-xs font-semibold"
+                      className="px-3 py-1 text-ink-muted hover:text-ink text-xs font-semibold"
                     >
                       Скасувати
                     </button>
                     <button
                       type="submit"
                       disabled={!taskText.trim()}
-                      className="px-3.5 py-1.5 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 disabled:opacity-50 text-slate-950 rounded-xl text-xs font-bold transition shadow-[0_0_12px_rgba(245,158,11,0.25)] active:scale-95"
+                      className="px-3.5 py-1.5 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 disabled:opacity-50 text-slate-950 rounded-xl text-xs font-bold transition shadow-xs active:scale-95"
                     >
                       Зберегти завдання
                     </button>
@@ -4390,8 +4388,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               {/* Active Tasks List with Interactive Completion & Postponement */}
               <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
                 {modalSortedTasks.length === 0 ? (
-                  <div className="py-3 text-center bg-white/[0.02] rounded-xl border border-white/[0.04]">
-                    <p className="text-xs text-slate-400 italic">Активних завдань немає</p>
+                  <div className="py-3 text-center bg-subtle rounded-xl border border-line">
+                    <p className="text-xs text-ink-muted italic">Активних завдань немає</p>
                   </div>
                 ) : (
                   modalSortedTasks.map((t: any) => {
@@ -4402,8 +4400,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         key={t.id}
                         className={`p-3 rounded-xl border transition-all flex flex-col gap-2 ${
                           isOverdue
-                            ? 'bg-rose-950/25 border-rose-500/40 shadow-[0_0_10px_rgba(244,63,94,0.15)]'
-                            : 'bg-[#080c16]/80 border-white/[0.06] hover:border-white/[0.12]'
+                            ? 'bg-rose-500/10 border-rose-500/40 shadow-[0_0_10px_rgba(244,63,94,0.15)]'
+                            : 'bg-canvas border-line hover:border-line'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -4421,18 +4419,18 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                               <CheckSquare className="w-3 h-3" />
                             </button>
                             <div className="min-w-0">
-                              <p className="text-xs font-semibold text-slate-100 leading-snug">
+                              <p className="text-xs font-semibold text-ink leading-snug">
                                 {t.text}
                               </p>
                               <div className="flex items-center gap-1.5 mt-1">
                                 <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
                                   isOverdue
-                                    ? 'bg-rose-500/20 text-rose-300'
-                                    : 'bg-emerald-500/20 text-emerald-300'
+                                    ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
+                                    : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                                 }`}>
                                   {formatModalTaskTime(t.dueDate)}
                                 </span>
-                                <span className="text-[10px] text-slate-400 uppercase font-bold">
+                                <span className="text-[10px] text-ink-muted uppercase font-bold">
                                   {t.type}
                                 </span>
                               </div>
@@ -4444,7 +4442,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                             <button
                               type="button"
                               onClick={() => handlePostponeTask(t.id, t.dueDate, 24)}
-                              className="px-2 py-0.5 bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 rounded-lg text-[10px] font-bold border border-white/[0.08] transition active:scale-95"
+                              className="px-2 py-0.5 bg-subtle hover:bg-hover text-ink rounded-lg text-[10px] font-bold border border-line transition active:scale-95"
                               title="Перенести на +1 день"
                             >
                               +1д
@@ -4452,7 +4450,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                             <button
                               type="button"
                               onClick={() => handlePostponeTask(t.id, t.dueDate, 48)}
-                              className="px-2 py-0.5 bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 rounded-lg text-[10px] font-bold border border-white/[0.08] transition active:scale-95"
+                              className="px-2 py-0.5 bg-subtle hover:bg-hover text-ink rounded-lg text-[10px] font-bold border border-line transition active:scale-95"
                               title="Перенести на +2 дні"
                             >
                               +2д
@@ -4462,13 +4460,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
                         {/* Inline Task Completion Drawer: Enter Call Result & Save */}
                         {isCompletingThis && (
-                          <div className="mt-1 pt-2 border-t border-white/[0.08] space-y-2 animate-in fade-in">
-                            <div className="flex items-center justify-between text-[11px] text-amber-300 font-semibold">
+                          <div className="mt-1 pt-2 border-t border-line space-y-2 animate-in fade-in">
+                            <div className="flex items-center justify-between text-[11px] text-amber-700 dark:text-amber-300 font-semibold">
                               <span>📝 Що відповів клієнт? (Результат):</span>
                               <button
                                 type="button"
                                 onClick={() => setCompletingTaskId(null)}
-                                className="text-slate-400 hover:text-white"
+                                className="text-ink-muted hover:text-ink"
                               >
                                 <X className="w-3.5 h-3.5" />
                               </button>
@@ -4478,14 +4476,14 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                               value={taskCompleteResultText}
                               onChange={(e) => setTaskCompleteResultText(e.target.value)}
                               placeholder="Наприклад: КП погодив, чекає рахунок / передзвонити завтра о 14:00..."
-                              className="w-full bg-[#0c1220] border border-amber-500/50 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none"
+                              className="w-full bg-surface border border-amber-500/50 rounded-xl p-2.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-amber-400 resize-none"
                               autoFocus
                             />
                             <div className="flex items-center justify-end gap-2">
                               <button
                                 type="button"
                                 onClick={() => handleToggleTask(t.id, false)}
-                                className="px-2.5 py-1 text-slate-400 hover:text-slate-200 text-xs"
+                                className="px-2.5 py-1 text-ink-muted hover:text-ink text-xs"
                               >
                                 Без результату
                               </button>
@@ -4513,24 +4511,24 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               const clientNotesOnly = (deal.notes || []).filter((n: any) => n.type !== 'call_record' && n.type !== 'call' && !(n.content && (n.content.includes('дзвінок') || n.content.includes('SIM-карт') || n.content.includes('📞'))));
 
               return (
-                <div className="relative overflow-hidden bg-slate-900/50 border border-white/10 hover:border-amber-500/30 rounded-2xl p-4 space-y-3.5 shadow-xl backdrop-blur-md flex-1 flex flex-col transition-all">
+                <div className="relative overflow-hidden bg-surface border border-line hover:border-amber-500/30 rounded-2xl p-4 space-y-3.5 shadow-xl backdrop-blur-md flex-1 flex flex-col transition-all">
                   <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/25 to-transparent" />
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-amber-400" />
+                    <h3 className="text-xs font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                       <span>Замітки по клієнту</span>
                     </h3>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-semibold text-slate-400 px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
+                      <span className="text-[11px] font-semibold text-ink-muted px-2 py-0.5 rounded-full bg-subtle border border-line">
                         {clientNotesOnly.length} записів
                       </span>
                       <button
                         type="button"
                         onClick={() => setIsRightExpanded(prev => !prev)}
-                        className="hidden md:flex p-1 hover:bg-white/[0.08] text-slate-400 hover:text-white rounded-lg transition items-center gap-1"
+                        className="hidden md:flex p-1 hover:bg-hover text-ink-muted hover:text-ink rounded-lg transition items-center gap-1"
                         title={isRightExpanded ? "Згорнути панель" : "Розширити панель заміток"}
                       >
-                        {isRightExpanded ? <Minimize2 className="w-3.5 h-3.5 text-blue-400" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                        {isRightExpanded ? <Minimize2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" /> : <Maximize2 className="w-3.5 h-3.5" />}
                       </button>
                     </div>
                   </div>
@@ -4543,8 +4541,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       placeholder={isDictatingQuickNote ? "Слухаю голос... Говоріть деталі розмови..." : "Запишіть важливі деталі, умови, домовленості або статус клієнта..."}
                       value={quickNoteText}
                       onChange={(e) => setQuickNoteText(e.target.value)}
-                      className={`w-full bg-slate-950/60 border rounded-2xl p-3 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none transition resize-none leading-relaxed overflow-y-auto ${
-                        isDictatingQuickNote ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-white/10 focus:border-amber-500/60 shadow-inner'
+                      className={`w-full bg-canvas border rounded-2xl p-3 text-xs sm:text-sm text-ink placeholder:text-ink-muted focus:outline-none transition resize-none leading-relaxed overflow-y-auto ${
+                        isDictatingQuickNote ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-line focus:border-amber-500/60 shadow-inner'
                       }`}
                       style={{ minHeight: '68px', maxHeight: '200px' }}
                     />
@@ -4554,19 +4552,19 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         onClick={toggleQuickNoteDictation}
                         className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition active:scale-95 whitespace-nowrap flex-shrink-0 ${
                           isDictatingQuickNote
-                            ? 'bg-rose-600 text-white border-rose-500 animate-pulse shadow-[0_0_12px_rgba(244,63,94,0.4)]'
-                            : 'bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border-white/[0.08]'
+                            ? 'bg-rose-600 text-white border-rose-500 animate-pulse shadow-xs'
+                            : 'bg-subtle hover:bg-hover text-ink-2 hover:text-ink border-line'
                         }`}
                         title={isDictatingQuickNote ? "Слухаю... Натисніть щоб зупинити" : "Надиктувати замітку голосом"}
                       >
-                        <Mic className={`w-3.5 h-3.5 flex-shrink-0 ${isDictatingQuickNote ? 'text-white' : 'text-emerald-400'}`} />
+                        <Mic className={`w-3.5 h-3.5 flex-shrink-0 ${isDictatingQuickNote ? 'text-ink' : 'text-emerald-600 dark:text-emerald-400'}`} />
                         <span className="text-xs">{isDictatingQuickNote ? 'Слухаю...' : 'Надиктувати'}</span>
                       </button>
 
                       <button
                         type="submit"
                         disabled={isSavingQuickNote || !quickNoteText.trim()}
-                        className="px-3 py-1.5 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-[0_0_12px_rgba(245,158,11,0.25)] border border-amber-400/30 active:scale-95 whitespace-nowrap flex-shrink-0"
+                        className="px-3 py-1.5 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs border border-amber-400/30 active:scale-95 whitespace-nowrap flex-shrink-0"
                       >
                         <Plus className="w-3.5 h-3.5 flex-shrink-0" />
                         <span>{isSavingQuickNote ? 'Збереження...' : 'Додати замітку'}</span>
@@ -4577,10 +4575,10 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                   {/* Spacious Notes List with high readability */}
                   <div className="space-y-2.5 min-h-[260px] max-h-[500px] xl:max-h-[620px] overflow-y-auto pr-1">
                     {clientNotesOnly.length === 0 ? (
-                      <div className="py-8 text-center bg-white/[0.02] rounded-2xl border border-white/[0.04] space-y-2">
-                        <FileText className="w-8 h-8 text-slate-600 mx-auto" />
-                        <p className="text-xs text-slate-400">Поки немає заміток по цьому клієнту</p>
-                        <p className="text-[11px] text-slate-500">Зафіксуйте першу домовленість у формі вище</p>
+                      <div className="py-8 text-center bg-subtle rounded-2xl border border-line space-y-2">
+                        <FileText className="w-8 h-8 text-ink-muted mx-auto" />
+                        <p className="text-xs text-ink-muted">Поки немає заміток по цьому клієнту</p>
+                        <p className="text-[11px] text-ink-muted">Зафіксуйте першу домовленість у формі вище</p>
                       </div>
                     ) : (
                       clientNotesOnly.map((n: any) => {
@@ -4610,47 +4608,47 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         className={`p-3.5 border rounded-2xl space-y-2 group transition shadow-sm ${
                           isCall 
                             ? isMissed
-                              ? 'border-rose-500/40 bg-rose-950/20 shadow-[0_0_12px_rgba(244,63,94,0.1)]'
+                              ? 'border-rose-500/40 bg-rose-500/10 shadow-xs'
                               : isInbound
-                              ? 'border-emerald-500/35 bg-emerald-950/20 shadow-[0_0_12px_rgba(16,185,129,0.1)]'
-                              : 'border-sky-500/35 bg-sky-950/20 shadow-[0_0_12px_rgba(14,165,233,0.1)]'
-                            : 'bg-[#080c16]/80 border-white/[0.06] hover:border-amber-500/30'
+                              ? 'border-emerald-500/35 bg-emerald-500/10 shadow-xs'
+                              : 'border-sky-500/35 bg-sky-500/10 shadow-xs'
+                            : 'bg-canvas border-line hover:border-amber-500/30'
                         }`}
                       >
-                        <div className="flex items-center justify-between text-xs text-slate-400 flex-wrap gap-1.5">
+                        <div className="flex items-center justify-between text-xs text-ink-muted flex-wrap gap-1.5">
                           <div className="flex items-center gap-2 font-bold flex-wrap">
                             {isCall ? (
                               <div className="flex items-center gap-1.5">
                                 {isMissed ? (
-                                  <span className="px-2 py-0.5 rounded-lg bg-rose-500/20 text-rose-300 font-bold text-[10px] flex items-center gap-1 border border-rose-500/30 animate-pulse">
-                                    <PhoneMissed className="w-3 h-3 text-rose-400" />
+                                  <span className="px-2 py-0.5 rounded-lg bg-rose-500/20 text-rose-700 dark:text-rose-300 font-bold text-[10px] flex items-center gap-1 border border-rose-500/30 animate-pulse">
+                                    <PhoneMissed className="w-3 h-3 text-rose-600 dark:text-rose-400" />
                                     <span>Пропущений</span>
                                   </span>
                                 ) : isInbound ? (
-                                  <span className="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-[10px] flex items-center gap-1 border border-emerald-500/30">
-                                    <PhoneIncoming className="w-3 h-3 text-emerald-400" />
+                                  <span className="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold text-[10px] flex items-center gap-1 border border-emerald-500/30">
+                                    <PhoneIncoming className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                                     <span>Вхідний</span>
                                   </span>
                                 ) : (
-                                  <span className="px-2 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 font-bold text-[10px] flex items-center gap-1 border border-sky-500/30">
-                                    <PhoneOutgoing className="w-3 h-3 text-sky-400" />
+                                  <span className="px-2 py-0.5 rounded-lg bg-sky-500/20 text-sky-700 dark:text-sky-300 font-bold text-[10px] flex items-center gap-1 border border-sky-500/30">
+                                    <PhoneOutgoing className="w-3 h-3 text-sky-600 dark:text-sky-400" />
                                     <span>Вихідний</span>
                                   </span>
                                 )}
 
                                 <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${
                                   isWhatsAppCall 
-                                    ? 'bg-[#25D366]/15 text-emerald-300 border-[#25D366]/30' 
-                                    : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+                                    ? 'bg-[#25D366]/15 text-emerald-700 dark:text-emerald-300 border-[#25D366]/30' 
+                                    : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30'
                                 }`}>
                                   {isWhatsAppCall ? 'WhatsApp' : 'GSM'}
                                 </span>
 
-                                <span className="text-slate-300 text-[11px] font-semibold">{n.user?.name || (isInbound ? 'Клієнт' : 'Менеджер')}</span>
+                                <span className="text-ink-2 text-[11px] font-semibold">{n.user?.name || (isInbound ? 'Клієнт' : 'Менеджер')}</span>
                               </div>
                             ) : (
-                              <div className="flex items-center gap-2 text-amber-300">
-                                <span className="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center text-[10px] font-black uppercase border border-amber-500/30">
+                              <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300">
+                                <span className="w-6 h-6 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center text-[10px] font-black uppercase border border-amber-500/30">
                                   {(n.user?.name || 'М').charAt(0)}
                                 </span>
                                 <span>{n.user?.name || 'Менеджер'}</span>
@@ -4658,13 +4656,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                             )}
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-[11px] font-mono text-amber-300/90 font-bold bg-black/40 px-2 py-0.5 rounded-md border border-white/5">
+                            <span className="text-[11px] font-mono text-amber-700 dark:text-amber-300/90 font-bold bg-black/40 px-2 py-0.5 rounded-md border border-line">
                               🕒 {exactTimeDisplay} ({exactDateDisplay})
                             </span>
                             <button
                               type="button"
                               onClick={() => handleDeleteNote(n.id)}
-                              className="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition"
+                              className="opacity-0 group-hover:opacity-100 p-1 text-ink-muted hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition"
                               title="Видалити замітку"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -4673,11 +4671,11 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         </div>
 
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-slate-100 leading-relaxed whitespace-pre-line text-xs sm:text-sm pl-0.5 flex-1">
+                          <p className="text-ink leading-relaxed whitespace-pre-line text-xs sm:text-sm pl-0.5 flex-1">
                             {n.content}
                           </p>
                           {durationStr && !isMissed && (
-                            <span className="px-2 py-0.5 rounded-md bg-white/[0.06] text-slate-300 text-[10px] font-mono font-bold whitespace-nowrap border border-white/10">
+                            <span className="px-2 py-0.5 rounded-md bg-subtle text-ink-2 text-[10px] font-mono font-bold whitespace-nowrap border border-line">
                               ⏱️ {durationStr}
                             </span>
                           )}
@@ -4685,7 +4683,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
                         {/* Interactive Call Audio Player */}
                         {recordingUrl && (
-                          <div className="mt-2.5 p-2 bg-[#060a14] border border-blue-500/30 rounded-xl flex items-center justify-between gap-2 shadow-inner">
+                          <div className="mt-2.5 p-2 bg-surface border border-blue-500/30 rounded-xl flex items-center justify-between gap-2 shadow-inner">
                             <div className="flex items-center gap-2 flex-1 min-w-0">
                               <audio 
                                 controls 
@@ -4700,7 +4698,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                               target="_blank"
                               rel="noreferrer"
                               title="Завантажити аудіозапис"
-                              className="p-1.5 text-slate-400 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition flex-shrink-0"
+                              className="p-1.5 text-ink-muted hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition flex-shrink-0"
                             >
                               <Download className="w-3.5 h-3.5" />
                             </a>
@@ -4716,17 +4714,17 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
         })()}
 
             {/* Custom Fields / Metadata Card */}
-            <div className="relative overflow-hidden bg-[#0e1628]/80 border border-white/[0.08] hover:border-blue-500/30 rounded-2xl p-3.5 space-y-3 backdrop-blur-md transition-all">
+            <div className="relative overflow-hidden bg-surface border border-line hover:border-blue-500/30 rounded-2xl p-3.5 space-y-3 backdrop-blur-md transition-all">
               <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/25 to-transparent" />
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-blue-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <Tag className="w-4 h-4 text-blue-400" />
+                <h3 className="text-xs font-bold text-blue-700 dark:text-blue-300 uppercase tracking-wider flex items-center gap-1.5">
+                  <Tag className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                   <span>Кастомні поля</span>
                 </h3>
                 <button
                   type="button"
                   onClick={() => setIsAddingField(!isAddingField)}
-                  className="p-1 bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/30 rounded-xl text-xs font-bold transition flex items-center gap-1 px-2.5 active:scale-95"
+                  className="p-1 bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 rounded-xl text-xs font-bold transition flex items-center gap-1 px-2.5 active:scale-95"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{isAddingField ? 'Скасувати' : 'Додати'}</span>
@@ -4734,13 +4732,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               </div>
 
               {isAddingField && (
-                <form onSubmit={handleSaveCustomField} className="space-y-2 bg-[#080c16]/80 p-2.5 rounded-xl border border-white/[0.08]">
+                <form onSubmit={handleSaveCustomField} className="space-y-2 bg-canvas p-2.5 rounded-xl border border-line">
                   <input
                     type="text"
                     placeholder="Назва поля (напр: Термін виходу)"
                     value={newFieldKey}
                     onChange={(e) => setNewFieldKey(e.target.value)}
-                    className="w-full bg-[#0c1220] border border-white/[0.08] rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500/60"
+                    className="w-full bg-surface border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-blue-500/60"
                     autoFocus
                   />
                   <input
@@ -4748,13 +4746,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     placeholder="Значення (напр: 15 жовтня)"
                     value={newFieldValue}
                     onChange={(e) => setNewFieldValue(e.target.value)}
-                    className="w-full bg-[#0c1220] border border-white/[0.08] rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500/60"
+                    className="w-full bg-surface border border-line rounded-xl px-2.5 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-blue-500/60"
                   />
                   <div className="flex justify-end gap-1.5">
                     <button
                       type="button"
                       onClick={() => setIsAddingField(false)}
-                      className="px-2.5 py-1 text-slate-400 hover:text-white text-xs"
+                      className="px-2.5 py-1 text-ink-muted hover:text-ink text-xs"
                     >
                       Скасувати
                     </button>
@@ -4770,19 +4768,19 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               )}
 
               {visibleCustomFields.length === 0 ? (
-                <p className="text-[11px] text-slate-500 italic">Немає додаткових полів</p>
+                <p className="text-[11px] text-ink-muted italic">Немає додаткових полів</p>
               ) : (
                 <div className="space-y-1.5">
                   {visibleCustomFields.map(([k, v]) => (
-                    <div key={k} className="p-2 bg-[#080c16]/80 border border-white/[0.06] rounded-xl text-xs flex items-center justify-between group hover:border-white/[0.12] transition">
+                    <div key={k} className="p-2 bg-canvas border border-line rounded-xl text-xs flex items-center justify-between group hover:border-line transition">
                       <div className="min-w-0 pr-2">
-                        <span className="text-[10px] text-slate-400 font-medium block uppercase tracking-wider">{k}</span>
-                        <span className="text-white font-semibold truncate block">{String(v)}</span>
+                        <span className="text-[10px] text-ink-muted font-medium block uppercase tracking-wider">{k}</span>
+                        <span className="text-ink font-semibold truncate block">{String(v)}</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleDeleteCustomField(k)}
-                        className="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-rose-400 transition"
+                        className="opacity-0 group-hover:opacity-100 p-1 text-ink-muted hover:text-rose-400 transition"
                         title="Видалити поле"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -4904,22 +4902,22 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
       {/* Modal: AI Employer Requisition Parser */}
       {isAiRequisitionModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 font-['Inter',sans-serif]">
-          <div className="bg-[#101726] border border-purple-500/40 rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 animate-in fade-in zoom-in-95 text-white">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 font-['Inter',sans-serif]">
+          <div className="bg-surface border border-purple-500/40 rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 animate-in fade-in zoom-in-95 text-ink">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-400">
+                <div className="w-8 h-8 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-600 dark:text-purple-400">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white">ШІ-парсинг заявки роботодавця</h3>
-                  <p className="text-[11px] text-slate-400">Автоматичне розпізнавання посади, кількості людей, зарплати та житла</p>
+                  <h3 className="text-base font-bold text-ink">ШІ-парсинг заявки роботодавця</h3>
+                  <p className="text-[11px] text-ink-muted">Автоматичне розпізнавання посади, кількості людей, зарплати та житла</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAiRequisitionModalOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-white rounded-xl transition hover:bg-slate-800"
+                className="p-1.5 text-ink-muted hover:text-ink rounded-xl transition hover:bg-subtle"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -4927,7 +4925,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1.5">
+                <label className="text-xs font-semibold text-ink-2 block mb-1.5">
                   Текст заявки або повідомлення від клієнта в месенджері:
                 </label>
                 <textarea
@@ -4936,7 +4934,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
 Потрібно 10 зварювальників MIG/MAG у Вроцлав на завод металоконструкцій. Ставка 26 зл/год на руки, житло надаємо безкоштовно. Досвід від 1 року..."
                   value={aiRequisitionInputText}
                   onChange={(e) => setAiRequisitionInputText(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700/80 rounded-2xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition resize-none leading-relaxed"
+                  className="w-full bg-surface border border-line rounded-2xl p-3 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-purple-500 transition resize-none leading-relaxed"
                 />
               </div>
 
@@ -4956,7 +4954,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       alert('Немає вхідних повідомлень від клієнта');
                     }
                   }}
-                  className="px-3 py-1.5 bg-slate-800/80 hover:bg-slate-700 text-purple-300 border border-purple-500/20 rounded-xl text-xs font-semibold transition flex items-center gap-1.5"
+                  className="px-3 py-1.5 bg-subtle hover:bg-hover text-purple-700 dark:text-purple-300 border border-purple-500/20 rounded-xl text-xs font-semibold transition flex items-center gap-1.5"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>Вставити останні повідомлення з чату угоди</span>
@@ -4964,11 +4962,11 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-800">
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-line">
               <button
                 type="button"
                 onClick={() => setIsAiRequisitionModalOpen(false)}
-                className="px-4 py-2 text-xs text-slate-400 hover:text-white rounded-xl transition font-medium"
+                className="px-4 py-2 text-xs text-ink-muted hover:text-ink rounded-xl transition font-medium"
               >
                 Скасувати
               </button>

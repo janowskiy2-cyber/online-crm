@@ -362,49 +362,49 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto font-sans animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 bg-black/35 dark:bg-black/65 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto font-sans animate-in fade-in duration-150">
       <div
         role="dialog"
         aria-modal="true"
-        className="relative bg-[#0a0f1c]/95 w-full max-w-2xl rounded-3xl border border-white/[0.12] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-2xl overflow-hidden animate-in fade-in my-8"
+        className="relative bg-surface w-full max-w-2xl rounded-3xl border border-line shadow-popover backdrop-blur-2xl overflow-hidden animate-in fade-in my-8"
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-purple-400/55 to-transparent pointer-events-none" />
         
         {/* Header */}
-        <div className="p-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+        <div className="p-6 border-b border-line flex items-center justify-between bg-subtle">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-purple-300">
+            <div className="w-10 h-10 rounded-xl bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-purple-700 dark:text-purple-300">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white tracking-tight flex items-center gap-2">
+              <h2 className="text-lg font-bold text-ink tracking-tight flex items-center gap-2">
                 <span>Імпорт кандидата через Резюме</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">
                   AI Auto-Parser
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-ink-muted">
                 Вставте текст CV або завантажте файл — система автоматично витягне ПІБ, контакти, навички та країну.
               </p>
             </div>
           </div>
           <button
             onClick={handleClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition"
+            className="p-1.5 text-ink-muted hover:text-ink rounded-lg hover:bg-subtle transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Selector: Batch vs Single */}
-        <div className="px-6 py-2.5 bg-slate-950/80 border-b border-white/10 flex items-center gap-2">
+        <div className="px-6 py-2.5 bg-canvas border-b border-line flex items-center gap-2">
           <button
             type="button"
             onClick={() => setActiveTab('batch')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
               activeTab === 'batch'
                 ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/30'
-                : 'text-slate-400 hover:text-purple-300 hover:bg-slate-800'
+                : 'text-ink-muted hover:text-purple-300 hover:bg-subtle'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -417,7 +417,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
               activeTab === 'single'
                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                : 'text-ink-muted hover:text-ink hover:bg-subtle'
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -428,14 +428,14 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
         {/* Content */}
         <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
           {errorMessage && (
-            <div className="p-3 bg-rose-500/20 border border-rose-500/40 rounded-xl flex items-center gap-2 text-rose-300 text-xs">
+            <div className="p-3 bg-rose-500/20 border border-rose-500/40 rounded-xl flex items-center gap-2 text-rose-700 dark:text-rose-300 text-xs">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
 
           {successMessage && (
-            <div className="p-3 bg-emerald-500/20 border border-emerald-500/40 rounded-xl flex items-center gap-2 text-emerald-300 text-xs">
+            <div className="p-3 bg-emerald-500/20 border border-emerald-500/40 rounded-xl flex items-center gap-2 text-emerald-700 dark:text-emerald-300 text-xs">
               <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
               <span>{successMessage}</span>
             </div>
@@ -453,7 +453,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                     e.stopPropagation();
                     if (e.dataTransfer.files) handleBatchFileSelect(e.dataTransfer.files);
                   }}
-                  className="border-2 border-dashed border-purple-500/30 hover:border-purple-400/60 bg-slate-900/40 hover:bg-slate-900/70 rounded-2xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2.5 group shadow-inner"
+                  className="border-2 border-dashed border-purple-500/30 hover:border-purple-400/60 bg-surface hover:bg-surface rounded-2xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2.5 group shadow-inner"
                 >
                   <input
                     type="file"
@@ -465,14 +465,14 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                     multiple
                     className="hidden"
                   />
-                  <div className="w-12 h-12 rounded-2xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-300 group-hover:scale-105 transition">
+                  <div className="w-12 h-12 rounded-2xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-700 dark:text-purple-300 group-hover:scale-105 transition">
                     <Upload className="w-6 h-6" />
                   </div>
                   <div>
-                    <span className="text-sm font-bold text-white">
+                    <span className="text-sm font-bold text-ink">
                       Перетягніть сюди до 20 резюме одночасно або натисніть для вибору
                     </span>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-ink-muted mt-1">
                       Підтримуються файли PDF, DOCX, DOC або TXT. Кожен файл створить окрему картку кандидата з прикріпленим резюме.
                     </p>
                   </div>
@@ -481,16 +481,16 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
 
               {/* Employer Assignment for Batch */}
               {batchFiles.length > 0 && !batchFinished && (
-                <div className="p-3.5 bg-slate-900/80 border border-white/10 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-                    <Building2 className="w-4 h-4 text-blue-400" />
+                <div className="p-3.5 bg-surface border border-line rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-ink-2">
+                    <Building2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                     <span>Прив'язати всіх кандидатів до роботодавця:</span>
                   </div>
                   <select
                     value={batchCompanyId}
                     onChange={(e) => setBatchCompanyId(e.target.value)}
                     disabled={isBatchProcessing}
-                    className="bg-slate-950 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:border-purple-500 transition cursor-pointer w-full sm:w-auto"
+                    className="bg-canvas border border-line rounded-xl px-3 py-1.5 text-xs text-ink focus:border-purple-500 transition cursor-pointer w-full sm:w-auto"
                   >
                     <option value="">-- Залишити в резерві (без роботодавця) --</option>
                     {companies.map(c => (
@@ -504,15 +504,15 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
 
               {/* Progress Indicator */}
               {isBatchProcessing && (
-                <div className="p-4 bg-purple-950/40 border border-purple-500/40 rounded-xl space-y-2 animate-in fade-in">
-                  <div className="flex items-center justify-between text-xs text-purple-200 font-bold">
+                <div className="p-4 bg-purple-500/10 border border-purple-500/40 rounded-xl space-y-2 animate-in fade-in">
+                  <div className="flex items-center justify-between text-xs text-purple-800 dark:text-purple-200 font-bold">
                     <span className="flex items-center gap-2">
-                      <Loader2 className="w-4 h-4 animate-spin text-purple-400" />
+                      <Loader2 className="w-4 h-4 animate-spin text-purple-600 dark:text-purple-400" />
                       <span>Обробка ШІ: {batchProgress.current} з {batchProgress.total} резюме...</span>
                     </span>
                     <span>{Math.round((batchProgress.current / batchProgress.total) * 100)}%</span>
                   </div>
-                  <div className="w-full bg-slate-900 rounded-full h-2 overflow-hidden">
+                  <div className="w-full bg-surface rounded-full h-2 overflow-hidden">
                     <div
                       className="bg-gradient-to-r from-purple-500 to-indigo-500 h-2 transition-all duration-300 rounded-full"
                       style={{ width: `${(batchProgress.current / batchProgress.total) * 100}%` }}
@@ -524,14 +524,14 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
               {/* Batch Queue & Results List */}
               {batchFiles.length > 0 && (
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-300">
+                  <div className="flex items-center justify-between text-xs font-bold text-ink-2">
                     <span>
                       {batchFinished ? 'Результати масового імпорту:' : `Файлів у черзі на імпорт (${batchFiles.length}):`}
                     </span>
                     {!isBatchProcessing && !batchFinished && (
                       <button
                         onClick={() => setBatchFiles([])}
-                        className="text-slate-400 hover:text-rose-400 text-[11px] transition"
+                        className="text-ink-muted hover:text-rose-400 text-[11px] transition"
                       >
                         Очистити все
                       </button>
@@ -544,28 +544,28 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                         key={item.id}
                         className={`p-3 rounded-xl border flex items-center justify-between text-xs transition ${
                           item.status === 'success'
-                            ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-200'
+                            ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 dark:text-emerald-200'
                             : item.status === 'error'
-                            ? 'bg-rose-950/30 border-rose-500/40 text-rose-200'
+                            ? 'bg-rose-500/10 border-rose-500/40 text-rose-800 dark:text-rose-200'
                             : item.status === 'processing'
-                            ? 'bg-purple-950/30 border-purple-500/40 text-purple-200 animate-pulse'
-                            : 'bg-slate-900/60 border-white/5 text-slate-300'
+                            ? 'bg-purple-500/10 border-purple-500/40 text-purple-800 dark:text-purple-200 animate-pulse'
+                            : 'bg-surface border-line text-ink-2'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="text-[10px] font-mono text-slate-500 font-bold">#{idx + 1}</span>
-                          <FileText className="w-4 h-4 text-purple-400 flex-shrink-0" />
+                          <span className="text-[10px] font-mono text-ink-muted font-bold">#{idx + 1}</span>
+                          <FileText className="w-4 h-4 text-purple-600 dark:text-purple-400 flex-shrink-0" />
                           <div className="min-w-0">
                             <div className="font-bold truncate">{item.file.name}</div>
-                            <div className="text-[11px] text-slate-400 truncate">
+                            <div className="text-[11px] text-ink-muted truncate">
                               {item.status === 'success' ? (
-                                <span className="text-emerald-400 font-semibold">
+                                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
                                   ✅ Створено: {item.candidateName} ({item.profession})
                                 </span>
                               ) : item.status === 'error' ? (
-                                <span className="text-rose-400">{item.error}</span>
+                                <span className="text-rose-600 dark:text-rose-400">{item.error}</span>
                               ) : item.status === 'processing' ? (
-                                <span className="text-purple-300">ШІ аналізує та завантажує резюме...</span>
+                                <span className="text-purple-700 dark:text-purple-300">ШІ аналізує та завантажує резюме...</span>
                               ) : (
                                 <span>{(item.file.size / 1024).toFixed(1)} KB — Готово до імпорту</span>
                               )}
@@ -579,7 +579,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                               href={item.resumeUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="px-2 py-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 rounded-lg text-[10px] font-bold flex items-center gap-1 transition"
+                              className="px-2 py-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 rounded-lg text-[10px] font-bold flex items-center gap-1 transition"
                             >
                               <span>📎 Резюме</span>
                               <ExternalLink className="w-3 h-3" />
@@ -589,7 +589,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                           {!isBatchProcessing && !batchFinished && (
                             <button
                               onClick={() => handleRemoveBatchFile(item.id)}
-                              className="p-1 text-slate-500 hover:text-rose-400 transition"
+                              className="p-1 text-ink-muted hover:text-rose-400 transition"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -602,13 +602,13 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
               )}
 
               {/* Action Buttons for Batch */}
-              <div className="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
+              <div className="flex items-center justify-between gap-3 pt-3 border-t border-line">
                 {batchFinished ? (
                   <>
                     <button
                       type="button"
                       onClick={resetBatch}
-                      className="px-4 py-2 bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 hover:text-purple-200 border border-purple-500/30 text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm"
+                      className="px-4 py-2 bg-purple-600/20 hover:bg-purple-600/30 text-purple-700 dark:text-purple-300 hover:text-purple-200 border border-purple-500/30 text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm"
                     >
                       <Plus className="w-4 h-4" />
                       <span>+ Завантажити ще резюме</span>
@@ -631,7 +631,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                       type="button"
                       onClick={handleClose}
                       disabled={isBatchProcessing}
-                      className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition disabled:opacity-50"
+                      className="px-4 py-2 bg-subtle hover:bg-hover text-ink-2 text-xs font-bold rounded-xl transition disabled:opacity-50"
                     >
                       Скасувати
                     </button>
@@ -668,7 +668,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
               {/* File Dropzone */}
               <div 
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-white/20 hover:border-purple-400/50 bg-slate-900/40 hover:bg-slate-900/70 rounded-2xl p-5 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2 group"
+                className="border-2 border-dashed border-line hover:border-purple-400/50 bg-surface hover:bg-surface rounded-2xl p-5 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2 group"
               >
                 <input 
                   type="file" 
@@ -677,14 +677,14 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                   accept=".pdf,.doc,.docx,.txt" 
                   className="hidden" 
                 />
-                <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300 group-hover:scale-105 transition">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-700 dark:text-purple-300 group-hover:scale-105 transition">
                   <Upload className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-xs font-bold text-white">
+                  <span className="text-xs font-bold text-ink">
                     {uploadedFile ? `Обрано: ${uploadedFile.name}` : 'Натисніть для вибору файлу резюме'}
                   </span>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-ink-muted mt-0.5">
                     Підтримуються PDF, DOCX, DOC або TXT резюме
                   </p>
                 </div>
@@ -692,12 +692,12 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
 
               {/* Textarea for raw CV */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center justify-between">
+                <label className="block text-xs font-semibold text-ink-2 mb-1.5 flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-slate-400" />
+                    <FileText className="w-3.5 h-3.5 text-ink-muted" />
                     <span>Або вставте текст резюме / анкети кандидата:</span>
                   </span>
-                  <span className="text-[10px] text-slate-500">Автоматичний парсинг</span>
+                  <span className="text-[10px] text-ink-muted">Автоматичний парсинг</span>
                 </label>
                 <textarea
                   value={resumeText}
@@ -709,7 +709,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
 Спеціальність: Зварювальник MIG/MAG, 4 роки досвіду
 Навички: напівавтомат, читання креслень, виготовлення металоконструкцій.`}
                   rows={8}
-                  className="w-full bg-slate-950/80 border border-white/10 rounded-xl p-3 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-purple-500 transition font-mono leading-relaxed"
+                  className="w-full bg-canvas border border-line rounded-xl p-3 text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-purple-500 transition font-mono leading-relaxed"
                 />
               </div>
 
@@ -717,7 +717,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition"
+                  className="px-4 py-2 bg-subtle hover:bg-hover text-ink-2 text-xs font-bold rounded-xl transition"
                 >
                   Скасувати
                 </button>
@@ -745,12 +745,12 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
             /* Step 2: Review & Edit Parsed Data */
             <div className="space-y-4">
               {candidateData.wasTranslated ? (
-                <div className="p-3 bg-emerald-500/15 border border-emerald-500/30 rounded-xl flex items-center gap-2 text-emerald-300 text-xs font-semibold">
-                  <Sparkles className="w-4 h-4 text-emerald-400 shrink-0 animate-pulse" />
+                <div className="p-3 bg-emerald-500/15 border border-emerald-500/30 rounded-xl flex items-center gap-2 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                  <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 animate-pulse" />
                   <span>🇺🇦 Резюме розпізнано та автоматично перекладено українською мовою. Перевірте дані:</span>
                 </div>
               ) : (
-                <div className="p-3 bg-purple-500/10 border border-purple-500/30 rounded-xl flex items-center gap-2 text-purple-300 text-xs font-semibold">
+                <div className="p-3 bg-purple-500/10 border border-purple-500/30 rounded-xl flex items-center gap-2 text-purple-700 dark:text-purple-300 text-xs font-semibold">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Розпізнано дані кандидата. Перевірте та за потреби відкоригуйте поля:</span>
                 </div>
@@ -759,10 +759,10 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs max-h-[50vh] overflow-y-auto pr-1">
                 {/* Full Name */}
                 <div className="md:col-span-2">
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center justify-between">
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center justify-between">
                     <span>ПІБ Кандидата (українською) *</span>
                     {candidateData.wasTranslated && (
-                      <span className="text-[10px] text-emerald-400 flex items-center gap-1">
+                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                         <Sparkles className="w-3 h-3" /> Адаптовано кирилицею
                       </span>
                     )}
@@ -771,48 +771,48 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                     type="text"
                     value={candidateData.name}
                     onChange={(e) => setCandidateData({ ...candidateData, name: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-bold focus:border-purple-500 transition"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-bold focus:border-purple-500 transition"
                   />
                 </div>
 
                 {/* Profession */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
-                    <Briefcase className="w-3.5 h-3.5 text-purple-400" />
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center gap-1">
+                    <Briefcase className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                     <span>Основна спеціальність (українською)</span>
                   </label>
                   <input
                     type="text"
                     value={candidateData.profession}
                     onChange={(e) => setCandidateData({ ...candidateData, profession: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-medium focus:border-purple-500 transition"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium focus:border-purple-500 transition"
                   />
                 </div>
 
                 {/* Target Position */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
-                    <User className="w-3.5 h-3.5 text-indigo-400" />
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center gap-1">
+                    <User className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                     <span>Бажана посада</span>
                   </label>
                   <input
                     type="text"
                     value={candidateData.position || candidateData.profession}
                     onChange={(e) => setCandidateData({ ...candidateData, position: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-medium focus:border-purple-500 transition"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium focus:border-purple-500 transition"
                   />
                 </div>
 
                 {/* Country */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
-                    <Globe2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center gap-1">
+                    <Globe2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     <span>Країна походження</span>
                   </label>
                   <select
                     value={candidateData.country}
                     onChange={(e) => setCandidateData({ ...candidateData, country: e.target.value, citizenship: candidateData.citizenship || e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-medium focus:border-purple-500 transition cursor-pointer"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium focus:border-purple-500 transition cursor-pointer"
                   >
                     <option value="Узбекистан">Узбекистан</option>
                     <option value="Індія">Індія</option>
@@ -828,22 +828,22 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
 
                 {/* Citizenship */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
-                    <Globe2 className="w-3.5 h-3.5 text-teal-400" />
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center gap-1">
+                    <Globe2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                     <span>Громадянство</span>
                   </label>
                   <input
                     type="text"
                     value={candidateData.citizenship || candidateData.country}
                     onChange={(e) => setCandidateData({ ...candidateData, citizenship: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-medium focus:border-purple-500 transition"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium focus:border-purple-500 transition"
                   />
                 </div>
 
                 {/* Phone */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
-                    <Phone className="w-3.5 h-3.5 text-blue-400" />
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center gap-1">
+                    <Phone className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                     <span>Номер телефону (E.164)</span>
                   </label>
                   <input
@@ -854,69 +854,69 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                       phone: e.target.value,
                       whatsapp: candidateData.whatsapp === candidateData.phone ? e.target.value : candidateData.whatsapp 
                     })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-medium focus:border-purple-500 transition"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium focus:border-purple-500 transition"
                   />
                 </div>
 
                 {/* WhatsApp */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
-                    <span className="text-emerald-400 font-bold text-[10px]">WA</span>
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center gap-1">
+                    <span className="text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">WA</span>
                     <span>WhatsApp номер</span>
                   </label>
                   <input
                     type="text"
                     value={candidateData.whatsapp}
                     onChange={(e) => setCandidateData({ ...candidateData, whatsapp: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-medium focus:border-purple-500 transition"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium focus:border-purple-500 transition"
                   />
                 </div>
 
                 {/* Telegram */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
-                    <span className="text-sky-400 font-bold text-[10px]">TG</span>
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center gap-1">
+                    <span className="text-sky-600 dark:text-sky-400 font-bold text-[10px]">TG</span>
                     <span>Telegram username / телефон</span>
                   </label>
                   <input
                     type="text"
                     value={candidateData.telegram}
                     onChange={(e) => setCandidateData({ ...candidateData, telegram: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-medium focus:border-purple-500 transition"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium focus:border-purple-500 transition"
                   />
                 </div>
 
                 {/* Email */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center gap-1">
                     <span>Email адреса</span>
                   </label>
                   <input
                     type="email"
                     value={candidateData.email}
                     onChange={(e) => setCandidateData({ ...candidateData, email: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-medium focus:border-purple-500 transition"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium focus:border-purple-500 transition"
                   />
                 </div>
 
                 {/* Experience Years */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
-                    <Award className="w-3.5 h-3.5 text-amber-400" />
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center gap-1">
+                    <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                     <span>Досвід роботи (років)</span>
                   </label>
                   <input
                     type="number"
                     value={candidateData.experienceYears}
                     onChange={(e) => setCandidateData({ ...candidateData, experienceYears: Number(e.target.value) || 0 })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-medium focus:border-purple-500 transition"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium focus:border-purple-500 transition"
                   />
                 </div>
 
                 {/* Salary Expectation */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
-                    <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center gap-1">
+                    <DollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     <span>Очікувана зарплата</span>
                   </label>
                   <input
@@ -924,14 +924,14 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                     value={candidateData.salaryExpectation || ''}
                     placeholder="напр. €1200 - €1500 / міс"
                     onChange={(e) => setCandidateData({ ...candidateData, salaryExpectation: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-medium focus:border-purple-500 transition"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium focus:border-purple-500 transition"
                   />
                 </div>
 
                 {/* Languages */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
-                    <Languages className="w-3.5 h-3.5 text-cyan-400" />
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center gap-1">
+                    <Languages className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                     <span>Володіння мовами (українською)</span>
                   </label>
                   <input
@@ -939,14 +939,14 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                     value={candidateData.languages || ''}
                     placeholder="напр. Англійська (A2), Узбецька (рідна)"
                     onChange={(e) => setCandidateData({ ...candidateData, languages: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-medium focus:border-purple-500 transition"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium focus:border-purple-500 transition"
                   />
                 </div>
 
                 {/* Driver License */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
-                    <Car className="w-3.5 h-3.5 text-orange-400" />
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center gap-1">
+                    <Car className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400" />
                     <span>Водійське посвідчення</span>
                   </label>
                   <input
@@ -954,14 +954,14 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                     value={candidateData.driverLicense || ''}
                     placeholder="напр. B, C, CE або Немає"
                     onChange={(e) => setCandidateData({ ...candidateData, driverLicense: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-medium focus:border-purple-500 transition"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium focus:border-purple-500 transition"
                   />
                 </div>
 
                 {/* Birth Date / Year */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-rose-400" />
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                     <span>Дата або рік народження</span>
                   </label>
                   <input
@@ -969,20 +969,20 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
                     value={candidateData.birthDate || ''}
                     placeholder="напр. 1993 або 1993-05-18"
                     onChange={(e) => setCandidateData({ ...candidateData, birthDate: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-medium focus:border-purple-500 transition"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium focus:border-purple-500 transition"
                   />
                 </div>
 
                 {/* Assign Employer */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center gap-1">
-                    <Building2 className="w-3.5 h-3.5 text-amber-400" />
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center gap-1">
+                    <Building2 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                     <span>Закріпити за роботодавцем</span>
                   </label>
                   <select
                     value={candidateData.companyId}
                     onChange={(e) => setCandidateData({ ...candidateData, companyId: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white font-medium focus:border-purple-500 transition cursor-pointer"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink font-medium focus:border-purple-500 transition cursor-pointer"
                   >
                     <option value="">-- Вільний резерв (без роботодавця) --</option>
                     {companies.map(c => (
@@ -995,18 +995,18 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
 
                 {/* Detailed Bio / Work Experience translated into Ukrainian */}
                 <div className="md:col-span-2">
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1 flex items-center justify-between">
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1 flex items-center justify-between">
                     <span className="flex items-center gap-1">
-                      <FileText className="w-3.5 h-3.5 text-purple-400" />
+                      <FileText className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                       <span>Детальний досвід роботи, підприємства та обов'язки (українською мовою):</span>
                     </span>
-                    <span className="text-[10px] text-slate-400">Формує картку та досьє</span>
+                    <span className="text-[10px] text-ink-muted">Формує картку та досьє</span>
                   </label>
                   <textarea
                     rows={4}
                     value={candidateData.bio || ''}
                     onChange={(e) => setCandidateData({ ...candidateData, bio: e.target.value })}
-                    className="w-full bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-white text-xs leading-relaxed focus:border-purple-500 transition font-sans"
+                    className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-ink text-xs leading-relaxed focus:border-purple-500 transition font-sans"
                   />
                 </div>
               </div>
@@ -1014,13 +1014,13 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
               {/* Skills Tags */}
               {candidateData.skills && candidateData.skills.length > 0 && (
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-300 mb-1.5 flex items-center gap-1">
-                    <Tag className="w-3.5 h-3.5 text-purple-400" />
+                  <label className="block text-[11px] font-semibold text-ink-2 mb-1.5 flex items-center gap-1">
+                    <Tag className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                     <span>Ключові навички з резюме:</span>
                   </label>
                   <div className="flex flex-wrap gap-1.5">
                     {candidateData.skills.map((skill, idx) => (
-                      <span key={idx} className="px-2.5 py-1 bg-slate-800 border border-white/10 rounded-lg text-slate-200 text-[11px]">
+                      <span key={idx} className="px-2.5 py-1 bg-subtle border border-line rounded-lg text-ink text-[11px]">
                         {skill}
                       </span>
                     ))}
@@ -1030,7 +1030,7 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
 
               {/* Attached file badge */}
               {uploadedFile && (
-                <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-between text-xs text-emerald-300">
+                <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-between text-xs text-emerald-700 dark:text-emerald-300">
                   <div className="flex items-center gap-2">
                     <FileText className="w-4 h-4" />
                     <span>Файл <strong>{uploadedFile.name}</strong> буде автоматично збережено в хмарному сховищі кандидата</span>
@@ -1039,11 +1039,11 @@ export const ResumeImportModal: React.FC<ResumeImportModalProps> = ({
               )}
 
               {/* Bottom Actions */}
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setCandidateData(null)}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition flex items-center gap-1.5"
+                  className="px-4 py-2 bg-subtle hover:bg-hover text-ink-2 text-xs font-bold rounded-xl transition flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>← Завантажити інше резюме</span>
