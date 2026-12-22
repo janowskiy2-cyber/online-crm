@@ -321,16 +321,16 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
         className="w-full sm:w-[560px] max-w-full h-full bg-surface sm:rounded-l-[28px] border-l border-line shadow-sheet flex flex-col crm-drawer-enter font-sans overflow-hidden"
       >
         {/* Top Header */}
-        <div className="h-14 py-2 px-5 border-b border-line bg-surface flex items-center justify-between gap-2 flex-shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="min-h-[3.5rem] py-2 px-3 sm:px-5 pt-safe sm:pt-2 border-b border-line bg-surface flex items-center justify-between gap-2 flex-shrink-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
             {stages.length > 0 && deal && (
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-tray border border-line max-w-[240px]">
+              <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-tray border border-line max-w-full sm:max-w-[260px] min-w-0 overflow-hidden">
                 <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: currentStage?.color || 'var(--accent)' }} />
                 <select
                   value={deal.stageId}
                   onChange={(e) => handleStageChange(e.target.value)}
                   aria-label="Етап угоди"
-                  className="bg-transparent text-xs font-semibold text-ink focus:outline-none cursor-pointer truncate"
+                  className="bg-transparent text-xs font-semibold text-ink focus:outline-none cursor-pointer truncate min-w-0 w-full"
                 >
                   {stages.map((s: any) => (
                     <option key={s.id} value={s.id} className="bg-surface text-ink">
@@ -342,7 +342,7 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 flex-shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -350,7 +350,7 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
                 setIsPinned(next.has(dealId));
               }}
               title={isPinned ? 'Прибрати з обраних' : 'Додати в обрані'}
-              className={`crm-btn-ghost w-8 h-8 p-0 ${isPinned ? 'text-amber-500 bg-amber-50 dark:bg-amber-500/15' : ''}`}
+              className={`crm-btn-ghost w-9 h-9 sm:w-8 sm:h-8 p-0 ${isPinned ? 'text-amber-500 bg-amber-50 dark:bg-amber-500/15' : ''}`}
             >
               <Star className={`w-4 h-4 ${isPinned ? 'fill-amber-500' : ''}`} strokeWidth={1.75} />
             </button>
@@ -359,7 +359,7 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
               onClick={() => onExpandFull(dealId)}
               data-testid="expand-full-deal"
               title="Відкрити повну картку угоди (документи, КП, кандидати)"
-              className="crm-btn-primary h-8 px-3 text-xs"
+              className="crm-btn-primary h-9 sm:h-8 px-2.5 sm:px-3 text-xs"
             >
               <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.85} />
               <span className="hidden sm:inline">Повна картка</span>
@@ -368,7 +368,7 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Закрити"
-              className="crm-btn-ghost w-8 h-8 p-0"
+              className="crm-btn-ghost w-9 h-9 sm:w-8 sm:h-8 p-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -624,7 +624,7 @@ export const DealSidePeek: React.FC<DealSidePeekProps> = ({
                   <div ref={msgEndRef} />
                 </div>
 
-                <form onSubmit={handleSendMessage} className="p-3 border-t border-line bg-surface space-y-2 flex-shrink-0">
+                <form onSubmit={handleSendMessage} className="p-3 pb-safe sm:pb-3 border-t border-line bg-surface space-y-2 flex-shrink-0">
                   <div className="flex items-center justify-between gap-2">
                     <div className="inline-flex items-center p-0.5 bg-subtle border border-line rounded-lg text-[11px]">
                       <button

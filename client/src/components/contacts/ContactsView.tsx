@@ -281,38 +281,38 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 crm-flagship-canvas overflow-y-auto p-4 sm:p-5 space-y-4">
-        {/* 3-Card Executive Summary Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-surface border border-line rounded-2xl p-4 shadow-card flex items-center justify-between gap-3">
-            <div>
-              <div className="text-[11px] font-medium text-ink-2">Офіційні підприємства</div>
-              <div className="font-display text-xl font-bold text-ink tabular-nums mt-0.5">{companies.length}</div>
-              <div className="text-[11px] text-ink-muted mt-0.5">Загальна квота: {totalQuota} місць</div>
+      <div className="flex-1 crm-flagship-canvas overflow-y-auto p-3 sm:p-5 space-y-3 sm:space-y-4">
+        {/* 3-Card Executive Summary Strip — compact single row on mobile so employer cards show above the fold */}
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="bg-surface border border-line rounded-2xl p-2.5 sm:p-4 shadow-card flex items-center justify-between gap-2 sm:gap-3">
+            <div className="min-w-0">
+              <div className="text-[10px] sm:text-[11px] font-medium text-ink-2 truncate">Підприємства</div>
+              <div className="font-display text-lg sm:text-xl font-bold text-ink tabular-nums mt-0.5">{companies.length}</div>
+              <div className="hidden sm:block text-[11px] text-ink-muted mt-0.5">Загальна квота: {totalQuota} місць</div>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center flex-shrink-0">
+            <div className="hidden sm:flex w-9 h-9 rounded-full bg-brand-soft text-brand items-center justify-center flex-shrink-0">
               <Building2 className="w-4.5 h-4.5" strokeWidth={1.85} />
             </div>
           </div>
-          <div className="bg-surface border border-line rounded-2xl p-4 shadow-card flex items-center justify-between gap-3">
-            <div>
-              <div className="text-[11px] font-medium text-ink-2">Представники та HR-контакти</div>
-              <div className="font-display text-xl font-bold text-ink tabular-nums mt-0.5">{contacts.length}</div>
-              <div className="text-[11px] text-ink-muted mt-0.5">Прямий зв'язок WA / Telegram</div>
+          <div className="bg-surface border border-line rounded-2xl p-2.5 sm:p-4 shadow-card flex items-center justify-between gap-2 sm:gap-3">
+            <div className="min-w-0">
+              <div className="text-[10px] sm:text-[11px] font-medium text-ink-2 truncate">Представники</div>
+              <div className="font-display text-lg sm:text-xl font-bold text-ink tabular-nums mt-0.5">{contacts.length}</div>
+              <div className="hidden sm:block text-[11px] text-ink-muted mt-0.5">Прямий зв'язок WA / Telegram</div>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center flex-shrink-0">
+            <div className="hidden sm:flex w-9 h-9 rounded-full bg-sky-500/12 text-sky-600 dark:text-sky-400 items-center justify-center flex-shrink-0">
               <Users className="w-4.5 h-4.5" strokeWidth={1.85} />
             </div>
           </div>
-          <div className="bg-surface border border-line rounded-2xl p-4 shadow-card flex items-center justify-between gap-3">
-            <div>
-              <div className="text-[11px] font-medium text-ink-2">Закріплено кандидатів</div>
-              <div className="font-display text-xl font-bold text-ink tabular-nums mt-0.5">{stats.assignedCandidates}</div>
-              <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">
+          <div className="bg-surface border border-line rounded-2xl p-2.5 sm:p-4 shadow-card flex items-center justify-between gap-2 sm:gap-3">
+            <div className="min-w-0">
+              <div className="text-[10px] sm:text-[11px] font-medium text-ink-2 truncate">Кандидати</div>
+              <div className="font-display text-lg sm:text-xl font-bold text-ink tabular-nums mt-0.5">{stats.assignedCandidates}</div>
+              <div className="hidden sm:block text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">
                 Вільний резерв: {stats.freeReserveCandidates}
               </div>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+            <div className="hidden sm:flex w-9 h-9 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 items-center justify-center flex-shrink-0">
               <UserCheck className="w-4.5 h-4.5" strokeWidth={1.85} />
             </div>
           </div>

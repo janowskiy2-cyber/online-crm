@@ -3976,16 +3976,16 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center justify-between gap-1.5 flex-nowrap">
                     {/* Left: Messengers (WhatsApp & Telegram) */}
-                    <div className="flex items-center gap-1.5 p-1 bg-surface border border-line rounded-2xl">
+                    <div className="flex items-center gap-1 p-0.5 sm:p-1 bg-surface border border-line rounded-full flex-shrink-0">
                       {/* WhatsApp Channel */}
                       <button
                         type="button"
                         onClick={() => setChatChannel('whatsapp')}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                        className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
                           chatChannel === 'whatsapp'
-                            ? 'bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-xs'
+                            ? 'bg-emerald-600/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 shadow-xs'
                             : 'text-ink-muted hover:text-ink hover:bg-hover'
                         }`}
                         title={
@@ -3994,12 +3994,12 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                             : 'WhatsApp на цьому номері перевіряється або не знайдено'
                         }
                       >
-                        <span className={`w-2 h-2 rounded-full ${messengerStatus.whatsapp.exists ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`} />
+                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${messengerStatus.whatsapp.exists ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'}`} />
                         <span>WhatsApp</span>
                         {messengerStatus.loading ? (
-                          <span className="text-[10px] opacity-60">...</span>
+                          <span className="hidden sm:inline text-[10px] opacity-60">...</span>
                         ) : messengerStatus.whatsapp.exists ? (
-                          <span className="text-[9px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-extrabold px-1.5 py-0.2 rounded">
+                          <span className="hidden sm:inline text-[9px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-extrabold px-1.5 py-0.2 rounded">
                             АКТИВНИЙ
                           </span>
                         ) : (
@@ -4013,9 +4013,9 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setChatChannel('telegram')}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                        className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
                           chatChannel === 'telegram'
-                            ? 'bg-sky-600/30 text-sky-700 dark:text-sky-300 border border-sky-500/40 shadow-xs'
+                            ? 'bg-sky-600/20 text-sky-700 dark:text-sky-300 border border-sky-500/35 shadow-xs'
                             : 'text-ink-muted hover:text-ink hover:bg-hover'
                         }`}
                         title={
@@ -4024,12 +4024,12 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                             : 'Telegram за цим номером не знайдено'
                         }
                       >
-                        <span className={`w-2 h-2 rounded-full ${messengerStatus.telegram.exists ? 'bg-sky-400 animate-pulse' : 'bg-slate-500'}`} />
+                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${messengerStatus.telegram.exists ? 'bg-sky-400 animate-pulse' : 'bg-slate-400'}`} />
                         <span>Telegram</span>
                         {messengerStatus.loading ? (
-                          <span className="text-[10px] opacity-60">...</span>
+                          <span className="hidden sm:inline text-[10px] opacity-60">...</span>
                         ) : messengerStatus.telegram.exists ? (
-                          <span className="text-[9px] bg-sky-500/20 text-sky-700 dark:text-sky-300 font-extrabold px-1.5 py-0.2 rounded">
+                          <span className="hidden sm:inline text-[9px] bg-sky-500/20 text-sky-700 dark:text-sky-300 font-extrabold px-1.5 py-0.2 rounded">
                             {messengerStatus.telegram.username || 'АКТИВНИЙ'}
                           </span>
                         ) : (
@@ -4041,13 +4041,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     </div>
 
                     {/* Right: Quick Tools (AI Draft, Templates Dropdown, Voice Dictation, Sound) */}
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
                       {/* AI Draft Button */}
                       <button
                         type="button"
                         onClick={() => handleGenerateAiDraft('followup')}
                         disabled={isGeneratingAiDraft}
-                        className="px-2.5 py-1.5 bg-gradient-to-r from-purple-600/20 to-indigo-600/20 hover:from-purple-600/30 hover:to-indigo-600/30 text-purple-800 dark:text-purple-200 border border-purple-500/30 rounded-xl transition flex items-center gap-1.5 text-xs font-semibold shadow-[0_0_10px_rgba(168,85,247,0.15)] active:scale-95"
+                        className="w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 bg-gradient-to-r from-purple-600/20 to-indigo-600/20 hover:from-purple-600/30 hover:to-indigo-600/30 text-purple-800 dark:text-purple-200 border border-purple-500/30 rounded-full sm:rounded-xl transition flex items-center justify-center gap-1.5 text-xs font-semibold active:scale-95"
                         title="Згенерувати персоналізовану відповідь за контекстом угоди через Gemini AI"
                       >
                         <Sparkles className={`w-3.5 h-3.5 text-purple-600 dark:text-purple-400 ${isGeneratingAiDraft ? 'animate-spin' : ''}`} />
@@ -4059,7 +4059,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setIsSnippetsOpen(!isSnippetsOpen)}
-                          className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border active:scale-95 ${
+                          className={`w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-full sm:rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition border active:scale-95 ${
                             isSnippetsOpen
                               ? 'bg-blue-600 text-white border-blue-500 shadow-md'
                               : 'bg-subtle hover:bg-hover text-ink-2 border-line'
@@ -4068,11 +4068,11 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         >
                           <FileText className="w-3.5 h-3.5" />
                           <span className="hidden sm:inline">Шаблони</span>
-                          <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isSnippetsOpen ? 'rotate-180' : ''}`} />
+                          <ChevronDown className={`hidden sm:inline w-3 h-3 transition-transform duration-200 ${isSnippetsOpen ? 'rotate-180' : ''}`} />
                         </button>
 
                         {isSnippetsOpen && (
-                          <div className="absolute right-0 bottom-full mb-2 w-72 bg-surface border border-line rounded-2xl p-2 shadow-2xl backdrop-blur-2xl z-50 animate-in fade-in zoom-in-95 space-y-1">
+                          <div className="fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 bottom-24 sm:bottom-full sm:mb-2 sm:w-72 bg-surface border border-line rounded-2xl p-2 shadow-2xl backdrop-blur-2xl z-50 animate-in fade-in zoom-in-95 space-y-1">
                             <div className="px-2 py-1 text-[10px] font-bold text-ink-muted uppercase tracking-wider">
                               Швидкі відповіді
                             </div>
@@ -4108,14 +4108,14 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       <button
                         type="button"
                         onClick={toggleVoiceDictation}
-                        className={`p-2 rounded-xl text-xs font-bold flex items-center justify-center transition border ${
+                        className={`w-8 h-8 sm:w-auto sm:h-auto sm:p-2 rounded-full sm:rounded-xl text-xs font-bold flex items-center justify-center transition border ${
                           isDictating 
                             ? 'bg-rose-600 text-white border-rose-500 animate-pulse shadow-xs' 
                             : 'bg-subtle hover:bg-hover text-ink-2 border-line'
                         }`}
                         title={isDictating ? 'Зупинити голосове введення' : 'Голосове введення (диктовка)'}
                       >
-                        <Mic className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                        <Mic className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 dark:text-emerald-400" />
                       </button>
 
                       {/* Sound Toggle */}
@@ -4123,13 +4123,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         type="button"
                         onClick={() => setSoundEnabled(soundService.toggle())}
                         title={soundEnabled ? "Звукові сповіщення увімкнено (натисніть щоб вимкнути)" : "Звукові сповіщення вимкнено (натисніть щоб увімкнути)"}
-                        className={`p-2 rounded-xl border transition flex items-center justify-center text-xs ${
+                        className={`w-8 h-8 sm:w-auto sm:h-auto sm:p-2 rounded-full sm:rounded-xl border transition flex items-center justify-center text-xs ${
                           soundEnabled 
                             ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300 ' 
                             : 'bg-subtle border-line text-ink-muted hover:text-ink'
                         }`}
                       >
-                        {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <VolumeX className="w-4 h-4 text-ink-muted" />}
+                        {soundEnabled ? <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 dark:text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-ink-muted" />}
                       </button>
                     </div>
                   </div>
@@ -4147,7 +4147,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                       />
                     )}
 
-                    <form onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }} className="flex items-end gap-1.5 sm:gap-2 pb-safe sm:pb-0">
+                    <form onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }} className="flex items-end gap-1.5 sm:gap-2">
                       <input
                         type="file"
                         ref={fileInputRef}
