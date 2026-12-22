@@ -2031,8 +2031,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
           })}
         </div>
 
-        {/* Mobile Navigation Tabs (Phone/Tablet portrait): Quiet Luxury Segmented Capsule */}
-        <div className="md:hidden px-3 py-2 bg-canvas border-b border-line flex-shrink-0 z-20">
+        {/* Mobile & Tablet-Portrait Navigation Tabs (<1024px): Quiet Luxury Segmented Capsule */}
+        <div className="lg:hidden px-3 sm:px-5 py-2 bg-canvas border-b border-line flex-shrink-0 z-20">
           <div className="flex items-center p-1 bg-tray border border-line rounded-full gap-1">
             <button
               type="button"
@@ -2070,19 +2070,19 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
           </div>
         </div>
 
-        {/* 2-Column Attio Record Sheet Layout: 66% Main Activity/Chat Canvas + 34% Inspector */}
-        <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-canvas min-h-0 relative">
+        {/* 2-Column Attio Record Sheet Layout on >=1024px (lg:); Spacious Full-Width Tabbed Sheet on Phone & iPad Portrait */}
+        <div className="flex-1 flex flex-col lg:flex-row overflow-hidden bg-canvas min-h-0 relative">
           
-          {/* Right Inspector — Tab 1: Client & Deal Properties (rendered on right via md:order-2) */}
-          <div className={`relative h-full md:order-2 md:border-l border-line bg-surface flex flex-col transition-all duration-200 ${
-            activeMobileTab === 'info' ? 'flex w-full' : (inspectorTab === 'properties' ? 'hidden md:flex' : 'hidden')
+          {/* Right Inspector — Tab 1: Client & Deal Properties (rendered on right via lg:order-2) */}
+          <div className={`relative h-full lg:order-2 lg:border-l border-line bg-surface flex flex-col transition-all duration-200 ${
+            activeMobileTab === 'info' ? 'flex w-full' : (inspectorTab === 'properties' ? 'hidden lg:flex' : 'hidden')
           } ${
             isLeftExpanded
-              ? 'md:w-[460px] lg:w-[500px] flex-shrink-0'
-              : 'md:w-[370px] lg:w-[410px] flex-shrink-0'
+              ? 'lg:w-[460px] xl:w-[500px] flex-shrink-0'
+              : 'lg:w-[370px] xl:w-[410px] flex-shrink-0'
           }`}>
             {/* Desktop Inspector Switcher */}
-            <div className="hidden md:flex items-center gap-1 p-2 border-b border-line bg-surface flex-shrink-0">
+            <div className="hidden lg:flex items-center gap-1 p-2 border-b border-line bg-surface flex-shrink-0">
               <button
                 type="button"
                 onClick={() => setInspectorTab('properties')}
@@ -2945,8 +2945,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
         </div>
 
           {/* Main Column (66%): Live Timeline, Chat, Candidates & Documents */}
-          <div className={`flex flex-col min-h-0 h-full bg-canvas md:order-1 flex-1 min-w-0 transition-all duration-200 relative ${
-            activeMobileTab === 'chat' ? 'flex w-full' : 'hidden md:flex'
+          <div className={`flex flex-col min-h-0 h-full bg-canvas lg:order-1 flex-1 min-w-0 transition-all duration-200 relative ${
+            activeMobileTab === 'chat' ? 'flex w-full' : 'hidden lg:flex'
           }`}>
             {/* Timeline Filter tabs — Unified Flagship Segmented Control */}
             <div className="p-2.5 sm:px-4 border-b border-line flex items-center justify-between gap-2 overflow-x-auto scrollbar-none bg-surface flex-shrink-0">
@@ -3976,7 +3976,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between gap-1.5 flex-nowrap">
+                  <div className="flex items-center justify-between gap-1.5 flex-wrap">
                     {/* Left: Messengers (WhatsApp & Telegram) */}
                     <div className="flex items-center gap-1 p-0.5 sm:p-1 bg-surface border border-line rounded-full flex-shrink-0">
                       {/* WhatsApp Channel */}
@@ -3997,13 +3997,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         <span className={`w-2 h-2 rounded-full flex-shrink-0 ${messengerStatus.whatsapp.exists ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'}`} />
                         <span>WhatsApp</span>
                         {messengerStatus.loading ? (
-                          <span className="hidden sm:inline text-[10px] opacity-60">...</span>
+                          <span className="hidden xl:inline text-[10px] opacity-60">...</span>
                         ) : messengerStatus.whatsapp.exists ? (
-                          <span className="hidden sm:inline text-[9px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-extrabold px-1.5 py-0.2 rounded">
+                          <span className="hidden xl:inline text-[9px] bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-extrabold px-1.5 py-0.2 rounded">
                             АКТИВНИЙ
                           </span>
                         ) : (
-                          <span className="hidden sm:inline text-[10px] text-ink-2/75 font-normal">
+                          <span className="hidden xl:inline text-[10px] text-ink-2/75 font-normal">
                             не знайдено
                           </span>
                         )}
@@ -4027,13 +4027,13 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         <span className={`w-2 h-2 rounded-full flex-shrink-0 ${messengerStatus.telegram.exists ? 'bg-sky-400 animate-pulse' : 'bg-slate-400'}`} />
                         <span>Telegram</span>
                         {messengerStatus.loading ? (
-                          <span className="hidden sm:inline text-[10px] opacity-60">...</span>
+                          <span className="hidden xl:inline text-[10px] opacity-60">...</span>
                         ) : messengerStatus.telegram.exists ? (
-                          <span className="hidden sm:inline text-[9px] bg-sky-500/20 text-sky-700 dark:text-sky-300 font-extrabold px-1.5 py-0.2 rounded">
+                          <span className="hidden xl:inline text-[9px] bg-sky-500/20 text-sky-700 dark:text-sky-300 font-extrabold px-1.5 py-0.2 rounded">
                             {messengerStatus.telegram.username || 'АКТИВНИЙ'}
                           </span>
                         ) : (
-                          <span className="hidden sm:inline text-[10px] text-ink-2/75 font-normal">
+                          <span className="hidden xl:inline text-[10px] text-ink-2/75 font-normal">
                             не знайдено
                           </span>
                         )}
@@ -4047,11 +4047,11 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         type="button"
                         onClick={() => handleGenerateAiDraft('followup')}
                         disabled={isGeneratingAiDraft}
-                        className="w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 bg-gradient-to-r from-purple-600/20 to-indigo-600/20 hover:from-purple-600/30 hover:to-indigo-600/30 text-purple-800 dark:text-purple-200 border border-purple-500/30 rounded-full sm:rounded-xl transition flex items-center justify-center gap-1.5 text-xs font-semibold active:scale-95"
+                        className="w-8 h-8 xl:w-auto xl:h-auto xl:px-2.5 xl:py-1.5 bg-gradient-to-r from-purple-600/20 to-indigo-600/20 hover:from-purple-600/30 hover:to-indigo-600/30 text-purple-800 dark:text-purple-200 border border-purple-500/30 rounded-full xl:rounded-xl transition flex items-center justify-center gap-1.5 text-xs font-semibold active:scale-95"
                         title="Згенерувати персоналізовану відповідь за контекстом угоди через Gemini AI"
                       >
                         <Sparkles className={`w-3.5 h-3.5 text-purple-600 dark:text-purple-400 ${isGeneratingAiDraft ? 'animate-spin' : ''}`} />
-                        <span className="hidden sm:inline">{isGeneratingAiDraft ? 'Генерація...' : 'ШІ-чернетка'}</span>
+                        <span className="hidden xl:inline">{isGeneratingAiDraft ? 'Генерація...' : 'ШІ-чернетка'}</span>
                       </button>
 
                       {/* Templates Dropdown Menu */}
@@ -4059,7 +4059,7 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setIsSnippetsOpen(!isSnippetsOpen)}
-                          className={`w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-full sm:rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition border active:scale-95 ${
+                          className={`w-8 h-8 xl:w-auto xl:h-auto xl:px-2.5 xl:py-1.5 rounded-full xl:rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition border active:scale-95 ${
                             isSnippetsOpen
                               ? 'bg-blue-600 text-white border-blue-500 shadow-md'
                               : 'bg-subtle hover:bg-hover text-ink-2 border-line'
@@ -4067,8 +4067,8 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
                           title="Швидкі шаблони повідомлень"
                         >
                           <FileText className="w-3.5 h-3.5" />
-                          <span className="hidden sm:inline">Шаблони</span>
-                          <ChevronDown className={`hidden sm:inline w-3 h-3 transition-transform duration-200 ${isSnippetsOpen ? 'rotate-180' : ''}`} />
+                          <span className="hidden xl:inline">Шаблони</span>
+                          <ChevronDown className={`hidden xl:inline w-3 h-3 transition-transform duration-200 ${isSnippetsOpen ? 'rotate-180' : ''}`} />
                         </button>
 
                         {isSnippetsOpen && (
@@ -4234,15 +4234,15 @@ export const DealDetailModal: React.FC<DealDetailModalProps> = ({
           </div>
 
           {/* Right Inspector — Tab 2: Tasks Checklist & Quick Client Notes */}
-          <div className={`relative h-full md:order-2 md:border-l border-line bg-surface flex flex-col transition-all duration-200 ${
-            activeMobileTab === 'tasks_notes' ? 'flex w-full' : (inspectorTab === 'tasks_notes' ? 'hidden md:flex' : 'hidden')
+          <div className={`relative h-full lg:order-2 lg:border-l border-line bg-surface flex flex-col transition-all duration-200 ${
+            activeMobileTab === 'tasks_notes' ? 'flex w-full' : (inspectorTab === 'tasks_notes' ? 'hidden lg:flex' : 'hidden')
           } ${
             isRightExpanded
-              ? 'md:w-[460px] lg:w-[500px] flex-shrink-0'
-              : 'md:w-[370px] lg:w-[410px] flex-shrink-0'
+              ? 'lg:w-[460px] xl:w-[500px] flex-shrink-0'
+              : 'lg:w-[370px] xl:w-[410px] flex-shrink-0'
           }`}>
             {/* Desktop Inspector Switcher */}
-            <div className="hidden md:flex items-center gap-1 p-2 border-b border-line bg-surface flex-shrink-0">
+            <div className="hidden lg:flex items-center gap-1 p-2 border-b border-line bg-surface flex-shrink-0">
               <button
                 type="button"
                 onClick={() => setInspectorTab('properties')}

@@ -614,7 +614,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         {/* Left: Pipeline Pill + Segmented Capsule Switcher */}
         <div className="flex items-center gap-2.5 min-w-0">
           {pipelineOptions.length > 0 && (
-            <div className="flex items-center gap-2 px-3 h-9 rounded-full bg-surface border border-line shadow-xs min-w-0 max-w-[146px] sm:max-w-[260px] overflow-hidden">
+            <div className="flex items-center gap-2 px-3 h-9 rounded-full bg-surface border border-line shadow-xs min-w-[132px] max-w-[190px] lg:max-w-[260px] overflow-hidden">
               <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--accent)' }} />
               <select
                 value={pipeline?.id}
@@ -689,7 +689,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
               className={`crm-btn-secondary h-8 ${activeFilter !== 'all' ? 'border-blue-500/40 bg-blue-500/[0.06] text-blue-600 dark:text-blue-400' : ''}`}
             >
               <Filter className="w-3.5 h-3.5" strokeWidth={1.7} />
-              <span className="hidden sm:inline">
+              <span className="hidden lg:inline">
                 {activeFilter !== 'all' ? activeFilterObj?.label : 'Фільтр'}
               </span>
               {activeFilter !== 'all' && (
@@ -743,7 +743,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
               title="Налаштування вигляду та групування"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.7} />
-              <span className="hidden md:inline">Вигляд</span>
+              <span className="hidden lg:inline">Вигляд</span>
             </button>
 
             {isDisplayOpen && (

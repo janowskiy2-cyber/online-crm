@@ -177,10 +177,10 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
 
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden font-sans">
-      {/* Sculpted Open Header — Zero collisions on smartphone */}
-      <header className="px-3 sm:px-6 pt-3 sm:pt-4 pb-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 flex-shrink-0">
+      {/* Sculpted Open Header — Zero collisions on smartphone and tablet */}
+      <header className="px-3 sm:px-6 pt-3 sm:pt-4 pb-2 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 flex-shrink-0">
         <div className="flex items-center gap-2.5 min-w-0 flex-1 sm:flex-initial">
-          <h1 className="hidden md:block font-display text-sm font-bold text-ink tracking-tight">Роботодавці</h1>
+          <h1 className="hidden lg:block font-display text-sm font-bold text-ink tracking-tight">Роботодавці</h1>
 
           <div className="flex items-center p-1 bg-tray border border-line rounded-full h-10 sm:h-9 text-xs w-full sm:w-auto">
             <button
@@ -212,7 +212,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
         </div>
 
         <div className="flex items-center gap-1.5 flex-shrink-0 w-full sm:w-auto justify-end">
-          <div className="hidden md:flex items-center relative">
+          <div className="hidden xl:flex items-center relative">
             <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 pointer-events-none" strokeWidth={1.7} />
             <input
               type="text"
@@ -266,8 +266,8 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ onOpenDeal }) => {
         </div>
       </header>
 
-      {/* Mobile Search Strip */}
-      <div className="md:hidden px-3 pt-2.5">
+      {/* Mobile & Tablet Search Strip */}
+      <div className="xl:hidden px-3 sm:px-6 pt-1.5 sm:pt-1">
         <div className="relative">
           <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input

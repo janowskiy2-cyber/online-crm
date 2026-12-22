@@ -627,17 +627,21 @@ export const CandidatesView: React.FC = () => {
                   </div>
 
                   {cand.phone && (
-                    <div className="flex items-center gap-1.5 text-xs font-mono text-ink-2">
-                      <Phone className="w-3.5 h-3.5 text-ink-muted" />
+                    <a
+                      href={`tel:${cand.phone.replace(/[^\d+]/g, '')}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-2 hover:text-emerald-600 transition py-0.5"
+                    >
+                      <Phone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>{cand.phone}</span>
-                    </div>
+                    </a>
                   )}
 
                   <div onClick={(e) => e.stopPropagation()}>
                     <select
                       value={cand.companyId || ''}
                       onChange={(e) => handleAssignEmployer(cand.id, e.target.value)}
-                      className="crm-input h-8 text-xs"
+                      className="crm-input h-10 sm:h-8 py-1.5 sm:py-1 text-xs"
                     >
                       <option value="">В резерві</option>
                       {companies.map(c => (

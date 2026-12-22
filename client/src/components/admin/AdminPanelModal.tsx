@@ -1021,22 +1021,24 @@ ${passwordLine}`;
             <div className="p-6 bg-gradient-to-r from-indigo-500/10 via-purple-500/5 to-transparent border border-indigo-500/30 rounded-3xl shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden flex-shrink-0">
               <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>
               
-              <div className="space-y-2 relative z-10 max-w-2xl">
-                <div className="flex items-center gap-2">
-                  <span className="p-2 bg-indigo-500/20 border border-indigo-500/30 rounded-xl text-indigo-600 dark:text-indigo-400">
+              <div className="space-y-2.5 relative z-10 max-w-2xl">
+                <div className="flex items-start gap-2.5">
+                  <span className="p-2 bg-indigo-500/20 border border-indigo-500/30 rounded-xl text-indigo-600 dark:text-indigo-400 flex-shrink-0 mt-0.5">
                     <Bot className="w-5 h-5" />
                   </span>
-                  <h3 className="text-lg font-bold text-ink flex items-center gap-2">
-                    Автономні AI-Агенти та Безпечні API-Ключі
-                    <span className="text-[10px] bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded-full font-bold border border-indigo-500/30 font-mono">
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="text-base sm:text-lg font-bold text-ink leading-snug">
+                      Автономні AI-Агенти та Безпечні API-Ключі
+                    </h3>
+                    <span className="inline-flex items-center text-[10px] bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 px-2.5 py-0.5 rounded-full font-bold border border-indigo-500/30 font-mono whitespace-nowrap">
                       GOD-MODE (ВСІ ДАНІ)
                     </span>
-                  </h3>
+                  </div>
                 </div>
                 <p className="text-xs text-ink-2 leading-relaxed">
                   Створюйте персональні ключі доступу (Personal Access Tokens) для інтеграції зовнішніх AI-моделей (Claude, ChatGPT, Antigravity, Make, n8n). Ключі надають повне керування: читання всіх чатів WhatsApp/Telegram, створення та зміна угод, призначання завдань та генерація звітів.
                 </p>
-                <div className="flex items-center gap-4 pt-1 text-[11px] text-ink-muted">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-[11px] text-ink-muted">
                   <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-mono">
                     <CheckCircle2 className="w-3.5 h-3.5" /> SHA-256 незворотнє хешування
                   </span>
